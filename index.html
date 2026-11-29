@@ -244,6 +244,26 @@ body.no-flash #machine.hot,body.no-flash .hotFlame,body.no-flash .hotFlame::afte
 #machine .hotFire{position:absolute;left:-60px;top:-110px;width:calc(100% + 120px);height:calc(100% + 130px);z-index:-1;pointer-events:none;opacity:0;transition:opacity 1s}
 #machine.hot .hotFire{opacity:1}
 #machine.hotOut .hotFire{opacity:0;transition:opacity 1.6s}
+/* HIGH VOLTAGE: half past every hour. The machine overloads: electric blue, lightning crawling round the cabinet, the reels flicker */
+#machine.hv{--a:#3ad8ff!important;--b:#8a7bff!important;border-color:#8ff0ff;animation:hvBorder 1.1s steps(1) infinite}
+#machine.hv::before{box-shadow:0 0 50px #3ad8ff,0 0 110px rgba(110,90,255,.55);animation-duration:.7s}
+@keyframes hvBorder{0%,100%{box-shadow:0 0 0 2px #0b0612,0 0 26px #3ad8ff,0 0 64px rgba(110,90,255,.5),inset 0 0 24px rgba(60,200,255,.35)}
+  8%{box-shadow:0 0 0 2px #fff,0 0 46px #ffffff,0 0 100px rgba(60,216,255,.8),inset 0 0 40px rgba(180,240,255,.6)}12%{box-shadow:0 0 0 2px #0b0612,0 0 22px #3ad8ff,0 0 50px rgba(110,90,255,.4),inset 0 0 20px rgba(60,200,255,.3)}
+  47%{box-shadow:0 0 0 2px #0b0612,0 0 34px #8ff0ff,0 0 80px rgba(138,123,255,.6),inset 0 0 30px rgba(120,220,255,.45)}52%{box-shadow:0 0 0 2px #fff,0 0 50px #ffffff,0 0 110px rgba(60,216,255,.85),inset 0 0 44px rgba(200,245,255,.6)}55%{box-shadow:0 0 0 2px #0b0612,0 0 26px #3ad8ff,0 0 64px rgba(110,90,255,.5),inset 0 0 24px rgba(60,200,255,.35)}}
+#machine.hv .reel{animation:hvFlick 2.3s steps(1) infinite}
+#machine.hv .reel:nth-child(2){animation-delay:-.8s}#machine.hv .reel:nth-child(3){animation-delay:-1.5s}
+@keyframes hvFlick{0%,100%{filter:none}31%{filter:brightness(1.7) saturate(1.3) hue-rotate(-15deg)}33%{filter:brightness(.75)}35%{filter:none}78%{filter:brightness(1.45)}80%{filter:none}}
+#machine.hvIgnite{animation:hvShake .5s linear 2}
+@keyframes hvShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(3px,1px)}}
+#machine.hvIgnite::after{content:"";position:absolute;inset:-20px;border-radius:inherit;pointer-events:none;z-index:7;background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(140,230,255,.4) 60%,transparent);animation:hvFlash 1.2s ease-out forwards}
+@keyframes hvFlash{0%{opacity:0}6%{opacity:1}14%{opacity:.15}20%{opacity:.85}100%{opacity:0}}
+#machine.hvWin .reel{animation:hvWinR .5s ease-out}
+@keyframes hvWinR{0%{box-shadow:inset 0 0 0 4px #ffffff,0 0 40px #3ad8ff,0 0 80px #8a7bff;filter:brightness(1.6)}100%{box-shadow:inset 0 0 0 2px var(--a),0 0 0 transparent;filter:none}}
+body.no-flash #machine.hv,body.no-flash #machine.hv .reel,body.no-flash #machine.hvIgnite,body.no-flash #machine.hvIgnite::after{animation:none}
+/* the lightning is drawn on a canvas just bigger than the cabinet, over its edges */
+#machine .hvFx{position:absolute;left:-60px;top:-80px;width:calc(100% + 120px);height:calc(100% + 160px);z-index:6;pointer-events:none;opacity:0;transition:opacity .4s}
+#machine.hv .hvFx{opacity:1}
+#machine.hvOut .hvFx{opacity:0;transition:opacity 1.4s}
 /* each feature has its own celebration on the reels (layers added inside each reel for a moment) */
 .ffLayer{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit}
 .ffLayer.top{z-index:5}
@@ -359,27 +379,16 @@ body.no-flash #multi.attract,body.no-flash #multi.attract .blbl{animation:none}
 @keyframes mtmote{0%{opacity:0;transform:translate(0,0)}15%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),-330px)}}
 @media(prefers-reduced-motion:reduce){#mtfx{display:none}}
 /* BONUS WHEEL: rises up inside the reels box, only the top of a huge wheel shows */
-/* TOURNAMENT MODE: a neon sign rises out of the top of the machine while a tournament is running */
-/* TOURNAMENT MODE: a marquee sign mounted on two gold posts that rises from behind the top of the machine */
+/* TOURNAMENT MODE: a neon sign rises from behind the top of the machine while a tournament is running */
 #tourSign{position:absolute;left:50%;bottom:100%;width:400px;height:44px;margin-left:-200px;pointer-events:none;z-index:1;clip-path:inset(-80px -80px 0 -80px)}
 #tourSign .ts{position:absolute;inset:0;transform:translateY(130%);opacity:0;visibility:hidden;transition:transform .6s ease-in,opacity .3s ease-in .3s,visibility 0s .6s}   /* fully hidden when down: no glow or frame peeking over the machine */
 #machine.tourmode #tourSign .ts{transform:translateY(0);opacity:1;visibility:visible;transition:transform .8s cubic-bezier(.2,1.4,.4,1),opacity .15s,visibility 0s}
-#tourSign .post{position:absolute;bottom:0;width:8px;height:12px;border-radius:2px;background:linear-gradient(90deg,#8a5a10,#ffd24a 45%,#fff3b0 55%,#b07a10);box-shadow:0 0 8px rgba(255,180,40,.6)}
-#tourSign .post.l{left:80px}#tourSign .post.r{right:80px}
-#tourSign .plate{position:absolute;left:0;right:0;top:0;height:34px;border-radius:12px!important;box-sizing:border-box;border-radius:16px;border:3px solid #ffd24a;
-  background:radial-gradient(ellipse at 50% 0,#4a1a5a,#170826 70%);display:flex;align-items:center;justify-content:center;gap:9px;
-  box-shadow:0 0 0 3px #3a1a06,0 0 22px #ffb020,0 0 48px rgba(255,140,0,.45),inset 0 0 18px rgba(255,200,60,.35)}
-#tourSign .plate::before{content:"";position:absolute;inset:3px;border-radius:8px;border:2px dotted #fff3b0;animation:tsBulbs .5s steps(1) infinite}
-@keyframes tsBulbs{50%{border-color:#ff9a1a}}
-#tourSign .tt{position:relative;font:900 16px/1 "Arial Black",Impact,sans-serif;letter-spacing:2px;white-space:nowrap;
-  background:linear-gradient(180deg,#fff8d0 0%,#ffe34d 45%,#ff9a1a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 0 #5a2a00) drop-shadow(0 0 8px rgba(255,200,60,.8));animation:tsGlow 1.6s ease-in-out infinite alternate}
-@keyframes tsGlow{to{filter:drop-shadow(0 2px 0 #5a2a00) drop-shadow(0 0 16px #ffd24a) drop-shadow(0 0 26px #ff6a00)}}
-#tourSign .tr{position:relative;width:16px;height:16px;image-rendering:pixelated;filter:drop-shadow(0 0 6px #ffd24a)}
-#tourSign .live{position:relative;font:900 9px/1 system-ui,sans-serif;letter-spacing:1.5px;color:#fff;background:#ff2a3a;border-radius:5px;padding:4px 6px 4px 14px;box-shadow:0 0 12px #ff2a3a;font-style:normal}
-#tourSign .live::before{content:"";position:absolute;left:5px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#fff;animation:tsLive 1s steps(1) infinite}
-@keyframes tsLive{50%{opacity:0}}
-body.no-flash #tourSign .plate::before,body.no-flash #tourSign .tt,body.no-flash #tourSign .live::before{animation:none}
+/* the sign: TOURNAMENT in neon-tube lettering in the machine's own colour, and a red ON AIR style LIVE lamp that glows on and off */
+#tourSign .tsn{position:absolute;left:56px;right:56px;top:2px;height:36px;border-radius:10px;background:rgba(10,4,18,.85);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;gap:10px}
+#tourSign .tsn b{font:400 22px/1 'Tilt Neon',sans-serif;letter-spacing:3px;color:#fff;text-shadow:0 0 4px var(--a,#ff3fd1),0 0 10px var(--a,#ff3fd1),0 0 20px var(--a,#ff3fd1)}
+#tourSign .tsl{font:800 10px/1 system-ui,sans-serif;font-style:normal;letter-spacing:2.5px;padding:5px 7px;border-radius:5px;border:1.5px solid #ff3a4a;color:#ffe1e4;text-shadow:0 0 3px #ff2a3a,0 0 8px #ff2a3a,0 0 16px #ff2a3a;box-shadow:0 0 6px #ff2a3a,inset 0 0 6px #ff2a3a;animation:tsOnAir 1.6s ease-in-out infinite}
+@keyframes tsOnAir{50%{background:rgba(255,42,58,.85);color:#fff;text-shadow:none;box-shadow:0 0 14px #ff2a3a,inset 0 0 6px #ff6a74}}
+body.no-flash #tourSign .tsl{animation:none}
 /* MINIGAME: the machine goes wild, then a pick-a-prize game takes over the reels box */
 #machine.mgwild{animation:wStrobe .1s steps(1) infinite!important}
 #machine.mgwild .reel{animation:mgNuts .18s linear infinite}
@@ -1223,7 +1232,7 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
 <div class="stage">
   <div class="stack" id="stack">
   <section id="machine" class="idle">
-    <div id="tourSign" aria-hidden="true"><div class="ts"><span class="post l"></span><span class="post r"></span><div class="plate"><svg class="tr" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a4a08" d="M3 1h10v1h2v4h-1v1h-2v1h-1v2H9v2h2v1h1v2H4v-2h1v-1h2v-2H5V8H4V7H2V6H1V2h2z"/><path fill="#ffd24a" d="M4 2h8v4h-1v2h-1v1H6V8H5V6H4zM2 3h1v2H2zm11 0h1v2h-1zM7 10h2v2H7zm-2 3h6v1H5z"/><path fill="#fff3b0" d="M5 3h2v3H6v1H5z"/></svg><span class="tt">TOURNAMENT MODE</span><svg class="tr" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a4a08" d="M3 1h10v1h2v4h-1v1h-2v1h-1v2H9v2h2v1h1v2H4v-2h1v-1h2v-2H5V8H4V7H2V6H1V2h2z"/><path fill="#ffd24a" d="M4 2h8v4h-1v2h-1v1H6V8H5V6H4zM2 3h1v2H2zm11 0h1v2h-1zM7 10h2v2H7zm-2 3h6v1H5z"/><path fill="#fff3b0" d="M5 3h2v3H6v1H5z"/></svg><em class="live">LIVE</em></div></div></div>
+    <div id="tourSign" aria-hidden="true"><div class="ts"><div class="tsn"><b>TOURNAMENT</b><i class="tsl">LIVE</i></div></div></div>
     <div class="tube"></div><div class="tube bot"></div>
     <div id="row">
       <div id="reels">
@@ -1694,11 +1703,11 @@ function tourBoard(){
     @keyframes tbLive{50%{opacity:.25}}
     .tb-prize{display:flex;align-items:center;gap:12px;margin:12px 4px 0;padding:10px 14px;border-radius:14px;text-align:center;background:linear-gradient(90deg,rgba(255,210,74,.14),rgba(255,138,42,.1));border:1.5px solid #ffd24a;box-shadow:0 0 14px rgba(255,210,74,.3)}
     .tb-img{flex:none;width:96px;height:96px;object-fit:contain;border-radius:10px;background:rgba(0,0,0,.25);box-shadow:0 0 14px rgba(34,230,255,.35)}
-    .tb-pt{flex:1;min-width:0}
+    .tb-pt{flex:1;min-width:0;overflow:hidden}
     .tb-prize.img .tb-pt{text-align:left}
     .tb-prize small{display:block;font:400 30px/1 'Tilt Neon',sans-serif;letter-spacing:6px;color:#ffe060;margin-bottom:6px;text-shadow:0 0 8px #ffb000,0 0 20px #ff8a00,0 2px 0 #5a2a00;animation:tbPz 2.4s ease-in-out infinite}
     @keyframes tbPz{50%{color:#fff6c8;text-shadow:0 0 12px #ffe060,0 0 30px #ffb000,0 2px 0 #5a2a00}}
-    .tb-prize .tb-ptx{font:700 17px/1.3 system-ui,sans-serif;color:#fff;white-space:pre-line;text-shadow:0 0 8px rgba(255,210,74,.6)}
+    .tb-prize .tb-ptx{font:700 17px/1.3 system-ui,sans-serif;color:#fff;white-space:pre-line;overflow-wrap:anywhere;word-break:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;text-shadow:0 0 8px rgba(255,210,74,.6)}
     .tb-list{list-style:none;margin:14px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px;position:relative}
     .tb-row{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px 0 8px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:background .4s,box-shadow .4s}
     .tb-row .rk{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font:800 15px/1 system-ui,sans-serif;color:#c9b8ff;background:#160c26;border:1px solid #3a2a5a}
@@ -1741,7 +1750,10 @@ function tourBoard(){
   const tourKey = () => { const k = 'emoteslots:' + (ch ? plat + ':' + ch : 'demo') + ':tour'; if (localStorage.getItem(k)) return k;
     let best = null, bt = -1; for (let i = 0; i < localStorage.length; i++){ const kk = localStorage.key(i); if (!kk || !/^emoteslots:.*:tour$/.test(kk)) continue;
       try { const t = JSON.parse(localStorage.getItem(kk)); const at = t.running ? 9e15 : (t.end || t.start || 0); if (at > bt){ bt = at; best = kk; } } catch(e){} } return best || k; };
-  const rows = new Map(); let lastPts = {}, lastImg = null;
+  const rows = new Map(); let lastPts = {}, lastImg = null, lastPz = null;
+  /* the prize text always fits its box: long words wrap, and a long prize gets smaller (17px down to 11px) until it is 4 lines or less; past 6 lines it is cut off */
+  const fitPrize = () => { const t = $q('.tb-ptx'); let fs = 17; t.style.fontSize = fs + 'px';
+    while (fs > 11 && (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > Math.ceil(fs * 1.3 * 4) + 2)){ fs--; t.style.fontSize = fs + 'px'; } };
   const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0'); };
   function draw(){
     let T = {}; try { T = JSON.parse(localStorage.getItem(tourKey()) || '{}') || {}; } catch(e){}
@@ -1753,6 +1765,7 @@ function tourBoard(){
     const prize = (localStorage.getItem('emoteslots:tourprize') || '').trim(), img = localStorage.getItem('emoteslots:tourimg') || '', pz = $q('.tb-prize'), im = $q('.tb-img');
     pz.hidden = !prize && !img; pz.classList.toggle('img', !!img); $q('.tb-ptx').textContent = prize; $q('.tb-pt').hidden = !prize;   // the picture on the left, the prize text on the right
     if (img !== lastImg){ lastImg = img; im.hidden = !img; if (img) im.src = img; }
+    if (prize && prize + '|' + !!img !== lastPz){ lastPz = prize + '|' + !!img; fitPrize(); }
     const list = Object.values(T.scores || {}).sort((a, b) => b.pts - a.pts || a.spins - b.spins).slice(0, 10);
     $q('.tb-empty').hidden = list.length > 0;
     const ol = $q('.tb-list'), before = new Map(); rows.forEach((el, k) => before.set(k, el.getBoundingClientRect().top));
@@ -2126,17 +2139,22 @@ const distCurve = k => { if (_dc[k]) return _dc[k]; const n = 1025, c = new Floa
 function syn(o){
   const a = ac(); if (!a || muted || volume <= 0) return;
   const t = a.currentTime + (o.t || 0), d = o.d || .2, end = t + d, stops = [];
-  const osc = a.createOscillator(); osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(o.f, t); if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.td || d)); stops.push(osc);
+  const osc = a.createOscillator(); osc.type = o.type || 'sine'; if (o.pw) osc.setPeriodicWave(pulseW(a, o.pw)); osc.frequency.setValueAtTime(o.f, t);
+  if (o.to && o.st){ for (let k = 1; k <= o.st; k++) osc.frequency.setValueAtTime(o.f * Math.pow(o.to / o.f, k / o.st), t + (o.td || d) * k / o.st); } else if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.td || d));   // st: stepped glide, like an 8-bit pitch sweep
+  if (o.arp){ for (let k = 0, tt = t; tt < end; k++, tt += o.arp[1]) osc.frequency.setValueAtTime(o.f * Math.pow(2, o.arp[0][k % o.arp[0].length] / 12), tt); }   // arp:[[semitones], step]: a chip-style chord
+  stops.push(osc);
   if (o.vib){ const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg); lg.connect(osc.frequency); stops.push(l); }
   if (o.fm){ const m = a.createOscillator(), mg = a.createGain(); m.frequency.setValueAtTime(o.f * o.fm[0], t); if (o.to) m.frequency.exponentialRampToValueAtTime(o.to * o.fm[0], t + (o.td || d));
     mg.gain.setValueAtTime(o.f * o.fm[1], t); mg.gain.exponentialRampToValueAtTime(Math.max(1, o.f * o.fm[1] * (o.fmEnd == null ? .15 : o.fmEnd)), end); m.connect(mg); mg.connect(osc.frequency); stops.push(m); }
   let node = osc;
   if (o.dist){ const ws = a.createWaveShaper(); ws.curve = distCurve(o.dist); node.connect(ws); node = ws; }
+  if (o.bits){ const ws = a.createWaveShaper(); ws.curve = crushCurve(o.bits); node.connect(ws); node = ws; }   // bits: crushed, like an old sampler
   if (o.lp){ const fl = a.createBiquadFilter(); fl.type = o.ft || 'lowpass'; fl.Q.value = o.q || .9; fl.frequency.setValueAtTime(o.lp[0], t); if (o.lp[1]) fl.frequency.exponentialRampToValueAtTime(o.lp[1], end);
     if (o.wob){ const l = a.createOscillator(), lg = a.createGain(); l.type = 'sine'; l.frequency.value = o.wob[0]; lg.gain.value = o.wob[1]; l.connect(lg); lg.connect(fl.frequency); stops.push(l); }
     node.connect(fl); node = fl; }
   const g = a.createGain(), lv = (o.g || .1) * PK_GAIN, at = o.a || .006;
-  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(lv, t + at); if (o.hold) g.gain.setValueAtTime(lv, t + d * o.hold); g.gain.exponentialRampToValueAtTime(.0001, end);
+  if (o.vs){ g.gain.setValueAtTime(lv, t); for (let k = 1; k <= o.vs; k++) g.gain.setValueAtTime(k === o.vs ? .0001 : lv * (1 - k / o.vs), t + d * k / o.vs); }   // vs: stepped fade, like a chip volume envelope
+  else { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(lv, t + at); if (o.hold) g.gain.setValueAtTime(lv, t + d * o.hold); g.gain.exponentialRampToValueAtTime(.0001, end); }
   node.connect(g); g.connect(master); stops.forEach(s => { s.start(t); s.stop(end + .05); });
 }
 /* nz: filtered noise burst. type lowpass / highpass / bandpass */
@@ -2156,70 +2174,117 @@ const tine = (t, f, g) => { syn({t, f, d:1.1, g:g || .045}); syn({t, f:f * 4.02,
 const power = (t, f, d, g) => [1, 1.5, 2].forEach((m, k) => syn({t, f:f * m * (1 + k * .002), d, g:(g || .05) * (k ? .7 : 1), type:'sawtooth', dist:40, lp:[3200, 1800], a:.004}));
 const stab = (t, notes, d, g, sh) => notes.forEach(v => { syn({t, f:hz(v + (sh || 0)), d, g:g || .028, type:'sawtooth', lp:[3500, 900], a:.004}); syn({t, f:hz(v + (sh || 0)) * 1.006, d, g:(g || .028) * .7, type:'sawtooth', lp:[3500, 900], a:.004}); });
 const dtmf = (t, k) => { const R = [697, 770, 852, 941], C = [1209, 1336, 1477]; syn({t, f:R[k % 4], d:.09, g:.05, hold:.8}); syn({t, f:C[k % 3], d:.09, g:.05, hold:.8}); };
+/* ---- chip voices (Sound Pack 6 and the retro packs): pulse waves with a set duty, NES-style noise, crushed output ---- */
+const _pwv = new WeakMap(), _lf = new WeakMap(), _cc = {};
+function pulseW(a, duty){   // a pulse wave with this duty (.125 / .25 / .5), like the NES and Game Boy square channels
+  let m = _pwv.get(a); if (!m){ m = {}; _pwv.set(a, m); } if (m[duty]) return m[duty];
+  const n = 48, re = new Float32Array(n), im = new Float32Array(n); for (let i = 1; i < n; i++) re[i] = 2 / (i * Math.PI) * Math.sin(i * Math.PI * duty);
+  return (m[duty] = a.createPeriodicWave(re, im));
+}
+const crushCurve = bits => { if (_cc[bits]) return _cc[bits]; const n = 2049, L = Math.pow(2, bits - 1), c = new Float32Array(n); for (let i = 0; i < n; i++){ const x = i * 2 / (n - 1) - 1; c[i] = Math.round(x * L) / L; } return (_cc[bits] = c); };
+function lfsrBuf(a, short){   // the NES noise channel: a 15-bit shift register; short mode loops after 93 steps for a metallic buzz
+  let m = _lf.get(a); if (!m){ m = {}; _lf.set(a, m); } const k = short ? 's' : 'l'; if (m[k]) return m[k];
+  const n = a.sampleRate, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let r = 1;
+  for (let i = 0; i < n; i++){ const bit = (r ^ (r >> (short ? 6 : 1))) & 1; r = (r >> 1) | (bit << 14); d[i] = (r & 1) ? .8 : -.8; }
+  return (m[k] = b);
+}
+/* cn: NES-style noise. rate = pitch (1 brightest, .05 a low rumble), short = metallic, hp = optional high-pass, stepped decay like the NES envelope */
+function cn(t0, d, g, rate, short, hp){
+  const a = ac(); if (!a || muted || volume <= 0) return; const t = a.currentTime + t0, src = a.createBufferSource(), n = a.createGain();
+  src.buffer = lfsrBuf(a, short); src.loop = true;
+  if (Array.isArray(rate)){ for (let k = 0; k <= 8; k++) src.playbackRate.setValueAtTime(rate[0] * Math.pow(rate[1] / rate[0], k / 8), t + d * k / 8); }   // [from, to]: a stepped pitch drop or rise
+  else src.playbackRate.setValueAtTime(rate || 1, t);
+  let node = src; if (hp){ const fl = a.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = hp; src.connect(fl); node = fl; }
+  const lv = g * PK_GAIN, S = 10; n.gain.setValueAtTime(lv, t); for (let k = 1; k <= S; k++) n.gain.setValueAtTime(k === S ? .0001 : lv * Math.pow(1 - k / S, 1.4), t + d * k / S);
+  node.connect(n); n.connect(master); src.start(t); src.stop(t + d + .05);
+}
+/* 16-bit FM voices (like a Mega Drive sound chip) and drum pieces */
+const brass = (t, f, d, g, sw) => { syn({t, f, to:sw ? f * sw : 0, d, g, fm:[1, 2.4], fmEnd:.45, a:.03, hold:.55}); syn({t, f:f * 1.005, to:sw ? f * sw * 1.005 : 0, d, g:g * .45, type:'sawtooth', lp:[2800, 1100], a:.025, hold:.5}); };
+const slap = (t, f, g) => { syn({t, f, d:.24, g, fm:[1, 5.5], fmEnd:.04, a:.002}); syn({t, f:f * 2, d:.06, g:g * .4, type:'square', lp:[2400], a:.002}); };
+const mari = (t, f, g) => syn({t, f, d:.2, g, fm:[4, 1.8], fmEnd:.02, a:.002});
+const snare = (t, g) => { nz(t, .13, g, 2400, 1500, 'bandpass', .7); nz(t, .05, g * .6, 6000, 4000, 'highpass'); syn({t, f:230, to:170, d:.07, type:'triangle', g:g * .5}); };
+const tom = (t, f, g) => syn({t, f, to:f * .55, d:.26, g});
+const impact = (t, g) => { syn({t, f:140, to:36, d:.32, g}); nz(t, .1, g * .55, 2200, 260, 'lowpass'); nz(t, .03, g * .35, 5000, 3000, 'highpass'); };
+const whoosh = (t, d, g, up) => nz(t, d, g, up ? 500 : 3500, up ? 3500 : 400, 'bandpass', .9);
+/* ---- seasonal voices (Sound Pack 7): sleigh bells, glockenspiel, harp, bone xylophone, creaks, a witch's cackle, tin whistle, fiddle, fireworks ---- */
+const sleigh = (t, d, g) => { for (let k = 0, n = Math.max(2, Math.round(d / .028)); k < n; k++){ const tt = t + k * .028 + rnd(0, .008), v = g * (k % 4 === 0 ? 1 : rnd(.45, .75)); nz(tt, .045, v, rnd(6800, 8200), 9500, 'bandpass', 4); syn({t:tt, f:rnd(4800, 6400), d:.05, g:v * .12, fm:[1.41, 1], fmEnd:.2}); } };
+const glock = (t, f, g, d) => { syn({t, f, d:d || .9, g, a:.002}); syn({t, f:f * 2.76, d:(d || .9) * .25, g:g * .35, a:.002}); syn({t, f:f * 5.4, d:.08, g:g * .15, a:.001}); };
+const harp = (t, f, g, d) => { syn({t, f, d:d || 1.2, type:'triangle', g, a:.003, lp:[f * 7, f * 2]}); syn({t, f:f * 2.002, d:(d || 1.2) * .35, g:g * .3, a:.002}); };
+const xylo = (t, f, g) => { syn({t, f, d:.2, g, fm:[3.01, 1.6], fmEnd:.02, a:.001}); syn({t, f:f * 3.93, d:.05, g:g * .45, a:.001}); nz(t, .02, g * .5, 2500, 1800, 'bandpass', 2); };
+const creak = (t, d, g, f) => syn({t, f:f || 95, to:(f || 95) * 1.35, d, type:'sawtooth', ft:'bandpass', lp:[1100, 1500], q:5, vib:[21, 28], g, a:.05, hold:.7});
+const cackle = (t, g) => { for (let k = 0; k < 8; k++){ const tt = t + k * .095, f = 980 - k * 38; syn({t:tt, f, to:f * .82, d:.075, type:'sawtooth', ft:'bandpass', lp:[1900, 1400], q:3.5, vib:[34, 40], g, a:.004}); nz(tt, .05, g * .35, 3200, 2400, 'bandpass', 1.5); } };
+const howl = (t, d, g) => { syn({t, f:hz(-17), to:hz(-5), td:d * .35, d, type:'triangle', vib:[5, 6], g, a:.15, hold:.6}); syn({t, f:hz(-5), d, g:g * .25, a:.3, vib:[5, 5]}); nz(t, d, g * .12, 1200, 900, 'bandpass', 3); };
+const whistle = (t, f, d, g, grace) => { if (grace){ syn({t, f:f * 1.122, d:.045, g:g * .8, a:.004}); t += .04; d = Math.max(.04, d - .04); } syn({t, f, d, g, a:.015, hold:.65, vib:[5.8, f * .01]}); syn({t, f:f * 2, d, g:g * .08, a:.02, hold:.6}); nz(t, d * .8, g * .18, f * 2, f * 2, 'bandpass', 6); };
+const fiddle = (t, f, d, g) => { syn({t, f, d, type:'sawtooth', lp:[3200, 1800], g, a:.035, hold:.6, vib:[6, f * .012]}); syn({t, f:f * 1.003, d, type:'sawtooth', lp:[2400], g:g * .5, a:.05, hold:.6}); };
+const bodhran = (t, g) => { syn({t, f:105, to:58, d:.2, g}); nz(t, .07, g * .4, 700, 250, 'lowpass'); };
+const cork = (t, g) => { syn({t, f:1000, to:220, d:.06, g}); nz(t, .04, g * .8, 2600, 900, 'bandpass', 1.4); nz(t + .04, .5, g * .12, 7000, 5000, 'highpass'); };
+const firework = (t, g, f) => { syn({t, f:(f || 900), to:(f || 900) * 2.6, d:.55, g:g * .22, vib:[9, 25], a:.05, hold:.8}); nz(t, .55, g * .15, 3000, 6000, 'bandpass', 3);
+  syn({t:t + .55, f:95, to:30, d:.45, g}); nz(t + .55, .35, g * .9, 3200, 300, 'lowpass'); for (let k = 0; k < 14; k++) nz(t + .62 + rnd(0, .6), .03, g * rnd(.15, .4), rnd(4000, 8000), 0, 'bandpass', 3); };
+const heart = (t, g) => { syn({t, f:72, to:44, d:.13, g}); nz(t, .05, g * .25, 300, 120, 'lowpass'); syn({t:t + .19, f:64, to:40, d:.12, g:g * .75}); };
 /* ---- spin sound packs (EXTRAS > SPIN SOUNDS); wins and jackpots keep their own fanfares ---- */
 let ctI = 0;
 const SPIN_PACKS = {
   neon:{name:'Neon Arcade', desc:'Synth riser, chiptune arpeggio, punchy stops', spin:nSpin, tick:nTick, stop:nStop, tense:nTense, lose:nLose},
-  casino:{name:'Classic Casino', desc:'Motor whirr, clacking reels, heavy clunks, bell trill',
-    spin(){ noise(0, .5, .2, 300, 900); tone(70, 0, .45, 'sawtooth', .05, 120); },
-    tick(){ noise(0, .02, .14, 2200, 1800); },
-    stop(i){ tone(95 - i * 6, 0, .2, 'sine', .45, 42); noise(0, .07, .28, 900, 400); tone(1800 + i * 200, .02, .05, 'triangle', .05); },
-    tense(){ for (let k = 0; k < 24; k++) tone(k % 2 ? 1568 : 1318, k * .08, .07, 'triangle', .05); },
-    lose(){ tone(523, 0, .18, 'triangle', .07); tone(392, .2, .35, 'triangle', .07); }},
-  retro:{name:'Retro 8-bit', desc:'Pure square-wave bleeps like an old handheld',
-    spin(){ [0, 4, 7, 12, 16].forEach((v, k) => tone(hz(v), k * .045, .06, 'square', .05)); },
-    tick(){ tone((ctI++ % 2) ? 1500 : 1200, 0, .025, 'square', .04); },
-    stop(i){ tone(440 + i * 110, 0, .1, 'square', .07, 110); },
-    tense(){ for (let k = 0; k < 28; k++) tone(k % 2 ? 988 : 880, k * .06, .05, 'square', .045); },
-    lose(){ tone(330, 0, .12, 'square', .06, 300); tone(262, .14, .12, 'square', .06, 240); tone(196, .28, .3, 'square', .06, 150); }},
-  synth:{name:'Synthwave', desc:'Warm detuned saws, soft plucks, deep booms',
-    spin(){ tone(110, 0, .6, 'sawtooth', .05, 440); tone(111.5, 0, .6, 'sawtooth', .04, 446); noise(0, .5, .08, 500, 4000); },
-    tick(){ const sc = [0, 3, 5, 7, 10]; tone(hz(sc[Math.floor(Math.random() * 5)]), 0, .09, 'sine', .04); },
-    stop(i){ tone(65, 0, .35, 'sine', .5, 35); tone(hz(-12 + i * 5), .01, .25, 'sawtooth', .03); },
-    tense(){ tone(220, 0, 2.2, 'sawtooth', .04, 880); tone(223, 0, 2.2, 'sawtooth', .035, 890); tone(110, 0, 2.2, 'sine', .08, 220); },
-    lose(){ [0, 3, 7].forEach(v => tone(hz(v - 12), 0, .7, 'sawtooth', .025)); }},
-  soft:{name:'Soft & Quiet', desc:'Gentle clicks and thuds that stay out of the way',
-    spin(){ noise(0, .35, .06, 600, 1500); },
-    tick(){ if ((ctI++ % 2) === 0) noise(0, .015, .05, 3000, 2500); },
-    stop(i){ tone(120, 0, .12, 'sine', .18, 70); },
-    tense(){ tone(330, 0, 1.6, 'sine', .04, 660); },
-    lose(){ tone(392, 0, .3, 'sine', .05, 330); }},
+  casino:{name:'Classic Casino', desc:'Lever pull, rattling reels, heavy clunks and a bell trill',
+    spin(){ nz(0, .09, .35, 900, 300, 'lowpass'); syn({f:110, to:48, d:.18, g:.35}); nz(.08, .5, .1, 300, 1100, 'bandpass', 1.2); syn({t:.08, f:62, to:118, d:.5, type:'sawtooth', lp:[500, 900], vib:[22, 5], g:.05}); for (let k = 0; k < 5; k++) nz(.12 + k * .08, .02, .12, 2600, 2000, 'bandpass', 2); },
+    tick(){ const k = ctI++ % 3; nz(0, .018, .13, 2300 + k * 140, 1800, 'bandpass', 2.2); if (k === 0) syn({f:95, to:70, d:.03, g:.08}); },
+    stop(i){ syn({f:96 - i * 7, to:40, d:.24, g:.5}); nz(0, .08, .32, 1100, 350, 'lowpass'); nz(0, .02, .2, 4200, 3000, 'highpass'); bell(.03, [1760, 1976, 2217][i], .04, .45); },
+    tense(){ for (let k = 0; k < 26; k++) bell(k * .08, k % 2 ? 1568 : 1319, .035 + k * .001, .25); syn({f:70, to:140, d:2.1, type:'sawtooth', lp:[300, 900], g:.04}); },
+    lose(){ bell(0, 784, .05, .5); bell(.2, 587, .05, .8); syn({t:.2, f:98, to:70, d:.5, g:.18}); }},
+  retro:{name:'Retro 8-bit', desc:'Square-wave bleeps and bloops like an old handheld',
+    spin(){ [0, 4, 7, 12, 16, 19, 24].forEach((v, k) => { syn({t:k * .04, f:hz(v), d:.05, pw:.25, g:.06, vs:3}); syn({t:k * .04 + .09, f:hz(v), d:.05, pw:.25, g:.02, vs:3}); }); syn({f:hz(-12), to:hz(0), d:.28, type:'triangle', st:7, g:.16}); },
+    tick(){ const n = [0, 7, 12, 7][ctI++ % 4]; syn({f:hz(n + 12), d:.03, pw:.125, g:.045, vs:2}); },
+    stop(i){ syn({f:hz(7 + i * 5), d:.05, pw:.5, g:.07}); syn({t:.05, f:hz(19 + i * 5), d:.18, pw:.5, g:.07, vs:6}); syn({f:200, to:60, d:.1, type:'triangle', st:6, g:.22}); },
+    tense(){ for (let k = 0; k < 28; k++) syn({t:k * .07, f:hz(k % 2 ? 12 + (k >> 2) : 7 + (k >> 2)), d:.06, pw:k % 4 < 2 ? .25 : .125, g:.05, vs:3}); syn({f:hz(-24), to:hz(-12), d:2, type:'triangle', st:12, g:.14}); },
+    lose(){ [12, 11, 10, 9].forEach((v, k) => syn({t:k * .13, f:hz(v), d:.12, pw:.5, g:.06, vs:4})); syn({t:.52, f:hz(0), d:.6, pw:.25, vib:[9, 18], g:.06, vs:6}); syn({t:.52, f:hz(-24), d:.6, type:'triangle', g:.15}); }},
+  synth:{name:'Synthwave', desc:'Warm detuned saws, echoing plucks and deep booms',
+    spin(){ [0, .1, -.1].forEach(dt => syn({f:110 * (1 + dt * .06), to:440 * (1 + dt * .06), d:.6, type:'sawtooth', lp:[400, 5000], q:3, g:.035, a:.05})); nz(0, .5, .07, 500, 4000, 'bandpass', .8); syn({t:.5, f:60, to:38, d:.4, g:.4}); },
+    tick(){ const v = [0, 3, 7, 10, 12, 10, 7, 3][ctI++ % 8]; syn({f:hz(v), d:.12, type:'sawtooth', lp:[2600, 500], q:4, g:.035}); syn({t:.18, f:hz(v), d:.1, type:'sawtooth', lp:[1800, 400], g:.012}); },
+    stop(i){ syn({f:62, to:34, d:.42, g:.55}); [0, 7, 12].forEach(v => syn({t:.01, f:hz(v - 12 + [0, 5, 7][i]), d:.4, type:'sawtooth', lp:[3000, 600], g:.025})); nz(0, .2, .06, 5000, 2000, 'highpass'); },
+    tense(){ [0, 7, 12].forEach(v => { syn({f:hz(v - 24), to:hz(v - 12), d:2.1, type:'sawtooth', lp:[300, 4500], q:4, g:.03}); syn({f:hz(v - 24) * 1.008, to:hz(v - 12) * 1.008, d:2.1, type:'sawtooth', lp:[300, 4500], g:.025}); }); for (let k = 0; k < 8; k++) syn({t:k * .26, f:58, to:36, d:.2, g:.25}); },
+    lose(){ [0, 3, 7].forEach(v => syn({f:hz(v - 12), to:hz(v - 12) * .94, d:1.1, type:'sawtooth', lp:[2000, 300], g:.03, a:.02})); syn({f:55, to:30, d:.8, g:.35}); }},
+  soft:{name:'Soft & Quiet', desc:'Gentle wooden clicks, soft marimba and warm pads',
+    spin(){ nz(0, .4, .05, 500, 1400, 'bandpass', .8); mari(.05, hz(0), .04); mari(.12, hz(7), .03); },
+    tick(){ if ((ctI++ % 2) === 0) nz(0, .02, .07, 1800, 1500, 'bandpass', 3); },
+    stop(i){ syn({f:120, to:75, d:.14, g:.2}); mari(0, hz([0, 4, 7][i] - 12), .06); },
+    tense(){ [0, 4, 7, 11].forEach(v => syn({f:hz(v - 12), d:2.1, g:.03, a:.6, hold:.7, vib:[5, 2]})); syn({f:330, to:660, d:2, g:.025, a:.5}); },
+    lose(){ mari(0, hz(4), .05); mari(.16, hz(0), .05); syn({t:.16, f:hz(-12), d:.8, g:.05, a:.05}); }},
   space:{name:'Space Lasers', desc:'Sci-fi zaps, computer chirps and laser stops',
-    spin(){ tone(1800, 0, .4, 'sawtooth', .05, 200); tone(600, 0, .4, 'square', .03, 2400); },
-    tick(){ tone(2400 + Math.random() * 800, 0, .03, 'sine', .03, 1200); },
-    stop(i){ tone(1400 - i * 200, 0, .14, 'square', .06, 150); noise(0, .05, .15, 6000, 2000); },
-    tense(){ for (let k = 0; k < 22; k++){ const f = 800 + k * 60; tone(f, k * .07, .06, 'sawtooth', .04, f * 1.5); } },
-    lose(){ tone(600, 0, .6, 'sawtooth', .05, 80); }},
-  pinball:{name:'Pinball', desc:'Flipper thwacks, bumper dings and a drain on a loss',
-    spin(){ noise(0, .08, .3, 1500, 500); tone(160, 0, .12, 'square', .12, 60); },
-    tick(){ tone((ctI++ % 3) ? 1046 : 1318, 0, .04, 'triangle', .05); },
-    stop(i){ tone(1568 + i * 262, 0, .18, 'sine', .1); tone(2093 + i * 262, 0, .12, 'sine', .05); noise(0, .05, .2, 2500, 1200); },
-    tense(){ for (let k = 0; k < 18; k++) tone(k % 2 ? 2093 : 1568, k * .1, .08, 'sine', .07); },
-    lose(){ tone(400, 0, .5, 'triangle', .07, 100); noise(.1, .3, .08, 800, 200); }},
-  drums:{name:'Drum Machine', desc:'Hi-hats while spinning, a kick on every stop, snare rolls',
-    spin(){ tone(150, 0, .18, 'sine', .6, 45); noise(.12, .12, .25, 1800, 1200); tone(220, .12, .08, 'triangle', .08); },
-    tick(){ noise(0, .03, .1, 9000, 7000); },
-    stop(i){ tone(150, 0, .2, 'sine', .65, 42); noise(0, .03, .12, 9000, 7000); if (i === 2) noise(.02, .14, .25, 1800, 1100); },
-    tense(){ for (let k = 0; k < 24; k++){ const t = k * (0.12 - k * .003); noise(t, .06, .12 + k * .006, 1800, 1200); } },
-    lose(){ tone(180, 0, .3, 'sine', .35, 90); tone(120, .2, .4, 'sine', .35, 60); }},
-  coins:{name:'Coin Cascade', desc:'Pouring coins, clinking reels and cash-drop stops',
-    spin(){ noise(0, .45, .1, 6000, 3000); for (let k = 0; k < 6; k++) tone(2800 + Math.random() * 1600, k * .06, .06, 'sine', .04); },
-    tick(){ tone(3000 + Math.random() * 1500, 0, .05, 'sine', .03); },
-    stop(i){ tone(2400 + i * 300, 0, .08, 'square', .03); noise(0, .1, .2, 3000, 1500); tone(120, 0, .12, 'sine', .22, 60); },
-    tense(){ for (let k = 0; k < 20; k++) tone(2000 + k * 120, k * .08, .06, 'sine', .05); },
-    lose(){ tone(600, 0, .2, 'triangle', .05, 400); tone(450, .2, .3, 'triangle', .05, 300); }},
-  bubbles:{name:'Bubble Pop', desc:'Playful bloops, pops and boings',
-    spin(){ tone(200, 0, .3, 'sine', .12, 1200); },
-    tick(){ const f = 500 + Math.random() * 700; tone(f, 0, .04, 'sine', .05, f * 1.6); },
-    stop(i){ tone(300 + i * 120, 0, .14, 'sine', .14, 900 + i * 200); },
-    tense(){ for (let k = 0; k < 16; k++){ const f = 400 + k * 70; tone(f, k * .11, .07, 'sine', .07, f * 1.8); } },
-    lose(){ tone(500, 0, .35, 'sine', .09, 150); }},
-  lofi:{name:'Lo-fi Chill', desc:'Vinyl crackle and mellow electric-piano notes',
-    spin(){ noise(0, .7, .035, 3000, 3000); [0, 4, 7, 11].forEach((v, k) => tone(hz(v - 12), k * .03, .9, 'triangle', .035)); },
-    tick(){ if ((ctI++ % 4) === 0) tone(hz([0, 4, 7, 9, 11][Math.floor(Math.random() * 5)]), 0, .25, 'triangle', .02); },
-    stop(i){ tone(hz([0, 4, 7][i] - 12), 0, .5, 'triangle', .06); tone(hz([0, 4, 7][i]), 0, .4, 'sine', .025); },
-    tense(){ [0, 4, 7, 11, 14, 11, 7, 4, 0, 4, 7, 11, 14, 16].forEach((v, k) => tone(hz(v), k * .14, .3, 'triangle', .035)); },
-    lose(){ [0, 3, 7].forEach(v => tone(hz(v - 12), 0, 1.1, 'triangle', .035)); }},
+    spin(){ syn({f:2200, to:180, d:.35, type:'sawtooth', fm:[.5, 3], lp:[6000], g:.05}); syn({t:.08, f:1800, to:140, d:.3, type:'square', lp:[5000], g:.035}); syn({f:300, to:2400, d:.55, vib:[16, 60], g:.06}); nz(.3, .3, .06, 300, 3000, 'bandpass', 2); },
+    tick(){ const f = pickR([2400, 2800, 3200, 3600]); syn({f, d:.025, g:.035, fm:[1.5, .8]}); if ((ctI++ % 4) === 0) syn({t:.03, f:f * 1.5, d:.02, g:.025}); },
+    stop(i){ syn({f:1600 - i * 200, to:120, d:.16, type:'square', fm:[.5, 2], lp:[5000], g:.06}); syn({f:900 - i * 100, d:.4, fm:[2.76, 3], fmEnd:.05, g:.05}); nz(0, .06, .15, 6000, 2000, 'highpass'); },
+    tense(){ for (let k = 0; k < 24; k++){ const f = 700 + k * 70; syn({t:k * .085, f, to:f * 1.6, d:.06, type:'sawtooth', lp:[5000], g:.035}); } syn({f:120, to:960, d:2.1, vib:[8, 30], g:.06}); },
+    lose(){ syn({f:900, to:60, d:.9, type:'sawtooth', vib:[12, 60], lp:[3000, 400], g:.06}); syn({t:.1, f:1200, d:.5, fm:[2.76, 4], fmEnd:.02, g:.04}); }},
+  pinball:{name:'Pinball', desc:'Flipper thwacks, bumper dings, rattling rails and a drain on a loss',
+    spin(){ nz(0, .07, .35, 1700, 500, 'lowpass'); syn({f:170, to:55, d:.12, type:'square', lp:[1200], g:.1}); bell(.1, 1568, .05, .4); bell(.18, 2093, .05, .4); for (let k = 0; k < 4; k++) nz(.25 + k * .05, .02, .08, 4200, 3200, 'bandpass', 3); },
+    tick(){ const k = ctI++ % 4; nz(0, .02, .06, 3600 + k * 200, 3000, 'bandpass', 3); if (k === 0) syn({f:1318, d:.05, type:'triangle', g:.04}); },
+    stop(i){ bell(0, [1568, 1760, 2093][i], .07, .5); syn({f:120, to:60, d:.1, g:.25}); nz(0, .05, .22, 2500, 1200); [0, 1, 2].forEach(k => syn({t:.06 + k * .045, f:hz(19 + k * 2 + i * 2), d:.04, type:'square', lp:[4000], g:.03})); },
+    tense(){ for (let k = 0; k < 20; k++) bell(k * .1, k % 2 ? 2093 : 1568, .04 + k * .001, .2); for (let k = 0; k < 4; k++) syn({t:k * .5, f:880, to:1320, d:.2, type:'square', lp:[3000], g:.04}); },
+    lose(){ syn({f:700, to:90, d:.7, type:'triangle', vib:[9, 25], g:.1}); nz(.1, .35, .1, 900, 200, 'lowpass'); syn({t:.65, f:90, to:45, d:.25, g:.3}); }},
+  drums:{name:'Drum Machine', desc:'A real groove while spinning, kicks and snares on the stops, big fills',
+    spin(){ kick(0, .55); snare(.12, .25); kick(.24, .4); snare(.36, .25); nz(.36, .18, .1, 9000, 6000, 'highpass', .6); },
+    tick(){ const k = ctI++ % 8; hat(0, k % 2 ? .05 : .08, k === 6); if (k === 0 || k === 3) kick(0, .3); if (k === 4) snare(0, .14); },
+    stop(i){ kick(0, .6); if (i === 1) snare(.01, .3); if (i === 2){ clap(.01, .25); nz(.01, .5, .12, 9000, 6000, 'highpass', .5); } hat(0, .07); },
+    tense(){ for (let k = 0; k < 28; k++){ const t = 2.1 * (1 - Math.pow(1 - k / 28, 1.5)); snare(t, .07 + k * .006); } [0, .5, 1, 1.5].forEach(t => kick(t, .45)); },
+    lose(){ [220, 175, 140, 110].forEach((f, k) => tom(k * .11, f, .3)); kick(.45, .55); nz(.45, .6, .1, 8000, 5000, 'highpass', .5); }},
+  coins:{name:'Coin Cascade', desc:'Pouring coins, metal clinks and a cash-register ka-ching',
+    spin(){ for (let k = 0; k < 12; k++) syn({t:k * .035 + Math.random() * .02, f:rnd(2400, 4200), d:.12, fm:[2.76, 1.6], fmEnd:.05, g:.035}); nz(0, .45, .08, 6000, 3000, 'bandpass', 1.5); },
+    tick(){ syn({f:rnd(2800, 4400), d:.08, fm:[2.76, 1.4], fmEnd:.05, g:.03}); },
+    stop(i){ for (let k = 0; k < 4; k++) syn({t:k * .03, f:rnd(2000, 3500), d:.12, fm:[2.76, 1.6], fmEnd:.05, g:.04}); syn({f:120, to:60, d:.12, g:.25}); if (i === 2){ bell(.12, 2637, .06, .7); bell(.2, 3520, .05, .9); nz(.1, .06, .2, 3000, 1500); } },
+    tense(){ for (let k = 0; k < 34; k++) syn({t:k * .06, f:2000 + k * 70 + rnd(0, 300), d:.1, fm:[2.76, 1.4], fmEnd:.05, g:.03 + k * .0008}); nz(0, 2.1, .06, 2000, 9000, 'bandpass', .8); },
+    lose(){ for (let k = 0; k < 7; k++) syn({t:k * .09, f:3000 - k * 280, d:.12, fm:[2.76, 1.4], fmEnd:.05, g:.035}); syn({t:.6, f:300, to:150, d:.3, type:'triangle', g:.08}); }},
+  bubbles:{name:'Bubble Pop', desc:'Water-drop bloops, pops and wobbly boings',
+    spin(){ for (let k = 0; k < 6; k++){ const f = 300 + k * 120; syn({t:k * .05, f, to:f * 3.2, d:.07, g:.08}); } syn({t:.32, f:180, to:420, d:.3, vib:[14, 40], g:.1}); },
+    tick(){ const f = rnd(450, 1100); syn({f, to:f * 2.8, d:.035, g:.05}); },
+    stop(i){ syn({f:220 + i * 90, to:900 + i * 250, d:.12, g:.14}); nz(.1, .015, .2, 3000, 2000, 'bandpass', 2); syn({t:.1, f:2200, d:.03, g:.04}); },
+    tense(){ for (let k = 0; k < 22; k++){ const f = 380 + k * 55; syn({t:k * .09, f, to:f * 2.6, d:.06, g:.06}); } syn({f:150, to:600, d:2, vib:[10, 30], g:.06, a:.2}); },
+    lose(){ syn({f:700, to:120, d:.5, vib:[12, 30], g:.12}); nz(.48, .02, .2, 2500, 1500, 'bandpass', 2); }},
+  lofi:{name:'Lo-fi Chill', desc:'Vinyl crackle and mellow electric-piano chords',
+    spin(){ for (let k = 0; k < 10; k++) nz(Math.random() * .7, .006, .08, 4000, 3000, 'highpass'); nz(0, .8, .02, 3500, 3500, 'bandpass', .5); [0, 4, 7, 11, 14].forEach((v, k) => syn({t:k * .035, f:hz(v - 12), d:.9, g:.03, fm:[1, .6], fmEnd:.2, a:.01})); },
+    tick(){ if ((ctI++ % 4) === 0) syn({f:hz(pickR([0, 4, 7, 9, 11, 14])), d:.35, g:.025, fm:[1, .7], fmEnd:.2}); if (Math.random() < .3) nz(0, .005, .06, 4000, 3000, 'highpass'); },
+    stop(i){ [[0, 4, 7, 11], [5, 9, 12, 16], [7, 11, 14, 17]][i].forEach((v, k) => syn({t:k * .02, f:hz(v - 12), d:.6, g:.028, fm:[1, .7], fmEnd:.2})); syn({f:70, to:45, d:.25, g:.2}); },
+    tense(){ [0, 4, 7, 11, 14, 11, 7, 4, 2, 5, 9, 12, 16, 19].forEach((v, k) => syn({t:k * .15, f:hz(v), d:.45, g:.03, fm:[1, .7], fmEnd:.2})); nz(0, 2.1, .02, 3500, 3500, 'bandpass', .5); },
+    lose(){ [0, 3, 7, 10].forEach((v, k) => syn({t:k * .04, f:hz(v - 12), to:hz(v - 12) * .97, d:1.2, g:.03, fm:[1, .6], fmEnd:.2})); }},
   turbo:{name:'Turbo Engine', desc:'Revving motor, gear-shift clunks, a turbo blow-off when you lose', gain:0.67, tg:1.24, lg:0.74,
     spin(){ syn({f:55, to:190, d:.75, type:'sawtooth', dist:18, lp:[350, 2600], vib:[28, 7], g:.11}); syn({f:56, to:195, d:.75, type:'square', lp:[300, 1800], g:.05}); nz(.55, .12, .12, 3000, 6000, 'highpass'); },
     tick(){ syn({f:rnd(68, 80), d:.06, type:'sawtooth', dist:10, lp:[700], g:.06}); },
@@ -2340,6 +2405,80 @@ const SPIN_PACKS = {
     stop(i){ syn({f:1800, to:300, d:.16, g:.08}); kick(0); stab(.01, [[0, 4, 7], [2, 5, 9], [4, 7, 11]][i], .25, .02, -12); },
     tense(){ for (let k = 0; k < 14; k++) syn({t:k * .1, f:hz(k), d:.12, type:'sawtooth', lp:[3500], g:.07}); for (let k = 0; k < 10; k++) clap(1.1 + k * .1, .22 + k * .02); },
     lose(){ nz(0, .14, .9, 900, 200, 'bandpass', 2); nz(.15, .12, .8, 250, 1000, 'bandpass', 2); syn({t:.3, f:220, to:55, d:.6, type:'sawtooth', lp:[1500, 200], g:.16}); }},
+  chip:{name:'8-Bit Hero', desc:'NES power-up runs, coin pings, noise-channel drums and a game-over tune',
+    spin(){ [0, 4, 7, 12, 16, 19, 24, 28].forEach((v, k) => { syn({t:k * .032, f:hz(v), d:.05, pw:.25, g:.07, vs:3}); syn({t:k * .032 + .07, f:hz(v), d:.05, pw:.125, g:.025, vs:3}); });
+      syn({f:hz(-24), to:hz(-12), d:.3, type:'triangle', st:8, g:.2}); cn(0, .1, .14, .5); cn(.26, .2, .1, 1, true, 2000); },
+    tick(){ const k = ctI++ % 8; syn({f:hz([0, 7, 12, 7, 3, 10, 15, 10][k]), d:.045, pw:.125, g:.05, vs:2}); if (k % 4 === 0) syn({f:hz(-24 + (k ? 5 : 0)), d:.08, type:'triangle', g:.12, vs:2}); if (k % 2) cn(0, .03, .05, 1, false, 5000); },
+    stop(i){ syn({f:hz(11 + i * 2), d:.055, pw:.5, g:.075}); syn({t:.055, f:hz(16 + i * 2), d:.3, pw:.5, g:.075, vs:8}); syn({f:190, to:48, d:.1, type:'triangle', st:8, g:.28}); cn(0, .06, .16, .35); },
+    tense(){ for (let k = 0; k < 30; k++){ const t = 2.1 * (1 - Math.pow(1 - k / 30, 1.35)); syn({t, f:hz(k % 3 === 0 ? k / 2 : k / 2 + 7), d:.05, pw:k % 2 ? .25 : .125, g:.05 + k * .0008, vs:2}); cn(t, .03, .04 + k * .002, .6); }
+      syn({f:hz(-24), to:hz(0), d:2.1, type:'triangle', st:16, g:.16}); syn({f:hz(12), d:2.1, pw:.5, arp:[[0, 4, 7], .035], g:.02}); },
+    lose(){ [[12, .12], [11, .12], [10, .12], [9, .16]].reduce((t, [v, d]) => { syn({t, f:hz(v), d, pw:.5, g:.065, vs:3}); syn({t, f:hz(v - 24), d, type:'triangle', g:.13}); return t + d; }, 0);
+      syn({t:.55, f:hz(0), d:.7, pw:.25, vib:[8, 14], g:.065, vs:8}); syn({t:.55, f:hz(-24), to:hz(-36), d:.7, type:'triangle', st:10, g:.16}); cn(.55, .4, .07, [.4, .05]); }},
+  bit16:{name:'16-Bit Blast', desc:'Mega Drive FM brass, slap bass, marimba runs and sampled orchestra hits',
+    spin(){ [0, 7, 12].forEach(v => brass(0, hz(v - 12), .5, .045, 1.335)); slap(0, hz(-24), .2); slap(.18, hz(-17), .16); snare(.18, .22); nz(.1, .45, .07, 600, 6000, 'bandpass', .8); },
+    tick(){ const k = ctI++ % 8; mari(0, hz([12, 15, 17, 19, 22, 19, 17, 15][k]), .045); if (k === 0) slap(0, hz(-24), .1); if (k === 4) snare(0, .08); },
+    stop(i){ const sh = [0, 5, 7][i]; [0, 4, 7, 12].forEach(v => syn({f:hz(v - 12 + sh), d:.3, type:'sawtooth', bits:5, lp:[5000, 1400], g:.03, a:.003})); brass(0, hz(sh - 12), .32, .05); syn({f:70, to:40, d:.35, fm:[1.5, .9], g:.4}); nz(0, .12, .25, 3000, 700, 'lowpass'); },
+    tense(){ for (let k = 0; k < 16; k++) slap(k * .13, hz(k % 2 ? -12 + (k >> 2) : -24 + (k >> 2)), .12); [0, .53, 1.06, 1.59].forEach((t, k) => [0, 4, 7].forEach(v => brass(t, hz(v - 5 + k * 2), .5, .03)));
+      for (let k = 0; k < 20; k++) snare(1.1 + k * .05, .05 + k * .006); },
+    lose(){ [[7, 0], [6, .3], [5, .6]].forEach(([v, t]) => brass(t, hz(v - 12), .32, .055, .94)); brass(.9, hz(-8), .9, .055, .9); syn({t:.9, f:hz(-32), d:.9, fm:[1, 4], fmEnd:.1, g:.2, vib:[6, 3]}); }},
+  shmup:{name:'Bullet Hell', desc:'Laser volleys, power-ups, crunchy explosions and a boss WARNING siren',
+    spin(){ for (let k = 0; k < 5; k++) syn({t:k * .05, f:2400, to:420, d:.07, pw:.25, st:6, g:.05}); [0, 7, 12, 19].forEach((v, k) => syn({t:.26 + k * .04, f:hz(v + 12), d:.06, pw:.5, g:.045, vs:2})); cn(0, .5, .07, [.15, .9]); syn({f:60, to:240, d:.5, type:'square', lp:[800], g:.04}); },
+    tick(){ const k = ctI++ % 3; syn({f:k ? 1900 : 2300, to:700, d:.035, pw:.25, st:4, g:.04}); if (k === 0 && Math.random() < .5) cn(0, .05, .05, .7); },
+    stop(i){ cn(0, .4, .26, [.6, .05]); cn(0, .12, .14, .25, true); syn({f:220, to:40, d:.3, type:'square', st:10, lp:[1500], g:.08}); syn({f:120, to:35, d:.3, g:.3}); for (let k = 0; k < 3; k++) cn(.08 + k * .07, .04, .06, rnd(.3, .9)); },
+    tense(){ for (let k = 0; k < 4; k++){ syn({t:k * .52, f:880, d:.25, type:'sawtooth', lp:[2400], g:.05, hold:.8}); syn({t:k * .52 + .26, f:660, d:.25, type:'sawtooth', lp:[2400], g:.05, hold:.8}); syn({t:k * .52, f:440, d:.5, pw:.5, g:.025, hold:.8}); }
+      syn({f:40, to:120, d:2.1, type:'sawtooth', lp:[200, 900], g:.08}); for (let k = 0; k < 8; k++) cn(k * .26, .06, .06, .2); },
+    lose(){ cn(0, .9, .3, [.5, .03]); syn({f:600, to:50, d:.9, pw:.5, st:14, g:.06}); syn({f:90, to:30, d:.7, g:.35}); for (let k = 0; k < 5; k++) cn(.15 + k * .12, .06, .07, rnd(.2, .8), k % 2 === 0); }},
+  fighter:{name:'Final Round', desc:'Fighting-game whooshes, heavy hits, combo chimes and a slow-motion K.O.',
+    spin(){ whoosh(0, .22, .3, true); impact(.2, .55); brass(.2, hz(-5), .35, .05, 1.06); [0, 7, 12].forEach(v => syn({t:.2, f:hz(v), d:.3, type:'sawtooth', bits:6, lp:[4000, 1200], g:.025})); nz(.2, .4, .08, 8000, 5000, 'highpass', .6); },
+    tick(){ const k = ctI++ % 4; if (k === 0){ nz(0, .04, .14, 2600, 1200, 'bandpass', 1.2); syn({f:110, to:60, d:.05, g:.18}); } else if (k === 2) whoosh(0, .07, .07, k % 4 === 2); },
+    stop(i){ impact(0, .6); nz(0, .025, .25, 6000, 3500, 'highpass'); bell(.05, hz(12 + i * 4), .05, .35); bell(.05, hz(19 + i * 4), .03, .3); },
+    tense(){ for (let k = 0; k < 14; k++){ const t = 2.1 * (1 - Math.pow(1 - k / 14, 1.6)); impact(t, .18 + k * .015); bell(t + .02, hz(k + 7), .025, .2); }
+      [0, .6, 1.2, 1.8].forEach(t => { syn({t, f:55, to:45, d:.12, g:.3}); syn({t:t + .16, f:55, to:45, d:.12, g:.22}); }); nz(0, 2.1, .1, 300, 4000, 'bandpass', .8); },
+    lose(){ whoosh(0, .35, .25); syn({t:.3, f:90, to:22, d:1.4, g:.6}); nz(.3, .25, .4, 1500, 120, 'lowpass'); [0, .18, .36, .54].forEach((d, k) => impact(.3 + d, .35 * Math.pow(.45, k))); brass(.5, hz(-12), 1, .04, .7); }},
+  hiscore:{name:'High Score', desc:'Insert-coin clinks, rolling score counters, bonus-stage runs and a GAME OVER jingle',
+    spin(){ syn({f:3200, d:.14, fm:[2.76, 1.6], fmEnd:.05, g:.05}); syn({t:.06, f:2700, d:.16, fm:[2.76, 1.6], fmEnd:.05, g:.05}); nz(.12, .06, .2, 900, 300, 'lowpass');
+      [0, 7, 12, 16, 19].forEach((v, k) => syn({t:.2 + k * .05, f:hz(v + 12), d:.07, pw:.25, g:.055, vs:3})); syn({t:.2, f:hz(-12), d:.3, type:'triangle', g:.15}); },
+    tick(){ const k = ctI++; [0, .04].forEach((t, j) => syn({t, f:j ? 1760 : 1318 + (k % 4) * 110, d:.025, pw:.125, g:.04, vs:2})); },
+    stop(i){ [0, 4, 7, 12].forEach(v => syn({f:hz(v + [0, 5, 7][i]), d:.22, pw:.5, g:.035, vs:5})); bell(.02, hz(24 + [0, 5, 7][i]), .05, .5); syn({f:hz(-12 + [0, 5, 7][i]), d:.22, type:'triangle', g:.18}); cn(0, .04, .1, .5); },
+    tense(){ for (let k = 0; k < 32; k++) syn({t:k * .065, f:hz([0, 4, 7, 12][k % 4] + (k >> 3) * 2), d:.055, pw:k % 8 < 4 ? .25 : .125, g:.05, vs:2});
+      for (let k = 0; k < 16; k++) cn(1.05 + k * .065, .04, .05 + k * .004, .7); syn({f:hz(-24), to:hz(-12), d:2.1, type:'triangle', st:8, g:.15}); },
+    lose(){ [[7, .14], [3, .14], [0, .14], [-5, .3]].reduce((t, [v, d]) => { syn({t, f:hz(v + 12), d, pw:.5, g:.06, vs:3}); syn({t, f:hz(v - 12), d, type:'triangle', g:.12}); return t + d; }, 0);
+      syn({t:.95, f:hz(19), d:.06, pw:.125, g:.04}); syn({t:1.05, f:hz(19), d:.06, pw:.125, g:.04}); }},
+  xmas:{name:'Jingle Spins', desc:'Sleigh bells, glockenspiel runs and chiming Christmas bells',
+    spin(){ sleigh(0, .55, .16); [0, 4, 7, 12, 16, 19, 24].forEach((v, k) => glock(k * .055, hz(v + 7), .045, .6)); bell(.38, hz(-5), .06, 1.4); bell(.38, hz(2), .04, 1.2); syn({f:hz(-29), d:.5, type:'triangle', g:.16, a:.01}); },
+    tick(){ const k = ctI++ % 8; glock(0, hz([7, 11, 14, 19, 14, 11, 7, 2][k] + 7), .035, .3); if (k % 2 === 0) sleigh(0, .06, .1); },
+    stop(i){ const v = [0, 4, 7][i]; bell(0, hz(v - 5), .08, 1.3); bell(0, hz(v + 7), .035, .9); glock(.03, hz(v + 19), .05, .5); sleigh(0, .12, .14); syn({f:hz(v - 29), d:.35, type:'triangle', g:.2}); },
+    tense(){ for (let k = 0; k < 16; k++){ const t = k * .13; sleigh(t, .07, .1 + k * .004); if (k % 2 === 0){ syn({t, f:150, to:90, d:.08, g:.18}); } else nz(t, .05, .12, 2400, 1600, 'bandpass', 3); }   // a galloping sleigh ride
+      [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19].forEach((v, k) => glock(.2 + k * .15, hz(v + 7), .035 + k * .002, .4)); bell(2, hz(7), .06, 1); },
+    lose(){ [[12, 0], [11, .22], [9, .44], [7, .66]].forEach(([v, t]) => glock(t, hz(v + 7), .045, .7)); syn({t:.88, f:hz(-17), to:hz(-22), d:.9, type:'sawtooth', lp:[1200, 500], vib:[4, 3], g:.06, a:.04}); bell(.88, hz(-17), .04, 1.2); sleigh(.9, .25, .05); }},
+  spooky:{name:'Trick or Treat', desc:'Rattling bone xylophone, creaking doors, bat squeaks, a witch’s cackle and a wolf howl',
+    spin(){ creak(0, .45, .08, 85); [0, 3, 7, 6, 3, 0, -1, 0].forEach((v, k) => xylo(.05 + k * .05, hz(v + 7), .1)); for (let k = 0; k < 3; k++) syn({t:.3 + k * .06, f:rnd(5500, 7000), to:rnd(7500, 9000), d:.035, g:.03}); syn({f:hz(-31), d:.6, type:'triangle', g:.2, a:.02}); },
+    tick(){ const k = ctI++ % 6; xylo(0, hz([0, 3, 7, 6, 3, -1][k] + 7), .085); if (k === 0) nz(0, .04, .1, 1800, 900, 'bandpass', 4); },
+    stop(i){ const v = [0, 3, 6][i]; xylo(0, hz(v + 7), .13); xylo(.02, hz(v - 5), .1); syn({f:hz(v - 31), to:hz(v - 33), d:.4, type:'triangle', g:.22}); nz(0, .08, .2, 900, 300, 'lowpass'); if (i === 2) syn({t:.05, f:6800, to:8800, d:.04, g:.03}); },
+    tense(){ for (let k = 0; k < 24; k++){ const t = 2.1 * (1 - Math.pow(1 - k / 24, 1.4)); xylo(t, hz([0, 1, 0, 1, 3, 4, 3, 4][k % 8] + 7 + (k >> 3) * 3), .08 + k * .002); }
+      creak(0, 2.1, .06, 70); syn({f:hz(-31), to:hz(-28), d:2.1, type:'sawtooth', lp:[300, 700], g:.08, a:.4}); heart(1.4, .3); heart(1.75, .34); },
+    lose(){ cackle(0, .05); howl(.8, 1.4, .07); syn({t:.8, f:hz(-36), d:1.3, type:'triangle', g:.15, a:.1}); }},
+  newyear:{name:'Countdown', desc:'Ticking clocks, firework launches and crackles, a champagne pop and a deflating party horn',
+    spin(){ cork(0, .3); firework(.05, .22, 800); [0, 4, 7, 12].forEach((v, k) => syn({t:.62 + k * .02, f:hz(v + 12), d:.4, g:.04, fm:[2, 1.2], fmEnd:.05})); },
+    tick(){ const k = ctI++ % 2; syn({f:k ? 2100 : 2600, d:.03, g:.07, fm:[1.7, 2], fmEnd:.05, a:.001}); nz(0, .02, .08, 5000, 4000, 'bandpass', 3); },
+    stop(i){ syn({f:110 - i * 8, to:35, d:.35, g:.34}); nz(0, .25, .3, 3000, 300, 'lowpass'); for (let k = 0; k < 8; k++) nz(.05 + rnd(0, .35), .03, rnd(.06, .16), rnd(4500, 8500), 0, 'bandpass', 3); bell(0, hz(12 + i * 5), .045, .6); },
+    tense(){ for (let k = 0; k < 10; k++){ const t = k * .2; syn({t, f:hz(k + 7), d:.09, g:.06, pw:.5, a:.002}); syn({t, f:hz(k - 5), d:.09, type:'triangle', g:.12}); nz(t, .02, .06, 5000, 4000, 'bandpass', 3); }   // 10, 9, 8 ...
+      firework(1.4, .2, 1100); syn({f:hz(-24), to:hz(-12), d:2.1, type:'sawtooth', lp:[400, 2400], g:.05, a:.3}); },
+    lose(){ syn({f:hz(-2), to:hz(-14), d:.9, type:'sawtooth', ft:'bandpass', lp:[1400, 700], q:2.5, vib:[7, 8], g:.09, a:.02, hold:.4}); syn({t:.85, f:hz(-14), to:hz(-26), d:.35, type:'sawtooth', ft:'bandpass', lp:[900, 400], q:2, vib:[22, 12], g:.06}); nz(.85, .3, .05, 600, 300, 'bandpass', 2); }},
+  valentine:{name:'Sweetheart', desc:'Harp glissandos, a beating heart, kiss pops, sparkling chimes and a heartbreak',
+    spin(){ [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24].forEach((v, k) => harp(k * .035, hz(v - 5), .05, 1)); heart(0, .3); syn({t:.36, f:hz(19), d:.7, g:.03, fm:[3.5, 1], fmEnd:.05}); syn({f:hz(-5), d:.9, g:.05, a:.2, type:'triangle', lp:[2000]}); },
+    tick(){ const k = ctI++ % 8; harp(0, hz([0, 4, 7, 12, 16, 12, 7, 4][k]), .045, .5); if (k % 4 === 0) heart(0, .2); },
+    stop(i){ const v = [0, 4, 7][i]; harp(0, hz(v), .07, 1.2); harp(0, hz(v + 12), .04, 1); syn({f:1600, to:500, d:.05, g:.09}); nz(0, .03, .12, 3000, 1500, 'bandpass', 2); glock(.05, hz(v + 24), .025, .5); syn({f:hz(v - 24), d:.4, type:'triangle', g:.16}); },
+    tense(){ for (let k = 0; k < 12; k++) heart(2.1 * (1 - Math.pow(1 - k / 12, 1.5)), .26 + k * .012);   // a racing heartbeat
+      for (let k = 0; k < 22; k++) harp(k * .095, hz([0, 4, 7, 11][k % 4] + (k >> 2) * 2 - 5), .035 + k * .001, .6); syn({f:hz(-5), to:hz(2), d:2.1, type:'triangle', lp:[1500, 3000], g:.06, a:.5}); },
+    lose(){ [12, 9, 5, 4, 0, -3, -7].forEach((v, k) => harp(k * .09, hz(v), .05, .9)); nz(.7, .12, .14, 2500, 600, 'lowpass'); syn({t:.7, f:hz(-17), to:hz(-18), d:1, type:'triangle', g:.13, vib:[4, 2]}); syn({t:.7, f:hz(-14), d:1, g:.05, a:.05}); }},
+  clover:{name:'Lucky Clover', desc:'Tin whistle jigs, fiddle runs, a bodhrán beat and a clink from the pot of gold',
+    spin(){ [[7, .07], [9, .07], [11, .07], [12, .07], [14, .07], [16, .16]].reduce((t, [v, d], k) => { whistle(t, hz(v + 5), d, .07, k === 5); return t + d; }, .02); bodhran(0, .4); bodhran(.21, .3); bodhran(.42, .35); fiddle(.02, hz(-5), .45, .03); },
+    tick(){ const k = ctI++ % 6; whistle(0, hz([12, 11, 9, 7, 9, 11][k] + 5), .06, .05); if (k % 3 === 0) bodhran(0, .22); },
+    stop(i){ const v = [0, 4, 7][i]; syn({f:3100 + i * 200, d:.15, g:.05, fm:[2.76, 1.6], fmEnd:.05}); syn({t:.05, f:2700 + i * 200, d:.18, g:.04, fm:[2.76, 1.6], fmEnd:.05}); whistle(.02, hz(v + 17), .25, .06, true); bodhran(0, .4); fiddle(0, hz(v - 7), .25, .03); },
+    tense(){ for (let k = 0; k < 24; k++){ const t = k * .088; whistle(t, hz([7, 11, 14, 11, 7, 11, 14, 19][k % 8] + 5 + (k >> 3) * 2), .08, .05 + k * .001); if (k % 3 === 0) bodhran(t, .26); }   // a reel that keeps climbing
+      fiddle(0, hz(-5), 2.1, .025); fiddle(1.05, hz(2), 1.05, .03); },
+    lose(){ [[12, .3], [11, .3], [9, .3], [7, .8]].reduce((t, [v, d]) => { whistle(t, hz(v + 5), d, .065, true); return t + d; }, .04); fiddle(0, hz(-5), 1.7, .022); bodhran(0, .3); bodhran(.9, .25); }},
   off:{name:'Silent spins', desc:'No spin sounds; wins, jackpots and menus still play', spin(){}, tick(){}, stop(){}, tense(){}, lose(){}}
 };
 let SPIN_PACK = SPIN_PACKS[P.get('sp')] ? P.get('sp') : (SPIN_PACKS[(typeof SET === 'object' && SET.spinPack) || ''] ? SET.spinPack : 'neon');
@@ -2351,11 +2490,17 @@ const SND_PACKS = [
   {id:'snd-pack-2', name:'SOUND PACK 2: WILD RIDE', keys:['turbo', 'dubstep', 'cartoon', 'haunted', 'robot']},
   {id:'snd-pack-3', name:'SOUND PACK 3: WORLD TOUR', keys:['kungfu', 'western', 'ocean', 'storm', 'ufo']},
   {id:'snd-pack-4', name:'SOUND PACK 4: MUSIC MIX', keys:['glitch', 'steel', 'musicbox', 'metal', 'orchestra']},
-  {id:'snd-pack-5', name:'SOUND PACK 5: PARTY MODE', keys:['gameshow', 'mech', 'modem', 'warp', 'disco']}
+  {id:'snd-pack-5', name:'SOUND PACK 5: PARTY MODE', keys:['gameshow', 'mech', 'modem', 'warp', 'disco']},
+  {id:'snd-pack-6', name:'SOUND PACK 6: ARCADE HYPE', keys:['chip', 'bit16', 'shmup', 'fighter', 'hiscore']},
+  {id:'snd-pack-7', name:'SOUND PACK 7: SEASONAL', keys:['xmas', 'spooky', 'newyear', 'valentine', 'clover']}
 ];
 const sndPackOf = k => SND_PACKS.find(p => p.keys.includes(k));
 const sndOwned = k => SND_FREE.includes(k) || (sndPackOf(k) ? dlcHas(sndPackOf(k).id) : false);
-const pkGain = (p, fn) => (p.gain || 1) * (fn === 'tense' ? p.tg || 1 : fn === 'lose' ? p.lg || 1 : 1);   // per-pack (and per-sound) volume trim
+/* SPIN SOUND LEVELS: every pack's spin, tick, stop, near-miss and lose sound is trimmed to the same loudness (measured, K-weighted LUFS).
+   [spin, tick, stop, tense, lose] multipliers; re-measure when a pack changes. */
+const SND_VOL = {"neon":[1.138,0.775,1.555,2.35,1.258],"casino":[1.421,1.11,0.555,1.164,0.692],"retro":[0.708,0.671,0.75,0.858,0.568],"synth":[0.349,0.767,0.448,1.017,0.76],"soft":[3.416,6.056,1.595,0.739,1.686],"space":[1.664,1.093,1.531,1.713,1.921],"pinball":[0.883,1.444,1.008,1.332,0.705],"drums":[0.276,0.115,0.401,0.495,0.248],"coins":[0.91,0.696,0.709,1.48,1.801],"bubbles":[0.84,0.946,2.33,1.236,2.296],"lofi":[0.96,1.05,1.29,2.492,1.45],"turbo":[0.791,0.687,0.596,0.812,0.609],"dubstep":[0.399,1.014,0.396,2.067,0.76],"cartoon":[1.312,1.27,0.895,1.155,1.151],"haunted":[0.603,3.251,1.265,0.583,0.634],"robot":[3.379,1.432,1.134,2.423,2.151],"kungfu":[1.282,3.691,0.596,0.412,0.469],"western":[0.604,1.489,0.569,0.419,0.592],"ocean":[0.564,1.228,0.718,0.761,0.585],"storm":[1.186,1.671,0.61,1.319,1.477],"ufo":[1.363,1.115,1.102,0.774,1.315],"glitch":[0.985,1.873,0.984,1.753,2.163],"steel":[0.293,0.803,1.397,0.863,0.703],"musicbox":[0.975,0.384,0.961,0.844,0.629],"metal":[0.463,1.011,0.431,0.36,1.279],"orchestra":[0.645,1.325,0.503,0.676,0.35],"gameshow":[0.667,1.768,1.165,2.778,1.68],"mech":[3.471,1.901,0.34,2.193,0.439],"modem":[0.442,1.98,3.412,0.675,0.691],"warp":[0.272,1.262,0.559,1.034,0.622],"disco":[0.821,0.128,0.476,1.336,0.98],"chip":[0.348,0.211,0.533,0.623,0.417],"bit16":[0.383,0.282,0.58,0.565,0.435],"shmup":[0.415,0.619,0.206,0.834,0.134],"fighter":[0.192,0.443,0.336,0.267,0.135],"hiscore":[0.523,0.612,0.682,0.673,0.488],"xmas":[0.372,0.324,0.67,0.892,1.05],"spooky":[0.367,0.207,0.788,0.491,0.51],"newyear":[0.34,0.538,0.575,0.63,1.638],"valentine":[0.308,0.207,0.82,0.433,0.654],"clover":[0.25,0.154,0.53,0.486,0.471]};
+Object.entries(SND_VOL).forEach(([k, v]) => { if (SPIN_PACKS[k]) SPIN_PACKS[k].vol = {spin:v[0], tick:v[1], stop:v[2], tense:v[3], lose:v[4]}; });
+const pkGain = (p, fn) => p.vol ? p.vol[fn] || 1 : (p.gain || 1) * (fn === 'tense' ? p.tg || 1 : fn === 'lose' ? p.lg || 1 : 1);   // per-sound volume trim
 const pk = (p, fn, ...a) => { PK_GAIN = pkGain(p, fn); try { p[fn](...a); } finally { PK_GAIN = 1; } };
 const sndTick = () => pk(SP(), 'tick');
 function sndSpin(){ pk(SP(), 'spin'); }
@@ -2799,6 +2944,9 @@ function idleDMD(){
     if (!plan || el - cyc0 >= plan.total){ cyc0 = plan ? cyc0 + plan.total : 0; const td = topDur(); plan = {td, total:12600 + (td || 4200)}; }
     const t = el - cyc0;
     if (!plan.td && t < 12600){ const td = topDur(); if (td) plan = {td, total:12600 + td}; }   // the global top 10 arrived during this loop
+    if (hvOn() && !hotOn()){ const k = Math.floor(el / 2500) % 2, ph = Math.floor(el / 150) % 2;   // HIGH VOLTAGE takes over the idle display
+      return k ? [[{t:'EVERY WIN PAYS X' + boostX() * 2, c:ph ? '#ffffff' : '#8ff0ff'}], [{t:fmtLeft(HV.until - Date.now()) + ' LEFT - TYPE !SPIN', c:DMD.BASE}]]
+               : [[{t:'HIGH VOLTAGE!', c:['#ffffff', '#8ff0ff', '#3ad8ff', '#b9a8ff'][Math.floor(el / 90) % 4]}], [{t:'THE MACHINE IS OVERLOADED', c:DMD.BASE}]]; }
     if (hotOn()){ const k = Math.floor(el / 2500) % 2, ph = Math.floor(el / 200) % 2;   // a hot streak takes over the idle display
       return k ? [[{t:'EVERY WIN PAYS X' + boostX() * 2, c:ph ? '#ffd24a' : '#ff7a1a'}], [{t:fmtLeft(HOT.until - Date.now()) + ' LEFT - TYPE !SPIN', c:DMD.BASE}]]
                : [[{t:'HOT MACHINE!', c:['#ff3a1a', '#ff7a1a', '#ffd24a', '#ffffff'][Math.floor(el / 110) % 4]}], [{t:'THE MACHINE IS ON FIRE', c:DMD.BASE}]]; }
@@ -2964,7 +3112,9 @@ const jpSave = () => { try { localStorage.setItem(JP_KEY, JSON.stringify(JP)); }
 function jpCatchUp(){ const n = Math.floor((Date.now() - JP.t) / JP_STEP); if (n > 0){ JP.v = Math.min(JP_MAX, JP.v + n); JP.t += n * JP_STEP; } return JP.v; }
 const JPI = new Image(); JPI.src = JACKPOT_IMG;
 let jpAlertLvl = 0, jpChangedAt = 0, jpLastV = 0, jpWonUntil = 0, jpWonAmt = 0, jpPrevTxt = '', jpShownTxt = '';
-function jpPay(){ const v = jpCatchUp(); jpWonAmt = v; jpWonUntil = Date.now() + 9000; JP = {v:JP_BASE, t:Date.now()}; jpSave(); return v; }
+function jpPay(){ const v = jpCatchUp(); jpWonAmt = v; jpWonUntil = Date.now() + 9000; JP = {v:JP_BASE, t:Date.now()}; jpSave();
+  setTimeout(() => { try { glbSend(true); } catch(e){} }, 4000);   // tell yhandor.com straight away, so the Streamer Leaderboard shows the jackpot reset
+  return v; }
 /* ================= JACKPOT ALERT: the jackpot's own anticipation (the bonus wheel keeps its gold glow and frenzy)
    stage 1 = one JACKPOT symbol landed, stage 2 = two landed and the last reel crawls: sirens, raining gold, a wailing alarm, a drumroll,
    the jackpot amount on the line, then a 3-2-1 countdown into the last stop ================= */
@@ -3425,11 +3575,12 @@ function animate(result, mult, bet){
           DMD.show(el => [[{t:'WAIT FOR IT...', c:(el % 500) < 250 ? DMD.BRIGHT : DMD.WH}], [{t:'ANYTHING CAN HAPPEN', c:DMD.BASE}]]);
         }
         if (n === 3){
+          if (LAND_PAUSE){ LAND_PAUSE = false; boostPause(); FEAT_HELD = true; }   // a feature just landed: the multiplier clock stops right here
           stopFrenzy(); JPH.stop(); if (isWord) wordAntic(3, i, ord, durs, strips);
           jpAlert(0);
           clearInterval(beat); clearTimeout(beat); mach.classList.remove('antic', 'antic-jp', 'antic-gem', 'jp-build');
           if (jpZoomA){ jpZoomA.cancel(); jpZoomA = null; mach.animate([{scale:'1.035'}, {scale:'1'}], {duration:350, easing:'ease-out'}); } reelEls.forEach(r => r.classList.remove('held'));
-          if (willWin && mult.hot) hotWinFx();
+          if (willWin && mult.hot){ if (hotOn()) hotWinFx(); if (hvOn()) hvWinFx(); }
           const bxw = mult.hot ? mult.bx : mult.x;
           if (willWin && bxw > 1){ mReel.classList.add('landed'); sndMult(bxw); setTimeout(() => mReel.classList.remove('landed'), 2800); }
         }
@@ -3549,6 +3700,9 @@ function devCommand(cmd, arg, name, plat){
   if (cmd === 'boost'){
     const mins = n > 0 ? Math.min(n, 600) : 5, r = addBoostTime(mins);
     if (r) ok(r.started ? 'multiplier started for ' + minsTxt(mins) : '+' + minsTxt(mins) + ' added to the X' + r.x + ' multiplier');
+  } else if (cmd === 'hv'){
+    if (hvOn()){ HV.until = Date.now() - 1; saveHv(); return ok('high voltage ended'); }
+    hvStart(n > 0 ? Math.min(n, 1800) : 0); hvWas = true; ok('high voltage started');
   } else if (cmd === 'hot'){
     if (hotOn()){ HOT.until = Date.now() - 1; saveHot(); return ok('hot streak ended'); }
     hotSpinAt = Date.now(); hotStart(n > 0 ? Math.min(n, 1800) : 0); hotWas = true; ok('hot streak started');
@@ -3670,7 +3824,7 @@ function statsReply(name, plat){
   say(plat, 'always', '@' + name + ' STATS: ' + f(u.points) + ' ' + CUR() + ' | Level ' + l + (l < 99 ? ' (' + pct + '% to ' + (l + 1) + ', ' + f(xp) + ' / ' + f(LV_XP[l + 1]) + ' XP)' : ' MAX (' + f(xp) + ' XP)') +
     ' | Badges ' + (u.badges || []).filter(id => BADGES[id]).length + '/' + Object.keys(BADGES).length +   // badges collected out of every badge you can win
     ' | ' + f(u.spins) + ' spins | Won ' + f(u.won) + ' ' + CUR() + ' / Lost ' + f(u.lost) + ' ' + CUR() +
-    (u.bigX ? ' | Biggest win ' + f(u.bigW || 0) + ' (' + f(u.bigX) + 'x bet)' : '') + (u.duelW || u.duelL ? ' | Duels ' + f(u.duelW) + 'W / ' + f(u.duelL) + 'L' : '') + ' | First played ' + since);
+    (u.bigX ? ' | Biggest win ' + f(u.bigW || 0) + ' (' + f(u.bigX) + 'x bet)' : '') + ' | First played ' + since);
 }
 const cmdsAt = {};
 function commandsReply(name, plat){   // every viewer command in one chat message
@@ -3679,72 +3833,7 @@ function commandsReply(name, plat){   // every viewer command in one chat messag
 }
 function cmdsText(){
   const cc = '!' + (CUR().toLowerCase().replace(/[^a-z0-9]/g, '') || 'points');
-  return ('COMMANDS: !spin (or !spin ' + Math.max(S.cost, MAX_BET) + ' to bet more) | ' + (cc !== '!points' ? cc + ' or ' : '') + '!points | !daily | !stats | !level | !leaderboard | !badges | !equip <badge> | !unequip | !duel @name <amount> then !accept / !decline | !link (join Twitch + Kick) | !boost | !tournament | !global | !myid | !version');
-}
-/* ================= DUELS (all in chat) =================
-   !duel @name 500   challenges them for 500. They have 60 seconds to !accept or !decline.
-   !duel cancel      takes your challenge back.   Both pay in when it's accepted; a coin flip decides; the winner takes it all.
-   Duels stay in one chat (Twitch players duel Twitch players, Kick players duel Kick players). */
-const DUEL_WAIT = 60000, DUEL_MIN = 10, DUEL_GAP = 20000;
-const DUELS = [];   // {from, fromKey, to, toKey, amt, plat, at, timer}
-const duelLast = {};
-const dkey = (name, plat) => plat + '|' + recKey(name, plat);
-const dfmt = v => Math.round(v).toLocaleString('en-US');
-const duelDrop = d => { clearTimeout(d.timer); const i = DUELS.indexOf(d); if (i >= 0) DUELS.splice(i, 1); };
-function duelCmd(cmd, arg, name, plat){
-  const me = dkey(name, plat), now = Date.now(), cur = CUR();
-  if (cmd === 'accept' || cmd === 'decline' || cmd === 'deny'){
-    const mine = DUELS.filter(d => d.toKey === me);
-    if (!mine.length) return say(plat, 'always', '@' + name + ' nobody has challenged you to a duel right now.');
-    const pick = arg ? mine.find(d => d.from.toLowerCase() === arg.replace(/^@/, '').toLowerCase()) : mine[mine.length - 1];
-    if (!pick) return say(plat, 'always', '@' + name + ' you have no duel from ' + arg.replace(/^@/, '') + '. Waiting on you: ' + mine.map(d => d.from + ' (' + dfmt(d.amt) + ')').join(', '));
-    if (cmd !== 'accept'){ duelDrop(pick); return say(plat, 'always', '@' + pick.from + ' ' + name + ' declined your duel. Nobody paid anything.'); }
-    return duelFight(pick);
-  }
-  if (/^(cancel|stop)$/i.test(arg)){
-    const d = DUELS.find(x => x.fromKey === me);
-    if (!d) return say(plat, 'always', '@' + name + " you don't have a duel waiting.");
-    duelDrop(d); return say(plat, 'always', '@' + name + ' your duel with ' + d.to + ' is cancelled.');
-  }
-  const m = String(arg || '').match(/^@?([A-Za-z0-9_.-]+)\s+([\d,]+|all)\b/i);
-  if (!m) return say(plat, 'always', '@' + name + ' challenge someone with !duel @name amount, like !duel @friend 500. Winner takes both bets.');
-  const tname = m[1], u = user(name, plat), t = findUser(tname, plat);
-  if (dkey(tname, plat) === me) return say(plat, 'always', '@' + name + " you can't duel yourself!");
-  if (!t) return say(plat, 'always', '@' + name + ' ' + tname + " hasn't played in this chat yet. Duels are between players in the same chat.");
-  if (DUELS.some(d => d.fromKey === me)) return say(plat, 'always', '@' + name + ' you already have a duel waiting. Type !duel cancel to take it back first.');
-  if (now - (duelLast[me] || 0) < DUEL_GAP) return say(plat, 'always', '@' + name + ' catch your breath! You can duel again in ' + Math.ceil((DUEL_GAP - (now - duelLast[me])) / 1000) + 's.');
-  if (spkNeeds(u, 15000) && !spkRetry['d' + me]){ spkRetry['d' + me] = 1; spkClaim([u]).then(g => { delete spkRetry['d' + me]; if (g.ok) return duelCmd(cmd, arg, name, plat); spkRefuse(g, name, plat); }); return; }
-  const amt = /all/i.test(m[2]) ? u.points : parseInt(m[2].replace(/,/g, ''), 10);
-  if (!(amt >= DUEL_MIN)) return say(plat, 'always', '@' + name + ' the smallest duel is ' + DUEL_MIN + ' ' + cur + '.');
-  if (u.points < amt) return say(plat, 'always', '@' + name + ' you only have ' + dfmt(u.points) + ' ' + cur + '.');
-  if (t.points < amt) return say(plat, 'always', '@' + name + ' ' + t.name + ' only has ' + dfmt(t.points) + ' ' + cur + '. Try a smaller duel.');
-  if (DUELS.some(d => d.toKey === dkey(t.name, plat) && d.fromKey === me)) return;
-  const d = {from:name, fromKey:me, to:t.name, toKey:dkey(t.name, plat), amt, plat, at:now};
-  d.timer = setTimeout(() => { duelDrop(d); say(plat, 'always', '@' + d.from + ' ' + d.to + " didn't answer your duel in time. Nobody paid anything."); }, DUEL_WAIT);
-  DUELS.push(d); duelLast[me] = now;
-  say(plat, 'always', '\u2694\ufe0f @' + t.name + ', ' + name + ' challenges you to a DUEL for ' + dfmt(amt) + ' ' + cur + '! Winner takes ' + dfmt(amt * 2) + '. Type !accept or !decline within 60 seconds.');
-}
-const DUEL_LINES = [
-  ['{w} parries and lands the final blow on {l}!', '{w} wins the coin toss of destiny against {l}!', '{l} slipped on a banana peel. {w} takes it!', 'Steel clashes... {w} stands victorious over {l}!',
-   '{w} outdrew {l} at high noon!', '{l} blinked first. {w} wins!', '{w} rolled a natural 20 against {l}!', 'A crowd gathers... {w} knocks {l} out cold!']
-][0];
-function duelFight(d, checked){
-  duelDrop(d);
-  const a = findUser(d.from, d.plat), b = findUser(d.to, d.plat), cur = CUR();
-  if (!a || !b) return;
-  if (!checked && (spkNeeds(a, 15000) || spkNeeds(b, 15000))){   // shared Sparks: both must be free to play here, with their real balances
-    spkClaim([a, b]).then(g => { if (g.ok) return duelFight(d, true); spkRefuse(g, g.who === b ? d.to : d.from, d.plat, 'the duel'); });
-    return;
-  }
-  if (a.points < d.amt) return say(d.plat, 'always', '@' + d.to + ' ' + d.from + ' no longer has ' + dfmt(d.amt) + ' ' + cur + ', so the duel is off.');
-  if (b.points < d.amt) return say(d.plat, 'always', '@' + d.to + ' you no longer have ' + dfmt(d.amt) + ' ' + cur + ', so the duel is off.');
-  const aWins = Math.random() < 0.5, w = aWins ? a : b, l = aWins ? b : a;
-  spAdd(l, -d.amt); spAdd(w, d.amt); spkTouch(w); spkTouch(l); w.duelW = (w.duelW || 0) + 1; l.duelL = (l.duelL || 0) + 1; w.played = l.played = true; saveUsers(); renderLeaders();   // settled at once, so a reload can't lose the pot
-  say(d.plat, 'always', '\u2694\ufe0f ' + d.from + ' vs ' + d.to + ' for ' + dfmt(d.amt * 2) + ' ' + cur + '... the duel begins!');
-  setTimeout(() => {
-    const line = DUEL_LINES[Math.floor(Math.random() * DUEL_LINES.length)].replace('{w}', w.name).replace('{l}', l.name);
-    say(d.plat, 'always', '\ud83c\udfc6 ' + line + ' @' + w.name + ' wins ' + dfmt(d.amt * 2) + ' ' + cur + ' (now ' + dfmt(w.points) + '). @' + l.name + ' now has ' + dfmt(l.points) + '.');
-  }, 3000);
+  return ('COMMANDS: !spin (or !spin ' + Math.max(S.cost, MAX_BET) + ' to bet more) | ' + (cc !== '!points' ? cc + ' or ' : '') + '!points | !daily | !stats | !level | !leaderboard | !badges | !equip <badge> | !unequip | !link (join Twitch + Kick) | !boost | !tournament | !global | !myid | !version');
 }
 const MAX_BET = 500;   // biggest bet allowed (unless the spin cost itself is set higher)
 /* SPIN EMOTES: a message that starts with the channel's spin emote (yhandoSpin on Twitch, yhandorSpin on Kick) counts as !spin.
@@ -3768,6 +3857,61 @@ function spinEmoteMsg(msg, plat, emo){
   if (!SPIN_EMOTES.includes(fl)) return '';
   const n = (rest.match(/^(\d+)\b/) || [])[1];
   return '!spin' + (n ? ' ' + n : '');
+}
+/* BOT CHECK: auto-spin scripts give themselves away by their timing. For each player the machine keeps their last 40 accepted spins and works out:
+     hit  - the share of spins that came within 1.5 s of their cooldown ending (a script fires the moment it can; people wander)
+     cv   - how even their gaps are (spread / average): a person's gaps wander, a script's barely move
+     run  - their longest nonstop stretch this session, in minutes (no break over 3 minutes)
+   That makes a score from 0 to 100 that goes to yhandor.com with the normal check-ins (Admin > Suspicious).
+   A person who spams !spin also lands right on the cooldown, so a score of BOT_ASK or more gets the "still there?" check:
+   the machine asks them to type !here and a 4-digit number. A person answers; a script doesn't, and its spins wait until it does.
+   Anyone spinning nonstop for BOT_RUN also gets asked now and then (a script with random delays has to stop sometime; a person just answers).
+   Passing clears them for BOT_OK. Nothing here bans anyone: staff decide on the website. */
+const BOT_ASK = 75, BOT_OK = 2 * 3600000, BOT_WAIT = 120000, BOT_RUN = 90 * 60000, BOTW = new WeakMap();
+function botOf(u){ let b = BOTW.get(u); if (!b){ b = {t:[], ask:null, pass:0, fail:0, block:0, okUntil:0, runStart:0, lastT:0, longest:0}; BOTW.set(u, b); } return b; }
+function botNote(u, now){
+  const b = botOf(u); b.t.push(now); if (b.t.length > 40) b.t.shift();
+  if (!b.lastT || now - b.lastT > 180000) b.runStart = now; b.lastT = now; b.longest = Math.max(b.longest, now - b.runStart);
+}
+function botStats(u){
+  const b = BOTW.get(u); if (!b) return null;
+  const cd = S.cooldown * 1000, gaps = []; for (let i = 1; i < b.t.length; i++){ const g = b.t[i] - b.t[i - 1]; if (g < 180000) gaps.push(g); }
+  if (gaps.length < 15 && !b.fail && !b.block) return null;   // not enough spins to tell yet
+  let hit = 0, cv = 1;
+  if (gaps.length >= 15){
+    hit = gaps.filter(g => g >= cd && g <= cd + 1500).length / gaps.length;
+    const avg = gaps.reduce((a, g) => a + g, 0) / gaps.length, sd = Math.sqrt(gaps.reduce((a, g) => a + (g - avg) * (g - avg), 0) / gaps.length); cv = sd / avg;
+  }
+  const s = Math.round(Math.min(100, hit * 60 + (gaps.length >= 15 ? (cv < .08 ? 30 : cv < .15 ? 20 : cv < .3 ? 8 : 0) : 0) + (b.longest > 7200000 ? 10 : b.longest > 3600000 ? 5 : 0) + Math.min(30, b.fail * 15 + b.block) - Math.min(30, b.pass * 15)));
+  return {s:Math.max(0, s), hit:Math.round(hit * 100), cv:Math.round(cv * 100) / 100, run:Math.round(b.longest / 60000), n:b.t.length, pass:b.pass, fail:b.fail, block:b.block};
+}
+function botAsk(u, name, plat, now){
+  const b = botOf(u), code = String(1000 + Math.floor(Math.random() * 9000));
+  b.ask = {code, at:now, said:now}; b.askedAt = now;
+  say(plat, 'always', '@' + name + ' are you there? Type !here ' + code + ' to keep spinning.');
+  notice([...who(name, plat, DMD.BRIGHT)], [{t:'TYPE !HERE ' + code, c:DMD.GN}]);
+}
+/* !spin from a player: false = go ahead, true = held by the "still there?" check */
+function botGate(u, name, plat, now){
+  const b = botOf(u);
+  if (b.ask){
+    b.block++;   // still trying to spin without answering
+    if (now - b.ask.at > BOT_WAIT){ b.fail++; botAsk(u, name, plat, now); }   // no answer in time: a fresh number
+    else if (now - b.ask.said > 30000){ b.ask.said = now; say(plat, 'always', '@' + name + ' type !here ' + b.ask.code + ' to keep spinning.'); }
+    return true;
+  }
+  if (now < b.okUntil) return false;
+  const st = botStats(u);
+  if (st && st.s >= BOT_ASK){ botAsk(u, name, plat, now); return true; }
+  if (now - b.runStart > BOT_RUN && now - (b.askedAt || 0) > BOT_RUN){ botAsk(u, name, plat, now); return true; }   // 90 minutes nonstop: everyone gets asked now and then
+  return false;
+}
+/* !here 1234: the answer */
+function botHere(u, name, plat, code){
+  const b = BOTW.get(u); if (!b || !b.ask) return;
+  if (String(code) !== b.ask.code) return;
+  b.ask = null; b.pass++; b.okUntil = Date.now() + BOT_OK; b.t = [];
+  say(plat, 'always', '@' + name + ' thanks! Spin away.'); notice([...who(name, plat, DMD.BRIGHT)], [{t:'THANKS! SPIN AWAY', c:DMD.GN}]);
 }
 function handleChat(name, msg, plat, uid, emo){
   if (window.__esLocked || window.__esUpdGate) return;   // no valid license (or an update is installing): the machine ignores chat
@@ -3813,11 +3957,15 @@ function handleChat(name, msg, plat, uid, emo){
   if (/^!(daily|claim)\b/i.test(msg.trim())){ dailyCmd(name, plat); return; }
   if (/^!(commands|cmds|help)\b/i.test(msg.trim())){ commandsReply(name, plat); return; }
   if (/^!(global|globallb|glb)\b/i.test(msg.trim())){ const k = plat + '|' + name.toLowerCase(), now = Date.now(); if (now - (cmdsAt['g' + k] || 0) > 15000){ cmdsAt['g' + k] = now; say(plat, 'always', '@' + name + ' the global leaderboard: ' + LB_LINK + ' (every channel that plays Emote Slots Deluxe)'); } return; }
-  { const dm = msg.trim().match(/^!(duel|accept|decline|deny)\b\s*(.*)$/i); if (dm){ duelCmd(dm[1].toLowerCase(), dm[2].trim(), name, plat); return; } }
   { const bm = msg.trim().match(/^!(badges|badge|equip|unequip)\b\s*(.*)$/i); if (bm){ badgeCmd(bm[1].toLowerCase() === 'badge' ? 'badges' : bm[1].toLowerCase(), bm[2], name, plat); return; } }
+  { const hm = msg.trim().match(/^!here\b\s*(\d{4})?/i); if (hm){ botHere(user(name, plat), name, plat, hm[1] || ''); return; } }   // the answer to the "still there?" check
   const m = msg.trim().match(/^!(spin|slots|points|bal|balance|leaderboard|lb|top|level|lvl|xp)\b\s*(\d+)?/i);
   if (!m) return;
   const cmd = m[1].toLowerCase(), u = user(name, plat);
+  if ((cmd === 'spin' || cmd === 'slots') && isBannedChat(name, plat, uid, u)){   // banned on yhandor.com: no spins
+    const k = plat + '|' + name.toLowerCase(); if (Date.now() - (banSaid[k] || 0) > 20000){ banSaid[k] = Date.now(); notice([...who(name, plat, DMD.BRIGHT), {t:' IS', c:DMD.BRIGHT}], [{t:'CURRENTLY BANNED', c:DMD.RED}]); }
+    return; }
+  if ((cmd === 'spin' || cmd === 'slots') && botGate(u, name, plat, Date.now())) return;   // held by the "still there?" check
   if (cmd === 'leaderboard' || cmd === 'lb' || cmd === 'top'){ showBoard(name, plat); return; }
   if (cmd === 'level' || cmd === 'lvl' || cmd === 'xp'){ const l = lvOf(u.xp), xp = u.xp || 0; say(plat, 'points', '@' + name + ' you are level ' + l + (l < 99 ? ' (' + (LV_XP[l + 1] - xp).toLocaleString('en-US') + ' XP to level ' + (l + 1) + ')' : ' - MAX LEVEL!')); notice([...who(name, plat, DMD.BRIGHT)], [{t:'LEVEL ' + l, c:lvColor(l)}, {t:l < 99 ? '  ' + Math.floor((xp - LV_XP[l]) / (LV_XP[l + 1] - LV_XP[l]) * 100) + '% TO ' + (l + 1) : '  MAX', c:DMD.BASE}]); return; }
   if (cmd !== 'spin' && cmd !== 'slots' && spkNeeds(u, 15000) && !spkRetry[name.toLowerCase() + 'p']){ spkRetry[name.toLowerCase() + 'p'] = 1; spkSend({peek:[spkKey(u)]}).catch(() => {}).finally(() => { handleChat(name, '!points', plat, uid, ''); delete spkRetry[name.toLowerCase() + 'p']; }); return; }   // fresh balance first
@@ -3832,7 +3980,7 @@ function handleChat(name, msg, plat, uid, emo){
     return;
   }
   if (u.points < bet){ const dl = dailyLeft(u, plat); say(plat, 'warn', '@' + name + ' you need ' + bet + ' ' + CUR() + ' to spin (you have ' + u.points.toLocaleString('en-US') + ' ' + CUR() + ')' + (dl ? '. Your !daily is back in ' + hmTxt(dl) : '. Type !daily for ' + DAILY.toLocaleString('en-US') + ' free ' + CUR() + '!')); notice([...who(name, plat, DMD.BRIGHT)], [{t:'NEED ' + bet + ' ' + CURU(), c:DMD.RED}]); return; }
-  spAdd(u, -bet); spkTouch(u); u.last = now; u.played = true; saveUsers();
+  spAdd(u, -bet); spkTouch(u); u.last = now; u.played = true; saveUsers(); botNote(u, now);
   S.queue.push({key:name.toLowerCase(), name, bet, plat}); if (plat) u.plat = plat;
   renderQueue(); processQueue();
 }
@@ -5791,6 +5939,109 @@ setInterval(() => {
   hotStart(); hotWas = true;
 }, 1000);
 
+/* ================= HIGH VOLTAGE: at half past every hour the machine overloads with electricity for 2 minutes, and every win pays X2
+   (on top of any multiplier boost). The top of the hour belongs to the HOT MACHINE, so the two never meet. ================= */
+const HV_KEY = 'emoteslots:hv', HV_SECS = 120;
+let HV = {until:0, next:0}, hvWas = false, hvEmb = 0, hvZapT = 0;
+try { const h = JSON.parse(localStorage.getItem(HV_KEY) || 'null'); if (h) HV = {until:+h.until || 0, next:+h.next || 0}; } catch(e){}
+const hvOn = () => HV.until > Date.now();
+const saveHv = () => { try { localStorage.setItem(HV_KEY, JSON.stringify(HV)); } catch(e){} };
+const hvHalf = t => { const d = new Date(t); if (d.getMinutes() >= 30) d.setHours(d.getHours() + 1); d.setMinutes(30, 0, 0); return d.getTime(); };   // the next half past the hour after t
+const hvNextTxt = () => new Date(HV.next || hvHalf(Date.now())).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+if (!HV.next || HV.next < Date.now() - 180000 || new Date(HV.next).getMinutes() !== 30) HV.next = hvHalf(Date.now());   // missed one while the machine was closed: wait for the next half past
+/* the lightning: jagged arcs crawl along the machine's edges and sparks spray off them. Drawn at half size, about 30 times a second,
+   only while the machine is showing (the same budget as the hot machine's flames) */
+const hvFx = (() => {
+  let cv = null, g = null, raf = 0, last = 0, B = [], P = [], on = false, surge = 0;
+  const SC = .5, MX = 60, MY = 80;
+  const edge = (w, h) => { const per = 2 * (w + h); let d = Math.random() * per;   // a random point on the machine's outline, and which way the edge runs there
+    if (d < w) return [d, 0, 1, 0, 0, -1]; d -= w; if (d < h) return [w, d, 0, 1, 1, 0]; d -= h; if (d < w) return [w - d, h, -1, 0, 0, 1]; d -= w; return [0, h - d, 0, -1, -1, 0]; };
+  const bolt = (x0, y0, w, h, big) => { const [ex, ey, tx, ty, nx, ny] = edge(w, h), len = (big ? 70 : 30) + Math.random() * (big ? 120 : 60), n = Math.max(5, Math.round(len / 7)), pts = [];
+    for (let k = 0; k <= n; k++){ const s = k / n * len, off = (k === 0 || k === n ? 0 : (Math.random() - .5) * (big ? 20 : 12)) + Math.sin(k / n * Math.PI) * (big ? 10 : 5);
+      pts.push([x0 + ex + tx * s + nx * off, y0 + ey + ty * s + ny * off]); }
+    B.push({pts, life:0, max:big ? 6 : 3 + Math.floor(Math.random() * 3), big});
+    const [lx, ly] = pts[Math.floor(Math.random() * pts.length)];   // sparks fly off the arc, mostly outward
+    for (let k = 0, m = big ? 10 : 3; k < m; k++){ const a = Math.atan2(ny, nx) + (Math.random() - .5) * 2.2, v = 1.5 + Math.random() * (big ? 4 : 2.5);
+      P.push({x:lx, y:ly, px:lx, py:ly, vx:Math.cos(a) * v, vy:Math.sin(a) * v - .6, life:0, max:10 + Math.random() * 16}); } };
+  const path = pts => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0], pts[k][1]); g.stroke(); };
+  const frame = now => {
+    raf = requestAnimationFrame(frame);
+    const m = $('#machine'); if (!cv || !m.classList.contains('on') || document.hidden) return;
+    if (now - last < 33) return; last = now;
+    const W = m.offsetWidth, H = m.offsetHeight, cw = Math.round((W + MX * 2) * SC), ch = Math.round((H + MY * 2) * SC);
+    if (cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
+    const x0 = MX * SC, y0 = MY * SC, w = W * SC, h = H * SC;
+    if (on){ const r = now < surge ? 3 : .55; for (let k = 0; k < Math.floor(r) + (Math.random() < r % 1 ? 1 : 0); k++) bolt(x0, y0, w, h, now < surge || Math.random() < .12); }
+    g.clearRect(0, 0, cw, ch); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
+    for (let i = B.length - 1; i >= 0; i--){ const b = B[i]; b.life++; if (b.life > b.max){ B.splice(i, 1); continue; }
+      const a = (b.life % 2 ? 1 : .55) * (1 - b.life / (b.max + 1) * .5);   // arcs flicker as they die
+      g.globalAlpha = a * .35; g.strokeStyle = '#6a5bff'; g.lineWidth = b.big ? 9 : 6; path(b.pts);
+      g.globalAlpha = a * .7; g.strokeStyle = '#3ad8ff'; g.lineWidth = b.big ? 3.5 : 2.2; path(b.pts);
+      g.globalAlpha = a; g.strokeStyle = '#ffffff'; g.lineWidth = b.big ? 1.4 : .9; path(b.pts);
+      if (b.life === 1 && Math.random() < .5){ const p = b.pts[Math.floor(b.pts.length / 2)]; b.pts.splice(Math.floor(b.pts.length / 2), 0, [p[0] + (Math.random() - .5) * 18, p[1] + (Math.random() - .5) * 18], p); } }   // a little fork
+    for (let i = P.length - 1; i >= 0; i--){ const q = P[i]; q.life++; if (q.life > q.max){ P.splice(i, 1); continue; }
+      q.px = q.x; q.py = q.y; q.x += q.vx; q.y += q.vy; q.vy += .18; q.vx *= .97;
+      const f = q.life / q.max; g.globalAlpha = 1 - f; g.strokeStyle = f < .3 ? '#ffffff' : f < .6 ? '#8ff0ff' : '#8a7bff'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(q.px, q.py); g.lineTo(q.x, q.y); g.stroke(); }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (!on && !B.length && !P.length){ cancelAnimationFrame(raf); raf = 0; cv.remove(); cv = null; }
+  };
+  return {
+    start(fresh){ const m = $('#machine'); on = true;
+      if (!cv){ cv = document.createElement('canvas'); cv.className = 'hvFx'; m.appendChild(cv); g = cv.getContext('2d'); }
+      if (fresh) surge = performance.now() + 1500;
+      if (!raf) raf = requestAnimationFrame(frame); },
+    flare(){ surge = performance.now() + 500; },
+    stop(){ on = false; }
+  };
+})();
+function hvZap(g){   // one electric crack: a snap of noise, a falling zap and a short buzz
+  try { noise(0, .07, .2 * g, 6000, 2500); tone(1800 + Math.random() * 900, 0, .09, 'sawtooth', .03 * g, 180); tone(120, 0, .12, 'square', .025 * g, 90); } catch(e){}
+}
+function hvStart(secs){
+  const dur = (secs || HV_SECS) * 1000;
+  HV.until = Date.now() + dur; HV.next = hvHalf(Date.now()); saveHv();
+  hvShow(true);
+  ['twitch', 'kick'].forEach(pl => { if (S.socks[pl]) say(pl, 'always', '⚡ HIGH VOLTAGE! ⚡ The machine is overloaded: every win pays X2 for the next ' + fmtLeft(dur) + (boostOn() ? ', on top of the X' + BOOST.x + ' multiplier (X' + BOOST.x * 2 + ')' : '') + '. Type !spin now!'); });
+}
+function hvEnd(){
+  const m = $('#machine'); m.classList.add('hvOut'); hvFx.stop(); clearInterval(hvEmb); hvEmb = 0; clearTimeout(hvZapT);
+  setTimeout(() => { m.classList.remove('hv', 'hvOut'); }, 1300);
+  try { tone(240, 0, 1.2, 'sawtooth', .05, 40); noise(0, .9, .08, 1500, 200); } catch(e){}   // powering down
+  if (!S.spinning){ DMD.show(el => [[{t:'POWER BACK TO NORMAL', c:Math.floor(el / 300) % 2 ? '#8ff0ff' : DMD.WH}], [{t:'NEXT HIGH VOLTAGE AT ' + hvNextTxt(), c:DMD.BASE}]], true); setTimeout(() => { if (!S.spinning && !hvOn()) idleDMD(); }, 3500); }
+}
+function hvShow(fresh){   // the lightning on; fresh = it just overloaded (the big surge)
+  hvFx.start(fresh); const m = $('#machine'); m.classList.remove('hvOut'); m.classList.add('hv');
+  clearInterval(hvEmb); hvEmb = setInterval(() => { if (!hvOn()) return; if (VS.sparks && !document.hidden) burst(2, ['#ffffff', '#8ff0ff', '#8a7bff']); }, 500);
+  const crackle = () => { clearTimeout(hvZapT); hvZapT = setTimeout(() => { if (!hvOn()) return; if (!S.spinning && !document.hidden) hvZap(.45); crackle(); }, 2500 + Math.random() * 3500); };   // a quiet crackle now and then
+  crackle();
+  if (!fresh) return;
+  m.classList.remove('hvIgnite'); void m.offsetWidth; m.classList.add('hvIgnite'); setTimeout(() => m.classList.remove('hvIgnite'), 1500);
+  try {   // the power surges up, a huge ZAP, crackling, then a rising electric fanfare
+    tone(60, 0, 1.1, 'sawtooth', .07, 240); tone(120, 0, 1.1, 'square', .03, 480);
+    noise(.95, .25, .32, 8000, 1200); tone(2400, .95, .35, 'sawtooth', .06, 90); tone(55, .95, .8, 'sine', .3, 30);
+    for (let k = 0; k < 18; k++){ const t = .95 + Math.random() * 1.1; noise(t, .025, .07 + Math.random() * .07, 4000 + Math.random() * 4000); }
+    [523, 659, 784, 1047, 1319].forEach((fq, k) => { tone(fq, 1.2 + k * .07, .28, 'square', .045); tone(fq * 2, 1.2 + k * .07, .2, 'sawtooth', .015); });
+    tone(1568, 1.6, .7, 'triangle', .04);
+  } catch(e){}
+  burst(70, ['#ffffff', '#8ff0ff', '#3ad8ff', '#8a7bff']); setTimeout(() => burst(40, ['#ffffff', '#8ff0ff']), 900);
+  if (!S.spinning){ DMD.show(el => [[{t:'HIGH VOLTAGE!', c:['#ffffff', '#8ff0ff', '#3ad8ff', '#b9a8ff'][Math.floor(el / 70) % 4]}], [{t:'EVERY WIN PAYS X' + boostX() * 2 + ' FOR ' + fmtLeft(HV.until - Date.now()), c:Math.floor(el / 300) % 2 ? '#8ff0ff' : DMD.WH}]], true); setTimeout(() => { if (!S.spinning && hvOn()) idleDMD(); }, 4000); }
+}
+function hvWinFx(){   // a win while it's overloaded: a big arc and a crack
+  hvFx.flare(); const m = $('#machine'); m.classList.remove('hvWin'); void m.offsetWidth; m.classList.add('hvWin'); setTimeout(() => m.classList.remove('hvWin'), 600);
+  hvZap(1.2); burst(40, ['#ffffff', '#8ff0ff', '#8a7bff']);
+}
+setInterval(() => {
+  if (window.__ES.gone) return;
+  const now = Date.now(), on = hvOn();
+  if (on && !hvWas) hvShow(false);   // a reload or another window started it
+  if (!on && hvWas){ hvEnd(); if (window.__ES.lead) ['twitch', 'kick'].forEach(pl => { if (S.socks[pl]) say(pl, 'always', 'The power is back to normal. The next HIGH VOLTAGE is at ' + hvNextTxt() + ', at half past the hour!'); }); }
+  hvWas = on;
+  if (!window.__ES.lead || FIRE_ON || on || now < HV.next) return;
+  if (now - HV.next > 180000){ HV.next = hvHalf(now); saveHv(); return; }   // more than 3 minutes late (the machine was asleep): skip to the next one
+  if (boostBusy || S.spinning || HYPE_ON) return;   // a spin or the multiplier show is playing: start the moment it's over
+  hvStart(); hvWas = true;
+}, 1000);
+
 /* ================= leaderboard: !leaderboard posts the GLOBAL Sparks top 10 (yhandor.com) in chat (always on) =================
    Sparks are shared on every channel, so the board is the global one: the same on every stream. Fetched from the site
    (kept for a minute so a burst of !leaderboard doesn't ask again). */
@@ -5963,6 +6214,7 @@ async function featFanfare(kind, job){
   reelEls.forEach(r => { r.classList.remove('ffOn', 'ff-' + kind); delete r.dataset.light; r.style.removeProperty('--d'); r.style.removeProperty('--rl'); });
   adds.forEach(x => x.remove());
 }
+let LAND_PAUSE = false, FEAT_HELD = false;   // LAND_PAUSE: this spin lands on a feature; FEAT_HELD: the clock is stopped until the spin is fully over (see MULTIPLIER CLOCK)
 async function processQueue(){
   if (S.spinning || !S.queue.length || FIRE_ON || HYPE_ON) return;   // the fireplace is lit, or the multiplier hype is playing: spins wait
   S.spinning = true; clearTimeout(hideT); bump(); spinsSinceBoard++;
@@ -5974,10 +6226,13 @@ async function processQueue(){
   mach.classList.add('spinning');
   const job = S.queue.shift(); renderQueue(); DMD.owner(job);   // their name and badges hold the top line until the spin is over
   DMD.show(el => [[...who(job.name, job.plat, DMD.BRIGHT), {t:job.free ? ' FREE SPIN' : '', c:'#ffcc33'}, {t:S.queue.length ? '  +' + S.queue.length + ' WAITING' : '', c:DMD.BASE}], [{t:'SPINNING FOR ' + job.bet + ' ' + CURU() + '.'.repeat(1 + Math.floor(el / 300) % 3), c:DMD.BASE}]]);
-  const result = devForce ? devForce() : spinResult(job), mult = hotOn() ? {...multOf(boostX()), x:boostX() * 2, hot:true, bx:boostX()} : multOf(boostX()); devForce = null;   // a HOT MACHINE doubles wins, on top of any multiplier boost (X3 boost + hot = X6)
+  const result = devForce ? devForce() : spinResult(job), evX = (hotOn() ? 2 : 1) * (hvOn() ? 2 : 1), mult = evX > 1 ? {...multOf(boostX()), x:boostX() * evX, hot:true, bx:boostX(), ev:hotOn() && hvOn() ? 'HOT MACHINE + HIGH VOLTAGE X4' : hotOn() ? 'HOT MACHINE X2' : 'HIGH VOLTAGE X2'} : multOf(boostX()); devForce = null;   // a HOT MACHINE doubles wins, on top of any multiplier boost (X3 boost + hot = X6)
   hotSpinAt = Date.now();
   const troll = result.every(r => r.tier === 'blank'), glitch = troll || result.every(r => r.tier === 'xpgame');
-  if (glitch) await glitchShow(job);   // the fake power-down, then it surges back into the wild spin
+  /* MULTIPLIER CLOCK: a paid boost never runs down during a feature. It stops the moment the fake power-down starts, or the moment the
+     third reel lands on a feature (bonus wheel, badge bonus, minigame, emote rush, XP overload, secret word), and runs again once the feature and its win are fully over */
+  const ev0 = evaluate(result); LAND_PAUSE = !glitch && ['wheel', 'badge', 'minigame', 'rush', 'xpgame', 'wordgame'].includes(ev0.kind);
+  if (glitch){ boostPause(); FEAT_HELD = true; await glitchShow(job); }   // the fake power-down, then it surges back into the wild spin
   const wild = glitch || result.every(r => r.tier === 'minigame') || result.every(r => r.tier === 'rush');
   let wildIv = 0, wildSp = 0;
   if (wild){   /* the machine goes insanely wild: strobing, every reel shaking and spinning like crazy, sirens */
@@ -5991,7 +6246,7 @@ async function processQueue(){
   mach.classList.remove('spinning');
   if (troll) await trollEnd(job);   // the fake-out: the reels' lights die and the machine has a word with the player
   const ev = evaluate(result);
-  const feat = ['wheel', 'badge', 'minigame', 'rush', 'xpgame', 'wordgame'].includes(ev.kind); if (feat) boostPause();   // the multiplier clock stops while the feature plays
+  const feat = ['wheel', 'badge', 'minigame', 'rush', 'xpgame', 'wordgame'].includes(ev.kind); if (feat){ boostPause(); FEAT_HELD = true; }   // the multiplier clock stops while the feature plays
   let wheel = null;
   if (ev.kind === 'wheel'){   /* three SPIN TO WIN: the reels light up, then the bonus wheel takes over the reels box */
     reelEls.forEach(r => r.classList.add('held')); mach.classList.add('win'); document.documentElement.style.setProperty('--glow', '#ffd24a');
@@ -6028,7 +6283,6 @@ async function processQueue(){
     await featFanfare('xp', job); reelEls.forEach(r => r.classList.remove('held')); mach.classList.remove('win');
     xres = await xpGame(job);
   }
-  if (feat) boostResume();   // the feature is over: the multiplier clock runs again
   const jpWon = ev.kind === 'jack' ? jpPay() : 0, win = ev.kind === 'jack' ? jpWon * (mult.hot ? mult.bx : mult.x) : wheel ? wheel.amount : bres ? bres.amount : mres ? mres.amount : rres ? job.bet : xres || wres ? 0 : Math.round(job.bet * ev.mult * mult.x), u = user(job.name, job.plat);
   if (wheel && wheel.jp){ sndJackpotWin(); jackpotCelebrate(job.name, job.plat, win, mult.x); mach.classList.add('jackpot'); }
   tScore(job, rres ? 0 : win);   // an emote rush only hands the bet back: not a tournament win
@@ -6052,8 +6306,8 @@ async function processQueue(){
       const where = (wheel.plats || [job.plat]).length > 1 ? 'Twitch and Kick' : (wheel.plats || [job.plat])[0] === 'kick' ? 'Kick' : 'Twitch';
       (wheel.plats && wheel.plats.length ? wheel.plats : [job.plat]).forEach(pl => sayResult(pl, 'always', (pl === job.plat ? '@' + job.name : job.name) + ' spun the BONUS WHEEL and hit EVERYONE WINS! All ' + wheel.count + ' active player' + (wheel.count === 1 ? '' : 's') + ' (everyone who spun in the last ' + ACTIVE_MIN + ' minutes) get +' + wheel.each.toLocaleString('en-US') + ' ' + CUR() + ' each!'));
     }
-    else if (wheel) sayResult(job.plat, 'wins', '@' + job.name + ' hit the BONUS WHEEL! It landed on ' + wheel.prize + 'x' + (mult.x > 1 ? (mult.hot ? (mult.bx > 1 ? ' with the X' + mult.bx + ' boost + HOT MACHINE X2 (X' + mult.x + ')' : ' with the HOT MACHINE X2') : ' with the X' + mult.x + ' boost') : '') + ' = +' + win.toLocaleString('en-US') + ' ' + CUR() + ' (' + u.points.toLocaleString('en-US') + ' total)' + ' | +' + xpGain.toLocaleString('en-US') + ' XP');
-    else if (ev.mult) sayResult(job.plat, 'wins', '@' + job.name + ' ' + (ev.kind === 'jack' ? 'JACKPOT! Won the ' + jpWon.toLocaleString('en-US') + ' ' + CUR() + ' jackpot' : (ev.top === 'mythic' ? '*** MYTHIC *** 3 in a row! ' : ev.top === 'legendary' ? '** LEGENDARY ** 3 in a row! ' : ev.label.startsWith('3') ? '3 in a row! ' : 'Pair! ') + ev.mult + 'x') + (mult.x > 1 ? (mult.hot ? (mult.bx > 1 ? ' with the X' + mult.bx + ' boost + HOT MACHINE X2 (X' + mult.x + ')' : ' with the HOT MACHINE X2') : ' with the X' + mult.x + ' boost') : '') + ' = +' + win.toLocaleString('en-US') + ' ' + CUR() + ' (' + u.points.toLocaleString('en-US') + ' total)' + ' | +' + xpGain.toLocaleString('en-US') + ' XP');
+    else if (wheel) sayResult(job.plat, 'wins', '@' + job.name + ' hit the BONUS WHEEL! It landed on ' + wheel.prize + 'x' + (mult.x > 1 ? (mult.hot ? (mult.bx > 1 ? ' with the X' + mult.bx + ' boost + ' + mult.ev + ' (X' + mult.x + ')' : ' with the ' + mult.ev) : ' with the X' + mult.x + ' boost') : '') + ' = +' + win.toLocaleString('en-US') + ' ' + CUR() + ' (' + u.points.toLocaleString('en-US') + ' total)' + ' | +' + xpGain.toLocaleString('en-US') + ' XP');
+    else if (ev.mult) sayResult(job.plat, 'wins', '@' + job.name + ' ' + (ev.kind === 'jack' ? 'JACKPOT! Won the ' + jpWon.toLocaleString('en-US') + ' ' + CUR() + ' jackpot' : (ev.top === 'mythic' ? '*** MYTHIC *** 3 in a row! ' : ev.top === 'legendary' ? '** LEGENDARY ** 3 in a row! ' : ev.label.startsWith('3') ? '3 in a row! ' : 'Pair! ') + ev.mult + 'x') + (mult.x > 1 ? (mult.hot ? (mult.bx > 1 ? ' with the X' + mult.bx + ' boost + ' + mult.ev + ' (X' + mult.x + ')' : ' with the ' + mult.ev) : ' with the X' + mult.x + ' boost') : '') + ' = +' + win.toLocaleString('en-US') + ' ' + CUR() + ' (' + u.points.toLocaleString('en-US') + ' total)' + ' | +' + xpGain.toLocaleString('en-US') + ' XP');
     else sayResult(job.plat, 'losses', '@' + job.name + ' no luck this time (' + u.points.toLocaleString('en-US') + ' ' + CUR() + ' left)' + ' | +' + xpGain.toLocaleString('en-US') + ' XP'); }
   if (wheel || bres || mres || rres || xres || wres || ev.kind === 'troll'){ /* the wheel / carousel / minigame / emote rush / XP overload / fake-out already showed its result */ }
   else if (ev.mult){
@@ -6077,6 +6331,7 @@ async function processQueue(){
   }, ev.kind === 'jack' || (wheel && wheel.jp) ? 9500 : wheel || bres || mres || xres || wres || ev.kind === 'troll' ? 600 : ev.mult ? 2800 : 2000);
   function cont(){
     S.spinning = false; trollClear();   // the reels' lights come back on
+    if (FEAT_HELD){ FEAT_HELD = false; boostResume(); }   // the feature and its win are all over: the multiplier clock runs again
     reelsBox.classList.remove('win'); mach.classList.remove('win', 'jackpot'); reelEls.forEach(r => r.classList.remove('hit'));
     bump();
     if (thanksQ.length){ const t = thanksQ.shift(); S.spinning = true; DMD.owner(null); showThanks(t); setTimeout(() => { S.spinning = false; afterSpin(); }, 3500); return; }
@@ -6463,14 +6718,18 @@ async function loadChannel(login){
     else setLoad(`${login} has no ${pname} channel emotes yet. Using demo symbols.`, 'err');
   } else setLoad(`Loaded ${out.length} ${pname} emotes from ${login}.`, 'ok');
   const fromUrl = (P.get('emotes') || '').split(',').map(x => x.trim()).filter(n => seen.has(n));
-  let saved = [];
-  try { saved = JSON.parse(localStorage.getItem(key() + ':sel') || '[]').filter(n => seen.has(n)); } catch(e){}
+  let saved = [], savedAll = [];
+  try { savedAll = JSON.parse(localStorage.getItem(key() + ':sel') || '[]') || []; saved = savedAll.filter(n => seen.has(n)); } catch(e){}
+  /* KEEP THE STREAMER'S PICKS: their saved emotes are only replaced when they change them. If the emotes didn't load (Kick or Twitch
+     unreachable, a sign-in that ran out) or some saved ones are missing this time, the machine plays with what it has and the saved
+     picks stay as they were, so a restart or an update never wipes them. In the desktop app the saved picks also beat an old OBS link's list. */
+  const keepSaved = !out.length || saved.length < savedAll.length || (window.__ES.on && savedAll.length > 0);
   S.tiers = {}; try { const t = JSON.parse(localStorage.getItem(key() + ':tiers') || '{}') || {}; Object.keys(t).forEach(n => { if (seen.has(n) && PICK_TIERS.includes(t[n])) S.tiers[n] = t[n]; }); } catch(e){}
-  if (fromUrl.length){ S.activeNames = fromUrl;   // an OBS link: its tier picks come with it (et=name:m,name:l ... first letter of the tier)
+  if (fromUrl.length && !(window.__ES.on && saved.length)){ S.activeNames = fromUrl;   // an OBS link: its tier picks come with it (et=name:m,name:l ... first letter of the tier)
     if (P.get('et') != null){ S.tiers = {}; (P.get('et') || '').split(',').forEach(x => { const i = x.lastIndexOf(':'), n = x.slice(0, i), t = PICK_TIERS.find(z => z[0] === x.slice(i + 1)); if (t && seen.has(n)) S.tiers[n] = t; }); } }
   else if (saved.length) S.activeNames = saved;
   else randomPick(8);
-  refresh();
+  refresh(keepSaved);
   if (!S.spinning) idleDMD();
 }
 function setLoad(t, c){ $('#loadMsg').textContent = t; $('#loadMsg').className = 'small ' + c; }
@@ -6480,8 +6739,8 @@ function randomPick(n){
 }
 
 /* ================= picker, paytable, OBS link ================= */
-function refresh(){
-  try { localStorage.setItem(key() + ':sel', JSON.stringify(S.activeNames)); localStorage.setItem(key() + ':tiers', JSON.stringify(S.tiers || {})); } catch(e){}
+function refresh(keepSaved){   // keepSaved: show the line-up without saving it over the streamer's picks (see loadChannel)
+  if (keepSaved !== true && S.all.length) try { localStorage.setItem(key() + ':sel', JSON.stringify(S.activeNames)); localStorage.setItem(key() + ':tiers', JSON.stringify(S.tiers || {})); } catch(e){}
   SYMS = symbols(); if (!S.spinning) idleReels(); renderGrid(); renderPay(); renderObs();
 }
 function renderGrid(){
@@ -6771,7 +7030,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.15';
+const GAME_VERSION = '1.16';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -6915,7 +7174,7 @@ const GLB_URL = 'https://yhandor.com', GLB_KEY = 'es_Qu_bvhmxPnxo5UoQ1nc5jne8Wh-
 const GLB_LIVE = location.hostname === '127.0.0.1' && P.get('dev') !== '1';
 let glbLast = 0, glbBusy = false;
 const glbMid = () => { let m = ''; try { m = localStorage.getItem('emoteslots:mid') || ''; if (!/^[a-z0-9]{16,40}$/.test(m)){ m = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('emoteslots:mid', m); } } catch(e){} return m; };
-const glbSig = u => [u.name, u.xp || 0, u.cspins || 0, u.bigX || 0, (u.badges || []).length, JSON.stringify(u.nm || {})].join('|');
+const glbSig = u => [u.name, u.xp || 0, u.cspins || 0, u.bigX || 0, (u.badges || []).length, JSON.stringify(u.nm || {}), JSON.stringify(botStats(u))].join('|');
 async function glbSend(force){
   if (!GLB_LIVE || glbBusy || !window.__ES.lead || window.__ES.gone) return;
   if (!force && Date.now() - glbLast < GLB_EVERY) return;
@@ -6926,7 +7185,7 @@ async function glbSend(force){
   glbLast = Date.now();   // sends even with nothing new: it tells yhandor.com this machine is running (for Live Now)
   glbBusy = true;
   try {
-    const ct = chatTargets(), body = {mid:glbMid(), ch, tw:(ct.find(t => t.plat === 'twitch') || {}).ch || '', kk:(ct.find(t => t.plat === 'kick') || {}).ch || '', ver:GAME_VERSION, ordersDone:odone, players:list.map(([k, u]) => ({pid:k, name:u.name, plat:k.startsWith('kk:') ? 'kick' : 'twitch', xp:u.xp || 0, spins:u.cspins || 0, tspins:u.spins || 0, names:u.nm || {}, bigx:u.bigX || 0, badges:(u.badges || []).filter(id => BADGES[id])}))};   // spins = on this channel, tspins = everywhere
+    const ct = chatTargets(), body = {mid:glbMid(), ch, tw:(ct.find(t => t.plat === 'twitch') || {}).ch || '', kk:(ct.find(t => t.plat === 'kick') || {}).ch || '', ver:GAME_VERSION, jp:Math.round(jpCatchUp()), ordersDone:odone, players:list.map(([k, u]) => ({pid:k, name:u.name, plat:k.startsWith('kk:') ? 'kick' : 'twitch', xp:u.xp || 0, spins:u.cspins || 0, tspins:u.spins || 0, names:u.nm || {}, bigx:u.bigX || 0, bot:botStats(u) || undefined, badges:(u.badges || []).filter(id => BADGES[id])}))};   // spins = on this channel, tspins = everywhere
     const r = await fetch(GLB_URL + '/api/submit', {method:'POST', headers:{'Content-Type':'application/json', 'X-ES-Key':GLB_KEY}, body:JSON.stringify(body)});
     const j = await r.json().catch(() => null);
     if (r.ok && j && j.ok){ list.forEach(([k, u]) => sent[k] = glbSig(u)); try { localStorage.setItem('emoteslots:gsent', JSON.stringify(sent)); } catch(e){}
@@ -7099,12 +7358,23 @@ function spkLinked(a, b, an, bn){   // !link joined two records: their wallets j
 /* BADGE PICKS from the Player Area on yhandor.com: every minute, the badges players chose to wear since the last check.
    badge = the normal slot, rbadge = the rare slot. null = not changed on the site, '' = take it off.
    A badge is only put on if this machine knows they own it (badges are earned per machine). */
+/* BANS: staff can ban a player on yhandor.com/admin. Every account of every banned player comes back with the badge picks each minute,
+   is kept here (so it holds after a restart), and their !spin is refused: the machine shows "NAME IS / CURRENTLY BANNED". */
+let BANS = new Set(); try { BANS = new Set(JSON.parse(localStorage.getItem('emoteslots:bans') || '[]')); } catch(e){}
+const banSaid = {};
+function banSet(list){ BANS = new Set(list.filter(x => /^(tw|kk):\d+$/.test(x))); try { localStorage.setItem('emoteslots:bans', JSON.stringify([...BANS])); } catch(e){} }
+function isBannedChat(name, plat, uid, u){
+  if (!BANS.size) return false;
+  const p = uid ? (plat === 'kick' ? 'kk:' : 'tw:') + uid : null; if (p && (BANS.has(p) || BANS.has(resolveLink(p)))) return true;
+  const k = Object.keys(S.users).find(x => S.users[x] === u); return !!(k && (BANS.has(k) || BANS.has(resolveLink(k))));
+}
 async function glbPicks(){
   if (!SPK_ON || !window.__ES.lead || window.__ES.gone) return;
   let since = 0; try { since = +localStorage.getItem('emoteslots:picksAt') || 0; } catch(e){}
   try {
     const r = await fetch(SPK_URL + '/api/picks?since=' + since, {headers:{'X-ES-Key':GLB_KEY}, cache:'no-store'});
     const j = await r.json().catch(() => null); if (!r.ok || !j || !j.ok) return;
+    if (Array.isArray(j.bans)) banSet(j.bans);
     let changed = false;
     (j.picks || []).forEach(pk => {
       const seen = new Set();
@@ -7206,7 +7476,6 @@ function renderCmds(){
     ['!equip <i>name</i>', 'Wear one of your badges next to your name, like <b>!equip holo star</b>. You get two slots: one normal badge and one rare minigame badge.'],
     ['!unequip', 'Take your badges off. <b>!unequip normal</b> or <b>!unequip rare</b> takes off just one.'],
     ['!link', 'Joins your Twitch and Kick into one: points, XP, badges and stats add up. Type <b>!link</b> in one chat, then <b>!link 1234</b> (the code it gives you) in the other within 5 minutes.'],
-    ['!duel @<i>name</i> <i>500</i>', 'Challenge another player for points. They have 60 seconds to type <b>!accept</b> or <b>!decline</b>. Both put in the same amount and a coin flip decides: the winner takes both. <b>!duel @name all</b> bets everything, <b>!duel cancel</b> takes your challenge back. Duels stay in one chat (Twitch vs Twitch, Kick vs Kick).'],
     ['!global', 'Posts the link to the global leaderboard (<b>yhandor.com/leaderboard</b>), where players from every channel that plays Emote Slots Deluxe are ranked by level, badges, biggest win and spins.'],
     ['!commands', 'Posts every viewer command in chat. <b>!cmds</b> and <b>!help</b> work too.'],
     ['!boost', 'Shows whether a multiplier is running and how long is left. <b>!multiplier</b> works too.'],
@@ -7465,6 +7734,7 @@ if (window.__ES.on){
       else if (k === 'emoteslots:attract'){ const v = +localStorage.getItem('emoteslots:attract'); if (!isNaN(v) && (window.__ES.on || !P.get('attract'))){ ATTRACT_AFTER = v; if (!v && attracting) stopAttract(); bump(); } }
       else if (k === THEME_KEY || k === PAT_KEY){ try { const v = +localStorage.getItem(THEME_KEY); if (v >= 0 && v < THEMES.length && v !== themeCur){ setTheme(v); themeSweep(); } const p = localStorage.getItem(PAT_KEY); setGlowPat(p !== null && +p >= 0 && +p < GLOW_PATS.length ? +p : -1); renderGlow(); } catch(e){} }   // the glow was changed in the other window
       else if (k === RELAY_KEY){ relayTake(); }   // the other window asked this one to post in Twitch chat
+      else if (k === HV_KEY){ try { const h = JSON.parse(localStorage.getItem(HV_KEY) || 'null'); if (h) HV = {until:+h.until || 0, next:+h.next || 0}; } catch(e){} }   // the other window started / ended HIGH VOLTAGE
       else if (k === HOT_KEY){ try { const h = JSON.parse(localStorage.getItem(HOT_KEY) || 'null'); if (h) HOT = {until:+h.until || 0, next:+h.next || 0}; } catch(e){} }   // the other window started / ended a hot streak
       else if (k === JP_KEY){ try { const o = JSON.parse(localStorage.getItem(JP_KEY) || 'null'); if (o && isFinite(o.v)) JP = {v:+o.v, t:+o.t || Date.now()}; } catch(e){} }
       else other = true;

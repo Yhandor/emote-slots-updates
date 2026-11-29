@@ -1,7 +1,7 @@
 {
-  "version": "1.15",
-  "sha256": "af6dc5f397439554dd01cc056c1f97035d857dbebc1bb244b463c6cee133c8b0",
-  "notes": "NEW: Spin Sound packs, tournament leaderboard OBS source (prize + picture), Emote Rush race start, hot streak every hour on the hour, darker shutdown that shorts out. Better OBS setup guide, new Extras menu, readable +MIN pop. Rare badge box is badge only, big X prizes rarer.",
+  "version": "1.16",
+  "sha256": "3d84de9e012df863d2f5853ab17595e530e6a8d15bf255f34c2aaa70ad649745",
+  "notes": "NEW: HIGH VOLTAGE event (X2 wins) at half past every hour, Sound Packs 6 (Arcade Hype) + 7 (Seasonal), all spin sounds same volume, new tournament sign. Multiplier timer now pauses during every feature. Fixed: custom emotes kept after updates, prize text fits. !duel removed. Anti-bot !here check.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
