@@ -1,7 +1,7 @@
 {
-  "version": "1.16",
-  "sha256": "3d84de9e012df863d2f5853ab17595e530e6a8d15bf255f34c2aaa70ad649745",
-  "notes": "NEW: HIGH VOLTAGE event (X2 wins) at half past every hour, Sound Packs 6 (Arcade Hype) + 7 (Seasonal), all spin sounds same volume, new tournament sign. Multiplier timer now pauses during every feature. Fixed: custom emotes kept after updates, prize text fits. !duel removed. Anti-bot !here check.",
+  "version": "1.17",
+  "sha256": "879b4c4e4282eeece486e7c64fb6edcc3cb87864ffda7516442966f1899c7363",
+  "notes": "Fixed: new players were asked to type !here on their first spin. The anti-bot check now only asks accounts flagged for spinning like a script; normal players never see it. Includes everything from 1.16: HIGH VOLTAGE event, Sound Packs 6 + 7, multiplier timer pauses during features.",
   "minApp": "1.0.7",
   "appUrl": ""
 }

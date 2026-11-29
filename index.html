@@ -3865,7 +3865,7 @@ function spinEmoteMsg(msg, plat, emo){
    That makes a score from 0 to 100 that goes to yhandor.com with the normal check-ins (Admin > Suspicious).
    A person who spams !spin also lands right on the cooldown, so a score of BOT_ASK or more gets the "still there?" check:
    the machine asks them to type !here and a 4-digit number. A person answers; a script doesn't, and its spins wait until it does.
-   Anyone spinning nonstop for BOT_RUN also gets asked now and then (a script with random delays has to stop sometime; a person just answers).
+   Only flagged accounts are ever asked; normal players never see it. A long nonstop run adds to the score and shows on the admin page.
    Passing clears them for BOT_OK. Nothing here bans anyone: staff decide on the website. */
 const BOT_ASK = 75, BOT_OK = 2 * 3600000, BOT_WAIT = 120000, BOT_RUN = 90 * 60000, BOTW = new WeakMap();
 function botOf(u){ let b = BOTW.get(u); if (!b){ b = {t:[], ask:null, pass:0, fail:0, block:0, okUntil:0, runStart:0, lastT:0, longest:0}; BOTW.set(u, b); } return b; }
@@ -3902,8 +3902,7 @@ function botGate(u, name, plat, now){
   }
   if (now < b.okUntil) return false;
   const st = botStats(u);
-  if (st && st.s >= BOT_ASK){ botAsk(u, name, plat, now); return true; }
-  if (now - b.runStart > BOT_RUN && now - (b.askedAt || 0) > BOT_RUN){ botAsk(u, name, plat, now); return true; }   // 90 minutes nonstop: everyone gets asked now and then
+  if (st && st.s >= BOT_ASK && st.n >= 25){ botAsk(u, name, plat, now); return true; }   // only a FLAGGED account is asked, and only after plenty of spins to judge by
   return false;
 }
 /* !here 1234: the answer */
@@ -7030,7 +7029,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.16';
+const GAME_VERSION = '1.17';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
