@@ -1,7 +1,7 @@
 {
-  "version": "1.18",
-  "sha256": "b02793be29918426aed360b111880dd9c3a64ab906fb54732f6096e73d5fb25b",
-  "notes": "NEW: SUPER BONUS event, 3 badge slots plus an exclusive badge slot, 44 tournament badges, Sound Pack 8 Blast Processing, Pack 6 is now 8-Bit Mania. Tournaments: 1st and 2nd-10th prize pictures, bigger LIVE sign. Fixes: Kick reconnects, sound pops, smoother and lighter.",
+  "version": "1.19",
+  "sha256": "4ddd09dbe050de639ddc7a09bf997742182af0e195770c03865946f6960781a1",
+  "notes": "Fixed: badge bonus freeze, dev spins repeating, player stats not saving, spin sound not changing in OBS. Multipliers now count on every prize and paid ones boost XP. SUPER BONUS is rarer. HOT MACHINE and HIGH VOLTAGE say what they double. Pick your exclusive badge on yhandor.com.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
