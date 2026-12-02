@@ -1,7 +1,7 @@
 {
-  "version": "1.19",
-  "sha256": "4ddd09dbe050de639ddc7a09bf997742182af0e195770c03865946f6960781a1",
-  "notes": "Fixed: badge bonus freeze, dev spins repeating, player stats not saving, spin sound not changing in OBS. Multipliers now count on every prize and paid ones boost XP. SUPER BONUS is rarer. HOT MACHINE and HIGH VOLTAGE say what they double. Pick your exclusive badge on yhandor.com.",
+  "version": "1.20",
+  "sha256": "b1bd1936c0bc95c2f408b365a78c1972d6eb5ba2ff7278268e318dc068054c55",
+  "notes": "NEW: DEV SPIN TIME! When the dev sets it off, the machine powers down, talks to chat and wakes up for the DEV wheel: everybody who played in the last 15 minutes wins 25,000-50,000 Sparks, XP or both.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
