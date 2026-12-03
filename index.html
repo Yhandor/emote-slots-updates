@@ -1320,6 +1320,13 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
 .playbar button:hover{background:color-mix(in srgb,var(--b) 14%,transparent)}
 
 @media(prefers-reduced-motion:reduce){.palmtop,.palm .crown,.beach .glint,.beach .refl rect,.beach .wash,.beach .sunp,.reel.held,#machine,#menu,.tube,.nl1,.reel,.mreel,.sign .s2,.sign .s4,.sign .s4::after,.stack>section{animation:none!important}}
+/* OLD OBS (before OBS 31): its browser can't read color-mix(), so every glow written with it disappears. These plain versions stand in there. */
+@supports not (color:color-mix(in srgb,red 50%,transparent)){
+#machine,#menu{box-shadow:0 0 0 2px #0b0612,0 0 24px var(--a),inset 0 0 14px var(--a)}
+#machine::before,#menu::before{box-shadow:0 0 40px var(--a),0 0 80px -12px var(--a)}
+#machine.boosted{box-shadow:0 0 0 2px #0b0612,0 0 30px var(--mc,#ffcc33),0 0 64px -10px var(--mc,#ffcc33),inset 0 0 16px var(--mc,#ffcc33)}
+#machine.boosted::before{box-shadow:0 0 50px var(--mc,#ffcc33),0 0 100px -14px var(--mc,#ffcc33)}
+}
 </style>
 </head>
 <body>
@@ -7815,7 +7822,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.21';
+const GAME_VERSION = '1.22';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;

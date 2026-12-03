@@ -1,7 +1,7 @@
 {
-  "version": "1.21",
-  "sha256": "4c78c671ea0bc33c249b8ed46806ebba74697decf0551b96e184a94561b7ea49",
-  "notes": "NEW: PureRetro now has every add-on unlocked on his machine, like Yhandor and iiWolfyyy. Tip: link your Twitch and Kick at yhandor.com/player so your level, badges and Sparks follow you to every machine.",
+  "version": "1.22",
+  "sha256": "0e849d2fb1a9a5d75e71c613c89eb8449a83121baa166d42808c30c218438c35",
+  "notes": "FIX: the machine's neon glow now shows in older versions of OBS (before OBS 31), which were dropping it. Updating OBS to 31 or newer is still best: it shows every glow effect in full.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
