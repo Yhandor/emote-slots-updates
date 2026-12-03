@@ -4664,7 +4664,7 @@ const GLOW_PATS = [
    not from chat. Anyone else needs the pack's saved unlock. Reads the saved sign-in straight from storage, so it works before
    the sign-in code has loaded. */
 const DLC_KEY = 'emoteslots:dlc';
-const DLC_OWNERS = {tw:['114404772', '137001254'], names:['yhandor', 'iiwolfyyy']};   // Yhandor, iiWolfyyy
+const DLC_OWNERS = {tw:['114404772', '137001254', '246818381'], names:['yhandor', 'iiwolfyyy', 'pureretro']};   // Yhandor, iiWolfyyy, PureRetro
 function dlcOwner(){
   try {
     const a = JSON.parse(localStorage.getItem('emoteslots:auth') || '{}') || {};
@@ -7815,7 +7815,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.20';
+const GAME_VERSION = '1.21';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;

@@ -1,7 +1,7 @@
 {
-  "version": "1.20",
-  "sha256": "b1bd1936c0bc95c2f408b365a78c1972d6eb5ba2ff7278268e318dc068054c55",
-  "notes": "NEW: DEV SPIN TIME! When the dev sets it off, the machine powers down, talks to chat and wakes up for the DEV wheel: everybody who played in the last 15 minutes wins 25,000-50,000 Sparks, XP or both.",
+  "version": "1.21",
+  "sha256": "4c78c671ea0bc33c249b8ed46806ebba74697decf0551b96e184a94561b7ea49",
+  "notes": "NEW: PureRetro now has every add-on unlocked on his machine, like Yhandor and iiWolfyyy. Tip: link your Twitch and Kick at yhandor.com/player so your level, badges and Sparks follow you to every machine.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
