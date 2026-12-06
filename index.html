@@ -1514,7 +1514,7 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
         <label class="chk"><input type="checkbox" id="vsSparks"> Sparks</label>
       </div>
       <div class="small">Turn off <b>Flashing win effects</b> and <b>Neon flicker</b> if your viewers might be sensitive to flashing lights. These settings are saved into your OBS link.</div>
-      <div class="small" style="margin-top:8px">Chat commands: <b>!spin</b> (or <b>!spin 50</b> to bet more), <b>!points</b>, <b>!daily</b> (1,000 free points every 24 hours), <b>!leaderboard</b>.</div>
+      <div class="small" style="margin-top:8px">Chat commands: <b>!spin</b> (or <b>!spin 50</b> to bet more), <b>!points</b>, <b>!daily</b> (5,000 free points every 24 hours), <b>!leaderboard</b>.</div>
 </div><div>
       <h3>SOUND</h3>
       
@@ -4001,7 +4001,7 @@ function linkCmd(name, plat, uid, code){
 }
 /* !daily: free points once every 24 hours per player ON EACH PLATFORM (a linked player can claim once in Twitch chat and once in Kick chat).
    Also the way back in for anyone who went broke. u.dailyP = {twitch: time, kick: time}; the old single u.daily counts for the player's main platform. */
-const DAILY = 1000, DAILY_MS = 24 * 3600 * 1000;
+const DAILY = 5000, DAILY_MS = 24 * 3600 * 1000;
 const dailyAt = (u, plat) => (u.dailyP && u.dailyP[plat]) || ((!u.dailyP || u.dailyP[plat] == null) && (u.plat || plat) === plat ? u.daily || 0 : 0);
 const dailyLeft = (u, plat) => Math.max(0, DAILY_MS - (Date.now() - dailyAt(u, plat)));
 const hmTxt = ms => { const m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return h ? h + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '') : m + 'm'; };
@@ -7871,7 +7871,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.23';
+const GAME_VERSION = '1.24';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
