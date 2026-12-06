@@ -1,7 +1,7 @@
 {
-  "version": "1.22",
-  "sha256": "0e849d2fb1a9a5d75e71c613c89eb8449a83121baa166d42808c30c218438c35",
-  "notes": "FIX: the machine's neon glow now shows in older versions of OBS (before OBS 31), which were dropping it. Updating OBS to 31 or newer is still best: it shows every glow effect in full.",
+  "version": "1.23",
+  "sha256": "1142231a1b68f8225e62fcd30cf2a5663e680cc2b3a0e185ee7227cbc9869e81",
+  "notes": "NEW: chat replies now come from the EmoteSlotsDeluxe bot (make it a mod: /mod EmoteSlotsDeluxe). Every player who levels up gets a show, faster when several. Badges stay as players set them. FIX: doubled sound after a Kick reconnect, idle top 10 cut off, top 10 badges.",
   "minApp": "1.0.7",
   "appUrl": ""
 }

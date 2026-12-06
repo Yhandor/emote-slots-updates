@@ -1419,7 +1419,6 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
         <div class="copy">&#169;2026 Yhandor. All rights reserved.</div>
       </div>
       <nav class="mlist" aria-label="Main menu">
-        <button class="mbtn play" data-go="play">PLAY</button>
         <button class="mbtn" data-go="vConnect">CONNECT</button>
         <button class="mbtn" data-go="vObs">ADD TO OBS</button>
         <button class="mbtn" data-go="vEmotes">EMOTES</button>
@@ -1443,6 +1442,7 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
             <button class="alink" id="kkOut" hidden>Disconnect</button>
           </div>
         </div>
+        <div class="obsnote" style="margin:12px 0 4px">Be sure to make <b>EmoteSlotsDeluxe</b> a moderator in your channel by typing <b>/mod EmoteSlotsDeluxe</b> on Twitch/Kick</div>
         <div class="small">Opens Twitch or Kick in a new tab. Click <b>Authorize</b>, then come back here: the machine loads your emotes and starts listening to your chat by itself. You can connect both.</div>
         <div class="authlink small" id="authLink" hidden></div>
         <div class="row"><button id="chatBtn">Reconnect chat</button><span class="small" id="chatMsg">Chat not connected</span></div>
@@ -1513,20 +1513,20 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
         <label class="chk"><input type="checkbox" id="vsFlash"> Flashing win effects</label>
         <label class="chk"><input type="checkbox" id="vsSparks"> Sparks</label>
       </div>
-      <button class="go capbtn" id="capView">OBS Capture View (machine fills the window)</button>
-      <div class="small" style="margin:4px 0 10px">For <b>Window Capture</b> in OBS: shows only the machine, sized to fill this window. Press <b>Esc</b> or hover and click <b>MENU</b> to come back. The background uses the colour from ADD TO OBS (black if that's set to transparent).</div>
       <div class="small">Turn off <b>Flashing win effects</b> and <b>Neon flicker</b> if your viewers might be sensitive to flashing lights. These settings are saved into your OBS link.</div>
       <div class="small" style="margin-top:8px">Chat commands: <b>!spin</b> (or <b>!spin 50</b> to bet more), <b>!points</b>, <b>!daily</b> (1,000 free points every 24 hours), <b>!leaderboard</b>.</div>
 </div><div>
-      <h3>MACHINE</h3>
+      <h3>SOUND</h3>
       
       <div class="row">
+        <div style="display:none"><!-- kept (hidden) so saved values still load: attract mode, spin cost and cooldown aren't changed here any more -->
         <label class="f">Attract mode after<select id="sAttract">
           <option value="0">Off</option><option value="15">15 seconds idle</option><option value="30">30 seconds idle</option>
           <option value="60">1 minute idle</option><option value="120">2 minutes idle</option><option value="300">5 minutes idle</option>
         </select></label>
         <label class="f">Spin cost<input type="number" id="sCost" min="1"></label>
         <label class="f">Cooldown (sec)<input type="number" id="sCd" min="0"></label>
+        </div>
         <label class="f">Volume <span id="volP"></span><input type="range" id="sVol" min="0" max="100" style="width:140px;accent-color:#ff3fd1"></label>
         <button id="testSnd" style="align-self:flex-end">Test sound</button>
       </div>
@@ -1663,7 +1663,6 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
     <div class="view" id="vObs">
       <div class="vhead"><button class="back" data-go="vMain">&#8249; BACK</button><h2>ADD TO OBS</h2></div>
       <div class="vbody"><div>
-      <div class="obsnote">If you use this method to capture the game in OBS, this app is just the host for your OBS source. You <b>do not</b> need to hit the play button here for it to work. You are free to keep this app on the main menu or minimized. You can also use the menus and make changes: the OBS source only displays the machine, so you are free to do as you please.</div>
       <div class="small">Add a <b>Browser Source</b> in OBS, leave "Local file" unchecked and paste this as the URL. It shows only the machine, connects to chat by itself and uses the capture settings below. Set the source size to <b id="obsSize"></b> (the extra room is for the hot streak fire, which reaches past the machine).</div>
       <textarea id="obsUrl" readonly style="margin-top:8px"></textarea>
       <div class="row" style="margin-top:6px"><button id="copyObs">Copy URL</button><span class="small" id="copyMsg"></span></div>
@@ -2864,8 +2863,12 @@ function levelMax(name, plat, fx){
   at(20300, () => { alive = false; cancelAnimationFrame(raf); ov.remove(); mach.classList.remove('lv99on', 'lv99build', 'lv99shake', 'mgrare'); });
   return 20600;
 }
-/* the level-up show on the main display (and the machine around it). Returns how long it runs */
-function levelCelebrate(name, plat, level){
+/* XP for players other than the spinner (a Secret Word prize, DEV SPIN TIME...): anyone it levels up gets their own show this turn */
+let TURN_LV = [];
+function xpTo(u, amt){ const b = lvOf(u.xp || 0); u.xp = (u.xp || 0) + amt; if (lvOf(u.xp) > b) TURN_LV.push(u); }
+/* the level-up show on the main display (and the machine around it). Returns how long it runs.
+   fast: several players levelled up on the same turn, so each show is shorter */
+function levelCelebrate(name, plat, level, fast){
   const t = level >= 99 ? 10 : lvTier(level), col = lvColor(level), mach = $('#machine'), mile = level % 10 === 0 && level < 99;
   const fx = LVFX(level, level >= 99 ? {build:2000} : null);
   mach.classList.add('lvshow'); clearTimeout(levelCelebrate.tm);   // the idle flicker stays off while the show plays
@@ -2876,12 +2879,12 @@ function levelCelebrate(name, plat, level){
   if (t >= 7) setTimeout(() => burst(40, ['#ff3a5a', '#ffe94a', '#3af0ff', '#ff3ad8']), 1400);
   if (t >= 3){ mach.style.setProperty('--lvc', col); mach.classList.add('lvlup'); if (t >= 5) mach.classList.add('lvlbig'); }
   if (t >= 9) mach.classList.add('mgrare');
-  const dur = 6000 + t * 600;   // 6s for a small level up, up to about 11s for the biggest, so chat has time to read every screen
+  const dur = fast ? 3400 + t * 260 : 6000 + t * 600;   // 6s for a small level up, up to about 11s for the biggest, so chat has time to read every screen (about half when several in a row)
   setTimeout(() => mach.classList.remove('lvlup', 'lvlbig', 'mgrare'), dur); levelCelebrate.tm = setTimeout(() => mach.classList.remove('lvshow'), dur);
   const head = (mile ? 'MILESTONE!' : t >= 8 ? 'HUGE LEVEL UP!' : t >= 5 ? 'BIG LEVEL UP!' : 'LEVEL UP!');
   /* the whole screen: 1) the headline zooms in with a bounce over speed lines, then the screen swaps every ~2.3s between
      2) a giant LEVEL N with a shine sweeping across it and 3) the player's name and badges, big. A shockwave on every swap. */
-  const OPEN = 1000, PH = 2300, beats = [0]; for (let b2 = OPEN; b2 < dur; b2 += PH) beats.push(b2);
+  const OPEN = fast ? 650 : 1000, PH = fast ? 1350 : 2300, beats = [0]; for (let b2 = OPEN; b2 < dur; b2 += PH) beats.push(b2);
   const fx2 = LVFX(level, {beats});
   const pop = (age, len) => { if (age >= len) return 1; const x = age / len, c1 = 1.9, c3 = c1 + 1; return Math.max(.12, 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2)); };   // zoom in with a little overshoot
   const RBW = ['#ff3a5a', '#ff9a1a', '#ffe94a', '#36ff7a', '#3af0ff', '#6a8aff', '#b04aff', '#ff3ad8'];
@@ -3044,13 +3047,20 @@ const tourOf = u => { const own = (u && u.badges || []).filter(id => BADGES[id] 
 const userTB = (name, plat) => { const u = findUser(name, plat), id = tourOf(u); return id ? badgeImg(id) : null; };
 const wornSlot = (u, id) => SLOTS.find(f => u[f] === id);
 function wear(u, id, f){ SLOTS.forEach(x => { if (x !== f && u[x] === id) u[x] = null; }); u[f] = id; }   // a badge is only ever in one slot
+/* a new badge never changes how a player set their badges. Only a brand-new player's very first badge is put on for them
+   (and only when yhandor.com agrees they have none, so a player new to THIS machine is never treated as new). */
+function autoWear(u, id){
+  if (isTourBadge(id)) return;   // the exclusive slot shows their best one by itself unless they picked one
+  const b = u.pfb, first = (u.badges || []).length === 1 && SLOTS.every(f => !u[f]);
+  const siteNew = !SPK_ON || !!(b && !(b.b || []).length && !b.eb && !b.er && !b.e3);
+  if (first && siteNew){ wear(u, id, SLOTS[0]); u.eqc = 1; }
+}
 function grantBadge(name, id, plat){   // gives a player a badge, and wears it if they have an empty slot. Returns true if it was new.
   if (!BADGES[id]) return false;
   const u = user(name, plat); u.badges = u.badges || [];
   if (u.badges.includes(id)) return false;
   u.badges.push(id);
-  if (isTourBadge(id)){ if (!u.tb || !BADGES[u.tb] || (id.startsWith('tf_') && !u.tb.startsWith('tf_'))) u.tb = id; saveUsers(); return true; }
-  const sl = SLOTS.find(f => !u[f] || !BADGES[u[f]]); if (sl) wear(u, id, sl); saveUsers(); return true;   // into the first empty slot, if there is one
+  autoWear(u, id); saveUsers(); return true;
 }
 function badgeCmd(cmd, arg, name, plat){   // !badges, !equip <badge> [slot 1-3], !unequip [slot 1-3, a badge, or all]
   const u = user(name, plat), own = (u.badges || []).filter(id => BADGES[id]), nm = id => BADGES[id].name;
@@ -3061,12 +3071,12 @@ function badgeCmd(cmd, arg, name, plat){   // !badges, !equip <badge> [slot 1-3]
   }
   const a = String(arg || '').trim().toLowerCase();
   if (cmd === 'unequip'){
-    if (!a || a === 'all'){ SLOTS.forEach(f => u[f] = null); saveUsers(); return say(plat, 'always', '@' + name + ' all badges unequipped (your exclusive badge stays)'); }
+    if (!a || a === 'all'){ SLOTS.forEach(f => u[f] = null); u.eqc = 1; saveUsers(); return say(plat, 'always', '@' + name + ' all badges unequipped (your exclusive badge stays)'); }
     if (/^(e|ex|exclusive|t|tour|tournament)$/.test(a)){ u.tb = null; saveUsers(); return say(plat, 'always', '@' + name + ' exclusive badge slot will show your best exclusive badge'); }
     let f = /^[123]$/.test(a) ? SLOTS[+a - 1] : null;
     if (!f){ const id = own.find(x => nm(x).toLowerCase() === a) || own.find(x => nm(x).toLowerCase().includes(a)); f = id ? wornSlot(u, id) : null; }
     if (!f || !u[f]) return say(plat, 'always', '@' + name + ' nothing to take off there. Wearing: ' + worn());
-    const was = nm(u[f]); u[f] = null; saveUsers(); return say(plat, 'always', '@' + name + ' took off ' + was + ' (slot ' + (SLOTS.indexOf(f) + 1) + ')');
+    const was = nm(u[f]); u[f] = null; u.eqc = 1; saveUsers(); return say(plat, 'always', '@' + name + ' took off ' + was + ' (slot ' + (SLOTS.indexOf(f) + 1) + ')');
   }
   if (!a) return say(plat, 'always', '@' + name + ' type !equip <badge name or number> [1-3] (see !badges)');
   const m = a.match(/^(.*?)(?:\s+(?:slot\s*)?([123]))?$/), what = (m ? m[1] : a).trim(), want = m && m[2] ? SLOTS[+m[2] - 1] : null;
@@ -3075,7 +3085,7 @@ function badgeCmd(cmd, arg, name, plat){   // !badges, !equip <badge> [slot 1-3]
   if (isTourBadge(id)){ u.tb = id; saveUsers(); return say(plat, 'always', '@' + name + ' now showing ' + nm(id) + ' in your exclusive badge slot'); }   // tournament badges only go there
   const f = want || wornSlot(u, id) || SLOTS.find(x => !u[x] || !BADGES[u[x]]);
   if (!f) return say(plat, 'always', '@' + name + ' all 3 badge slots are full (' + worn() + '). Type !equip ' + what + ' 1, 2 or 3 to swap one out');
-  wear(u, id, f); saveUsers(); say(plat, 'always', '@' + name + ' equipped ' + nm(id) + ' in slot ' + (SLOTS.indexOf(f) + 1) + '. Wearing: ' + worn());
+  wear(u, id, f); u.eqc = 1; saveUsers(); say(plat, 'always', '@' + name + ' equipped ' + nm(id) + ' in slot ' + (SLOTS.indexOf(f) + 1) + '. Wearing: ' + worn());
 }
 const userLv = (name, plat) => { const u = findUser(name, plat); return u ? lvOf(u.xp) : 0; };
 /* DEV: hard-coded developer accounts (Twitch and Kick) get the Gielinor Casino DEV badge after the platform symbol */
@@ -3112,21 +3122,31 @@ async function gtopFetch(){
   try {
     const r = await (await fetch('https://yhandor.com/api/board?by=' + by, {cache:'no-store'})).json();
     const list = (r && r.ok && Array.isArray(r.players) ? r.players : []).filter(p => p && p.name).slice(0, 10)
-      .map(p => ({name:String(p.name).slice(0, 25), plat:p.plat === 'kick' ? 'kick' : 'twitch', val:by === 'sparks' ? (+p.sparks || 0) : (+p.lv || 1)}));
+      .map(p => ({name:String(p.name).slice(0, 25), plat:p.plat === 'kick' ? 'kick' : 'twitch', val:by === 'sparks' ? (+p.sparks || 0) : (+p.lv || 1), lv:+p.lv || 0,
+        w:'eb' in p ? {badge:p.eb || '', rbadge:p.er || '', b3:p.e3 || '', tb:p.et || ''} : null}));   /* w: the badges they wear, from yhandor.com (older site: null, this machine's own copy is used) */
     if (list.length) GTOP = {by, list, at:Date.now()};
   } catch(e){}
 }
 setTimeout(gtopFetch, 4000); setInterval(gtopFetch, 5 * 60000);
 const top10 = () => GTOP.list;
+/* a top 10 name with the badges and level from yhandor.com (the same player on every machine), not this machine's own copy */
+const whoTop = (u, c) => {
+  const n = u.name, p = u.plat, w = u.w; if (!w) return who(n, p, c);
+  const im = id => id && BADGES[id] ? badgeImg(id) : null, lv = u.lv || userLv(n, p);
+  const bs = [im(w.badge), im(w.rbadge), im(w.b3), im(w.tb)].filter(Boolean).map(i => ({img:i, w:badgeW(i)}));
+  return [{icon:p}, ...(isStaff(n, p) ? [{img:STAFF_IMG, w:9}] : []), ...(isDev(n, p) ? [{img:DEV_IMG, w:8}] : []), ...(isSub(n, p) ? [{img:SUB_IMG, w:8}] : []), ...bs,
+    ...(lv ? [{lv}] : []), ...(isVerified(n, p) ? [{icon:p + 'v'}] : []), {gap:2}, {t:n, c}].map(sg => ({...sg, who:String(n).toLowerCase()}));
+};
 const TOP_HEAD = 2200, TOP_EACH = 2000;
 function topLines(t, el){
   const list = top10();
   if (t < TOP_HEAD) return [[{t:'GLOBAL TOP 10', c:(el % 600) < 300 ? DMD.BRIGHT : DMD.WH}], [{t:GTOP.by === 'sparks' ? 'MOST SPARKS' : 'HIGHEST LEVEL', c:DMD.BASE}]];
   const r = Math.min(list.length - 1, Math.floor((t - TOP_HEAD) / TOP_EACH)), u = list[r];
   const rc = r === 0 ? '#ffcc33' : r === 1 ? '#e6eef7' : r === 2 ? '#ff9a4a' : DMD.BRIGHT;
-  return [[{t:'#' + (r + 1) + ' ', c:rc}, ...who(u.name, u.plat, DMD.WH)], [{t:GTOP.by === 'sparks' ? u.val.toLocaleString('en-US') + ' SPARKS' : 'LEVEL ' + u.val, c:DMD.GN}]];
+  return [[{t:'#' + (r + 1) + ' ', c:rc}, ...whoTop(u, DMD.WH)], [{t:GTOP.by === 'sparks' ? u.val.toLocaleString('en-US') + ' SPARKS' : 'LEVEL ' + u.val, c:DMD.GN}]];
 }
 const topDur = () => { const n = top10().length; return n ? TOP_HEAD + n * TOP_EACH : 0; };
+let idleTopTill = 0;
 function idleDMD(){
   const chan = 'EMOTE SLOTS DELUXE';
   let cyc0 = 0, plan = null;
@@ -3150,7 +3170,7 @@ function idleDMD(){
                           : [[{t:'ACTIVATE', c:DMD.GN}], [{t:'MULTIPLIER REEL!', c:DMD.GN}]];
       L.even = true; return L;
     }
-    if (plan.td && top10().length) return topLines(t - 12600, el);
+    if (plan.td && top10().length){ idleTopTill = performance.now() + 800; return topLines(t - 12600, el); }   /* attract mode waits while the top 10 is showing */
     return [[{t:'GOOD LUCK, HAVE FUN!', c:(el % 600) < 300 ? DMD.BRIGHT : DMD.WH}], [{t:'!SPARKS FOR BALANCE', c:DMD.BASE}]];
   });
 }
@@ -3168,7 +3188,7 @@ function attractDMD(){
     if (k === 2) return [[{t:'MULTIPLIERS UP TO', c:DMD.BASE}], [{t:'X10', c:on ? '#c46bff' : DMD.WH}]];
     if (k === 3 && TOUR.running) return [[{t:'TOURNAMENT LIVE!', c:on ? DMD.GN : DMD.WH}], [{t:'!TOURNAMENT FOR STANDINGS', c:DMD.BASE}]];
     if (k === 5) return [[{t:'TYPE ', c:DMD.BASE}, {t:'!DAILY', c:on ? DMD.BRIGHT : DMD.WH}, {t:' EVERY DAY', c:DMD.BASE}], [{t:DAILY.toLocaleString('en-US') + ' FREE ' + CURU(), c:on ? DMD.GN : DMD.WH}]];
-    if (k === 4 && top) return [[{t:'GLOBAL #1', c:DMD.BRIGHT}], [...who(top.name, top.plat, DMD.BASE), {t:GTOP.by === 'sparks' ? ' ' + top.val.toLocaleString('en-US') + ' SPARKS' : ' LEVEL ' + top.val, c:DMD.GN}]];
+    if (k === 4 && top) return [[{t:'GLOBAL #1', c:DMD.BRIGHT}], [...whoTop(top, DMD.BASE), {t:GTOP.by === 'sparks' ? ' ' + top.val.toLocaleString('en-US') + ' SPARKS' : ' LEVEL ' + top.val, c:DMD.GN}]];
     return [[{t:'!SPARKS', c:DMD.BRIGHT}, {t:' \u00b7 ', c:DMD.BASE}, {t:'!LEADERBOARD', c:DMD.BRIGHT}], [{t:S.cost + ' ' + CURU() + ' A SPIN', c:DMD.BASE}]];
   });
 }
@@ -3265,6 +3285,7 @@ function stopAttract(){
 }
 setInterval(() => {
   if (!ATTRACT_AFTER || S.spinning || S.queue.length || attracting || FIRE_ON) return;
+  if (performance.now() < idleTopTill) return;   /* let the idle top 10 finish first */
   if (!$('#machine').classList.contains('on')) return;          // only when the machine is on screen
   if (Date.now() - lastActive >= ATTRACT_AFTER * 1000) startAttract();
 }, 1000);
@@ -4114,7 +4135,8 @@ function botHere(u, name, plat, code){
 function handleChat(name, msg, plat, uid, emo){
   if (window.__esLocked || window.__esUpdGate) return;   // no valid license (or an update is installing): the machine ignores chat
   noteId(name, plat, uid);
-  if (window.__ES.gone) return;   // desktop app closed: the OBS source takes no more spins
+  if (window.__ES.gone || (window.__ES.on && !window.__ES.lead)) return;
+  if (String(name).toLowerCase() === BOT_NAME) return;   // the machine's own replies (posted by EmoteSlotsDeluxe) are never a player   // only the window running the game plays chat (never both: that doubled every sound)   // desktop app closed: the OBS source takes no more spins
   noteChatter(name, plat); chatSinceCmds++;
   if (RUSH) RUSH.chat(name, msg, plat, emo);   // emote rush: is this one of the first five to use the emote?
   { const sp = spinEmoteMsg(msg, plat, emo); if (sp) msg = sp; }   // the channel's spin emote works like !spin
@@ -5392,7 +5414,7 @@ let xpTestAuto = false;   // test only
    answer opens a prize envelope for EVERY active player: a random 1,000-10,000 Sparks and 1,000-10,000 XP each (the same
    amounts for everyone). Nobody gets it: PWNED, no prize. Both timers add the stream delay, so viewers get the full time. */
 const WORDS = {"ANIMAL":["ELEPHANT","KANGAROO","SQUIRREL","FLAMINGO","TORTOISE","JELLYFISH","HEDGEHOG","CHIPMUNK","ALLIGATOR","PORCUPINE","SCORPION","TARANTULA","CROCODILE","CHAMELEON","RATTLESNAKE","BUTTERFLY","GRASSHOPPER","ARMADILLO","WOODPECKER","PARAKEET","ANTELOPE","REINDEER","HIPPOPOTAMUS","RHINOCEROS","SEAHORSE","STARFISH","CATERPILLAR","SALAMANDER"],"FOOD & DRINK":["SPAGHETTI","PINEAPPLE","CHEESECAKE","BROCCOLI","SANDWICH","MILKSHAKE","LEMONADE","CROISSANT","PEPPERONI","CHOCOLATE","MUSHROOM","BLUEBERRY","PANCAKES","STRAWBERRY","WATERMELON","HAMBURGER","MEATBALLS","POPSICLE","CUPCAKES","CINNAMON","DUMPLING","QUESADILLA","CHEESEBURGER","POPCORNS","MARSHMALLOW","SMOOTHIE","BURRITOS","CRANBERRY","AVOCADOS","PRETZELS"],"VIDEO GAMES":["CONTROLLER","JOYSTICK","CHECKPOINT","HIGHSCORE","PLATFORMER","SPEEDRUN","CARTRIDGE","INVENTORY","SIDEQUEST","BOSSFIGHT","HEADSHOT","CONTINUE","GAMEOVER","CHEATCODE","HITPOINTS","TUTORIAL","EMULATOR","STREAMER","MULTIPLAYER","SCOREBOARD","LEADERBOARD","POWERUPS","RESPAWNED","MINIGAME","SAVEPOINT","ACHIEVEMENT"],"SPORTS":["BASKETBALL","FOOTBALL","BASEBALL","VOLLEYBALL","SKATEBOARD","WRESTLING","BADMINTON","MARATHON","SWIMMING","SNOWBOARD","LACROSSE","GYMNASTICS","HANDBALL","SOFTBALL","HOCKEYPUCK","TOUCHDOWN","CHAMPIONSHIP","BOWLINGBALL","SURFBOARD","PINGPONG","TRAMPOLINE","SKATEPARK"],"JOBS":["CARPENTER","ASTRONAUT","MECHANIC","SCIENTIST","LIBRARIAN","ENGINEER","ARCHITECT","MAGICIAN","DETECTIVE","LIFEGUARD","MUSICIAN","PROGRAMMER","PHOTOGRAPHER","VETERINARIAN","FIREFIGHTER","ELECTRICIAN","JOURNALIST","PHARMACIST","DENTISTRY","PLUMBING","LANDSCAPER","BRICKLAYER","HAIRDRESSER","ACCOUNTANT"],"IN THE HOUSE":["BATHROOM","MICROWAVE","STAIRCASE","BOOKSHELF","WARDROBE","DOORBELL","TELEVISION","BASEMENT","LAMPSHADE","DISHWASHER","FIREPLACE","TOOTHBRUSH","BEDSPREAD","CUPBOARD","REFRIGERATOR","DOORKNOB","CHANDELIER","NIGHTSTAND","CARPETING","CURTAINS","WASHCLOTH","STOVETOP"],"NATURE":["MOUNTAIN","WATERFALL","HURRICANE","BLIZZARD","SUNFLOWER","MOONLIGHT","EARTHQUAKE","LIGHTNING","RAINFOREST","VOLCANOES","SNOWFLAKE","RAINBOWS","SUNSHINE","WILDFLOWER","THUNDERSTORM","GLACIERS","TORNADOES","MEADOWLARK","WATERLILY","EVERGREEN","DANDELION","CLOVERLEAF","ICEBERGS"],"SPACE":["ASTEROID","SATELLITE","TELESCOPE","SPACESHIP","BLACKHOLE","UNIVERSE","SUPERNOVA","MILKYWAY","LAUNCHPAD","SPACESUIT","MOONWALK","ASTRONAUTS","METEORITE","CONSTELLATION","GRAVITATION","PLANETARIUM","SPACESTATION","MOONBEAM","STARLIGHT","SOLARSYSTEM","ECLIPSES","COMETTAIL","ROCKETSHIP"],"CLOTHING":["SNEAKERS","OVERALLS","SUSPENDERS","RAINCOAT","SWIMSUIT","BATHROBE","LEGGINGS","SLIPPERS","SOMBRERO","CARDIGAN","SWEATSHIRT","TURTLENECK","SUNGLASSES","EARMUFFS","BACKPACK","WRISTBAND","BANDANNA","POLKADOTS","FLIPFLOPS","NECKLACE","BRACELET","OVERCOAT","UNDERSHIRT"],"MUSIC":["KEYBOARD","SAXOPHONE","HARMONICA","MICROPHONE","TROMBONE","ORCHESTRA","PLAYLIST","HEADPHONES","TAMBOURINE","CLARINET","XYLOPHONE","ACCORDION","DRUMSTICK","GUITARIST","MANDOLIN","METRONOME","SONGWRITER","CONCERTS","TRUMPETER","SYNTHESIZER","BASSGUITAR","LULLABIES"],"VEHICLES":["MOTORCYCLE","AIRPLANE","HELICOPTER","SUBMARINE","AMBULANCE","SAILBOAT","SPEEDBOAT","LIMOUSINE","FIRETRUCK","BULLDOZER","SNOWMOBILE","UNICYCLE","HOVERCRAFT","STEAMBOAT","TRACTORS","SCOOTERS","SKATEBOARDS","TRICYCLE","CONVERTIBLE","DUMPTRUCK","SPACESHUTTLE","CABLECAR"],"SPOOKY":["SKELETON","WEREWOLF","CAULDRON","GRAVEYARD","BROOMSTICK","SPIDERWEB","WITCHCRAFT","TOMBSTONE","SCARECROW","VAMPIRES","FRANKENSTEIN","PUMPKINS","GOOSEBUMPS","NIGHTMARE","POLTERGEIST","HALLOWEEN","JACKOLANTERN","BOOGEYMAN","MOONSTRUCK","GHOSTLIKE","CANDLELIGHT"],"CASINO":["ROULETTE","BLACKJACK","WINNINGS","HIGHROLLER","BONUSROUND","JACKPOTS","SLOTMACHINE","POKERCHIP","CROUPIER","HIGHSTAKES","GAMBLERS","DOUBLEDOWN","FREESPINS","LUCKYSEVEN","WILDCARD","ALLINBET","DICEROLL","BIGWINNER","CARDSHARK","JACKPOTWIN","HOUSEEDGE","POKERFACE"]};
-const WORD_ODDS = 1500, WORD_PICKS = 6, WORD_LETTER_T = 25, WORD_SOLVE_T = 30, WORD_LETTER_CD = 5000, WORD_RECENT_KEY = 'emoteslots:wordrecent';   // WORD_LETTER_CD: each player waits 5 seconds between letters
+const WORD_ODDS = 1500, WORD_PICKS = 6, WORD_LETTER_T = 25, WORD_SOLVE_T = 30, WORD_LETTER_CD = 2000, WORD_RECENT_KEY = 'emoteslots:wordrecent';   // WORD_LETTER_CD: each player waits 2 seconds between letters
 /* chat apps (7TV, Chatterino...) add invisible characters so a repeated message gets past Twitch's duplicate filter; strip them so a letter typed twice still counts */
 const wordClean = msg => String(msg).replace(/^\u0001ACTION |\u0001/g, '').replace(/[\u0000-\u001F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u2800\u3164\uFEFF\uFFA0]|\uDB40[\uDC00-\uDC7F]/g, '').trim().toUpperCase()
   .replace(/^([A-Z])[\s.!?,~*]{0,3}$/, '$1');   // also /me messages, and a letter with a bit of punctuation ("e!", "a?")
@@ -5548,7 +5570,7 @@ function wordGame(job, mult){
       /* the prize: one random amount of Sparks and one of XP (1,000-10,000 each), the same for every active player */
       const sp0 = 1000 + Math.floor(Math.random() * 9001), sparks = Math.round(sp0 * mult.x), xp = (1000 + Math.floor(Math.random() * 9001)) * paidX(mult);   // XP: the paid multiplier only
       const spinner = user(job.name, job.plat), list = activePlayers(); [spinner, user(name, plat)].forEach(u => { if (!list.includes(u)) list.push(u); });
-      const paid = new Set(); list.forEach(u => { if (paid.has(u)) return; paid.add(u); spAdd(u, sparks); spkTouch(u); if (u !== spinner) u.xp = (u.xp || 0) + xp; });   // the spinner's XP goes through the spin, so their level-up shows
+      const paid = new Set(); list.forEach(u => { if (paid.has(u)) return; paid.add(u); spAdd(u, sparks); spkTouch(u); if (u !== spinner) xpTo(u, xp); });   // the spinner's XP goes through the spin
       saveUsers(); renderLeaders();
       tiles.forEach(b => { b.classList.add('on', 'sol'); }); flashGo(); burst(70, ['#5dff8a', '#ffe94a', '#ffffff', '#ff3ad8']);
       try { [0, 4, 7, 12, 16, 19, 24].forEach((v, k) => tone(hz(v + 12), k * .06, .3, 'square', .05)); } catch(e){}
@@ -6368,7 +6390,7 @@ function devWheel(job, mult){
          so their win and level-up show like any other spin */
       const sparks = SG.sp ? Math.round(SG.v * mult.x) : 0, xp = SG.xp ? SG.v * paidX(mult) : 0;
       const me = user(job.name, job.plat), list = activePlayers(); if (!list.includes(me)) list.push(me);
-      const paid = new Set(); list.forEach(u => { if (paid.has(u)) return; paid.add(u); if (u === me) return; if (sparks){ spAdd(u, sparks); spkTouch(u); } if (xp) u.xp = (u.xp || 0) + xp; });
+      const paid = new Set(); list.forEach(u => { if (paid.has(u)) return; paid.add(u); if (u === me) return; if (sparks){ spAdd(u, sparks); spkTouch(u); } if (xp) xpTo(u, xp); });
       saveUsers(); renderLeaders();
       const what = (sparks ? '+' + sparks.toLocaleString('en-US') + ' ' + CURU() : '') + (sparks && xp ? ' ' : '') + (xp ? '+' + xp.toLocaleString('en-US') + ' XP' : '');
       const res = {dev:true, prize:label(SG), amount:sparks, xp, count:paid.size};
@@ -6983,7 +7005,7 @@ async function featFanfare(kind, job){
 let LAND_PAUSE = false, FEAT_HELD = false;   // LAND_PAUSE: this spin lands on a feature; FEAT_HELD: the clock is stopped until the spin is fully over (see MULTIPLIER CLOCK)
 async function processQueue(){
   if (S.spinning || !S.queue.length || FIRE_ON || HYPE_ON) return;   // the fireplace is lit, or the multiplier hype is playing: spins wait
-  S.spinning = true; clearTimeout(hideT); bump(); spinsSinceBoard++;
+  S.spinning = true; TURN_LV = []; clearTimeout(hideT); bump(); spinsSinceBoard++;
   if (attracting){ stopAttract(); idleDMD(); }
   if (!boostBusy) showBoostReel();
   { const w = wake(); if (w) await new Promise(r => setTimeout(r, w)); } clearTimeout(noticeT);
@@ -7072,6 +7094,8 @@ async function processQueue(){
   if (!u.first) u.first = Date.now(); u.spins = (u.spins || 0) + 1; u.cspins = (u.cspins || 0) + 1;   // spins on THIS channel
   if (win > 0){ u.won = (u.won || 0) + win; const bx = Math.floor(win / Math.max(1, job.bet)); if (bx > (u.bigX || 0)) u.bigX = bx; if (win > (u.bigW || 0)) u.bigW = win; } else u.lost = (u.lost || 0) + job.bet;   // !stats (bigX = biggest win as a multiple of the bet, for the global leaderboard)
   const lvBefore = lvOf(u.xp); const xpGain = (spinXp(job.bet) * paidX(mult) + (wheel && wheel.xp || 0) + (mres && mres.xp || 0) + (xres && xres.xp || 0) + (wres && wres.xp || 0) + (sres && sres.xp || 0)) * (hotXp ? 2 : 1);   /* HOT MACHINE: double XP */ u.xp = (u.xp || 0) + xpGain; const lvUp = LV_TEST || (lvOf(u.xp) > lvBefore ? lvOf(u.xp) : 0); LV_TEST = 0;
+  const lvOthers = [...new Set(TURN_LV)].filter(x => x !== u && x && x.name); TURN_LV = [];   // other players this turn levelled up (a Secret Word prize, DEV SPIN TIME...)
+  lvOthers.forEach(x => { const L = lvOf(x.xp), pl = x.plat === 'kick' ? 'kick' : 'twitch'; sayResult(pl, L >= 99 || L % 10 === 0 ? 'always' : 'wins', L >= 99 ? '*** MAX LEVEL *** @' + x.name + ' just hit LEVEL 99 on the machine! A true legend!' : '@' + x.name + (L % 10 === 0 ? ' MILESTONE! You hit level ' + L + '!' : ' LEVEL UP! You are now level ' + L + '!')); });
   spAdd(u, win); spkTouch(u); saveUsers(); renderLeaders();
   if (lvUp) sayResult(job.plat, lvUp >= 99 || lvUp % 10 === 0 ? 'always' : 'wins', lvUp >= 99 ? '*** MAX LEVEL *** @' + job.name + ' just hit LEVEL 99 on the machine! A true legend!' : '@' + job.name + (lvUp % 10 === 0 ? ' MILESTONE! You hit level ' + lvUp + '!' : ' LEVEL UP! You are now level ' + lvUp + '!'));
   if (ev.kind === 'jack') sndJackpotWin(); else if (wheel || bres || mres || rres || xres || wres || sres || ev.kind === 'troll'){} else if (ev.mult) sndWin(ev.mult * mult.x); else sndLose();
@@ -7107,10 +7131,12 @@ async function processQueue(){
     DMD.show([[...who(job.name, job.plat, DMD.BRIGHT), {t:' +' + xpGain.toLocaleString('en-US') + ' XP' + (hotXp ? ' 2X' : ''), c:hotXp ? '#ffb04a' : '#7fdcff'}], [{t:'NO LUCK - ', c:DMD.BASE}, {t:u.points.toLocaleString('en-US') + ' ' + CURU() + ' LEFT', c:DMD.BASE}]]);
   }
   setTimeout(() => {
-    if (lvUp){   // level up: its own moment on the main display before the next spin
+    const shows = (lvUp ? [[job.name, job.plat, lvUp]] : []).concat(lvOthers.map(x => [x.name, x.plat === 'kick' ? 'kick' : 'twitch', lvOf(x.xp)]));
+    if (shows.length){   // level ups: their own moment on the main display before the next spin, one player after another (quicker when there are several)
       reelsBox.classList.remove('win'); mach.classList.remove('win', 'jackpot'); reelEls.forEach(r => r.classList.remove('hit'));
-      const dur = levelCelebrate(job.name, job.plat, lvUp);
-      setTimeout(cont, dur); return;
+      const fast = shows.length > 1;
+      (function next(i){ if (i >= shows.length) return cont(); const [n, p, l] = shows[i]; setTimeout(() => next(i + 1), levelCelebrate(n, p, l, fast) + (fast ? 150 : 0)); })(0);
+      return;
     }
     cont();
   }, ev.kind === 'jack' || (wheel && wheel.jp) ? 9500 : wheel || bres || mres || xres || wres || sres || ev.kind === 'troll' ? 600 : ev.mult ? 2800 : 2000);
@@ -7201,6 +7227,10 @@ function chatTargets(){
   return t;
 }
 function connectChat(){
+  if (window.__ES.on && !window.__ES.lead){   /* the OBS source is running the game: never connect here too (both would play every spin, so all the sound doubled). Ask it to reconnect instead. */
+    try { localStorage.setItem('emoteslots:rechat', String(Date.now())); } catch(e){}
+    setChat('Running in your OBS Browser Source (reconnecting chat there)', 'ok'); return;
+  }
   const targets = chatTargets();
   if (!targets.length){ setChat('Connect on this page, or load a channel on the EMOTES page first', 'err'); return; }
   S.wantChat = true;
@@ -7397,7 +7427,26 @@ function sendTwitch(text){
   if (!twCanSay || !ws || ws.readyState !== 1) return false;
   ws.send('PRIVMSG #' + twChan + ' :' + text.replace(/[\r\n]+/g, ' ')); return true;
 }
-function canSay(plat){ return plat === 'twitch' ? twCanSay : !!(AUTH.kk && AUTH.kk.tok && AUTH.kk.tok.a && AUTH.kk.tok.u); }
+function canSay(plat){ return botMay(plat) || (plat === 'twitch' ? twCanSay : !!(AUTH.kk && AUTH.kk.tok && AUTH.kk.tok.a && AUTH.kk.tok.u)); }
+/* CHAT BOT: replies are posted by the EmoteSlotsDeluxe account, through yhandor.com (the streamer doesn't have to sign anything in).
+   If it can't post (not set up yet, not allowed in that chat, or the site can't be reached), the reply goes out from the
+   streamer's own account like before, and the bot is left alone on that platform for a while. */
+const BOT_NAME = 'emoteslotsdeluxe', BOTNO = {twitch:0, kick:0};
+const botCh = plat => { try { const t = chatTargets().find(x => x.plat === plat); return t ? String(t.ch || '').toLowerCase() : ''; } catch(e){ return ''; } };
+const botMay = plat => SPK_ON && Date.now() > (BOTNO[plat] || 0) && !!botCh(plat);
+async function botSay(plat, text){
+  if (!botMay(plat)) return false;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(SPK_URL + '/api/say', {method:'POST', headers:{'Content-Type':'application/json', 'X-ES-Key':GLB_KEY}, body:JSON.stringify({mid:glbMid(), plat, ch:botCh(plat), text}), signal:ctl.signal});
+    const j = await r.json().catch(() => null);
+    if (j && j.ok) return true;
+    const why = (j && j.error) || 'http-' + r.status;
+    BOTNO[plat] = Date.now() + (why === 'slow-down' ? 30000 : why === 'not-your-channel' ? 120000 : 600000);   // the machine registers its channel within a couple of minutes of starting
+    return false;
+  } catch(e){ BOTNO[plat] = Date.now() + 120000; return false; }
+  finally { clearTimeout(tm); }
+}
 const SENT = [];   // the machine's own recent chat messages, so they never count as a player (e.g. an Emote Rush entry)
 const machineSaid = (plat, msg) => { const t = String(msg).trim().toLowerCase(), now = Date.now(); return SENT.some(x => x.plat === plat && now - x.at < 180000 && x.text === t); };
 async function pumpSay(plat){
@@ -7405,7 +7454,7 @@ async function pumpSay(plat){
   sayBusy[plat] = true;
   const text = sayQ[plat].shift();
   SENT.push({plat, text:text.trim().toLowerCase(), at:Date.now()}); if (SENT.length > 30) SENT.shift();
-  try { if (plat === 'twitch') sendTwitch(text); else await sendKick(text); } catch(e){}
+  try { if (!(await botSay(plat, text))){ if (plat === 'twitch') sendTwitch(text); else await sendKick(text); } } catch(e){}   // EmoteSlotsDeluxe first, else the streamer's own account
   setTimeout(() => { sayBusy[plat] = false; pumpSay(plat); }, 1300);   // spaced out so the platforms never rate-limit the streamer
 }
 /* spin results wait for the stream to catch up (RP.delay seconds) so chat doesn't spoil what viewers are about to see */
@@ -7822,7 +7871,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.22';
+const GAME_VERSION = '1.23';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -8000,8 +8049,7 @@ function glbOrders(list){
     const u = S.users[resolveLink(o.pid)] || S.users[o.pid]; if (!u) return;   // not a player on this machine
     let ok = false;
     if (BADGES[o.badge] && !(u.badges || []).includes(o.badge)){ u.badges = u.badges || []; u.badges.push(o.badge);
-      if (isTourBadge(o.badge)){ if (!u.tb || !BADGES[u.tb] || (o.badge.startsWith('tf_') && !u.tb.startsWith('tf_'))) u.tb = o.badge; }   // exclusive badges go in the exclusive badge slot
-      else { const sl = SLOTS.find(f => !u[f] || !BADGES[u[f]]); if (sl) wear(u, o.badge, sl); }
+      autoWear(u, o.badge);
       saveUsers(); ok = true; }   // straight onto their record (a name lookup could miss a linked player)   // straight onto their record (a name lookup could miss a linked player)
     seen[o.id] = Date.now(); done.push({id:o.id, ok});
     if (ok) say(u.plat || 'twitch', 'always', '@' + u.name + (+o.cost === 0 ? ' Yhandor gave you the ' + BADGES[o.badge].name + ' badge! Type !badges to see it.' : ' your ' + BADGES[o.badge].name + ' badge from the Sparks Shop is here! Type !badges to wear it.'));   // cost 0 = a gift from yhandor.com/admin
@@ -8016,7 +8064,7 @@ function glbUI(){ const m = $('#glbMsg'); if (!m) return; m.textContent = "Every
    time, until 1 minute after their last spin there. !daily is granted by yhandor.com (once per platform every 24 hours).
    Only players with a real Twitch/Kick ID take part; test copies and files opened in a browser keep their own local Sparks. */
 var SPK_URL = GLB_URL, SPK_ON = GLB_LIVE;
-var SPK_EVERY = 5000, SPK_STORE = 'emoteslots:spk';
+var SPK_EVERY = 10000, SPK_STORE = 'emoteslots:spk';
 var SPK = {q:{}, inf:null, mig:false, touched:{}, busy:null, down:0, lockMs:60000, pinf:null, pmig:false, pleg:{}};
 try { const j = JSON.parse(localStorage.getItem(SPK_STORE) || 'null'); if (j){ SPK.q = j.q || {}; SPK.inf = j.inf || null; SPK.mig = !!j.mig; SPK.pinf = j.pinf || null; SPK.pmig = !!j.pmig; SPK.pleg = j.pleg || {}; } } catch(e){}
 var spkRetry = {};
@@ -8030,7 +8078,7 @@ function pfSnap(u){ const o = {b:(u.badges || []).filter(id => BADGES[id]), firs
 function pfHasLocal(u){ return (u.spins || 0) > 0 || (u.xp || 0) > 0 || (u.duelW || 0) > 0 || (u.duelL || 0) > 0 || (u.badges || []).length > 0; }
 function pfWire(c){ const o = {badges:c.b, first:c.first, eb:c.eb, er:c.er, e3:c.e3, et:c.et || ''}; PF_ADD.concat(PF_MAX).forEach(([f, k]) => o[k] = c[f]); return o; }
 function pfDirty(){ for (const k in S.users){ const u = S.users[k], b = u.pfb; if (!b || !/^(tw|kk):\d+$/.test(k)) continue;
-  if (PF_ADD.concat(PF_MAX).some(([f]) => Math.round(u[f] || 0) > b[f]) || (u.badges || []).some(id => BADGES[id] && !b.b.includes(id)) || (u.badge || '') !== (b.eb || '') || (u.rbadge || '') !== (b.er || '') || (u.b3 || '') !== (b.e3 || '')) return true; } return false; }
+  if (PF_ADD.concat(PF_MAX).some(([f]) => Math.round(u[f] || 0) > b[f]) || (u.badges || []).some(id => BADGES[id] && !b.b.includes(id)) || u.eqc) return true; } return false; }
 function pfApply(k, u, s){   // the shared totals from yhandor.com, plus whatever this machine has not sent yet
   if (!s){ if (!u.pfb){ if (pfHasLocal(u)) SPK.pleg[k] = 1; else u.pfb = pfSnap(u); } return; }
   if (!u.pfb){ if (pfHasLocal(u)){ SPK.pleg[k] = 1; return; } u.pfb = pfSnap({}); }
@@ -8042,10 +8090,8 @@ function pfApply(k, u, s){   // the shared totals from yhandor.com, plus whateve
   if (s.first && (!u.first || s.first < u.first)) u.first = s.first; b.first = s.first || 0;
   if (typeof s.eb === 'string'){   // the badges they wear, as last chosen anywhere (unless they just changed them here and it's not sent yet)
     const has3 = typeof s.e3 === 'string';   // (a site from before the third slot doesn't send it: slot 3 is left alone)
-    if ((u.badge || '') === (b.eb || '') && (u.rbadge || '') === (b.er || '') && (!has3 || (u.b3 || '') === (b.e3 || ''))){
-      const own = id => id && !isTourBadge(id) && u.badges.includes(id) ? id : null;
-      u.badge = own(s.eb); u.rbadge = own(s.er); if (has3) u.b3 = own(s.e3);
-      if (u.rbadge && u.rbadge === u.badge) u.rbadge = null; if (u.b3 && (u.b3 === u.badge || u.b3 === u.rbadge)) u.b3 = null; }
+    const mine = u.eqc || (SPK.pinf && SPK.pinf.list.some(e => e.pid === k && 'eb' in e));
+    if (!mine){ u.badge = s.eb || null; u.rbadge = s.er || null; if (has3) u.b3 = s.e3 || null; }   /* kept as they are, even a badge this machine doesn't know yet (it just isn't drawn) */
     b.eb = s.eb; b.er = s.er; if (has3) b.e3 = s.e3; }
   ['duelW', 'duelL', 'bigX', 'bigW'].forEach(f => { if (!u[f]) delete u[f]; });
 }
@@ -8106,7 +8152,7 @@ function spkSend(extra){   // one request at a time; everything waiting goes in 
         PF_MAX.forEach(([f, sk]) => { if (c[f] > b[f]){ e[sk] = c[f]; any = true; } });
         const nb = c.b.filter(id => !b.b.includes(id)); if (nb.length){ e.badges = nb; any = true; }
         if (c.first && (!b.first || c.first < b.first)){ e.first = c.first; any = true; }
-        if (c.eb !== (b.eb || '') || c.er !== (b.er || '') || c.e3 !== (b.e3 || '')){ e.eb = c.eb; e.er = c.er; e.e3 = c.e3; e.eat = Date.now(); any = true; }
+        if (u.eqc){ delete u.eqc; e.eb = c.eb; e.er = c.er; e.e3 = c.e3; e.eat = Date.now(); any = true; }   /* only a layout the player chose is ever sent */
         if (c.et !== (b.et || '')){ e.et = c.et; any = true; }   // the exclusive badge it shows changed (sent once, then remembered below)
         if (any){ list.push(e); PF_ADD.concat(PF_MAX).forEach(([f]) => b[f] = Math.max(b[f], c[f])); b.b = [...new Set([...b.b, ...nb])]; if (e.first) b.first = e.first; if ('eb' in e){ b.eb = e.eb; b.er = e.er; b.e3 = e.e3; } if ('et' in e) b.et = e.et; }
         if (list.length >= 300) break; }
@@ -8183,8 +8229,8 @@ async function glbPicks(){
         const u = S.users[resolveLink(pid)]; if (!u || seen.has(u)) return; seen.add(u);
         [['badge', pk.badge], ['rbadge', pk.rbadge], ['b3', pk.b3]].forEach(([slot, id]) => {
           if (id === null || id === undefined) return;   // not changed on the site
-          if (id === ''){ if (u[slot]){ u[slot] = null; changed = true; } return; }
-          if (BADGES[id] && !isTourBadge(id) && (u.badges || []).includes(id) && u[slot] !== id){ wear(u, id, slot); changed = true; }
+          if (id === ''){ if (u[slot]){ u[slot] = null; u.eqc = 1; changed = true; } return; }
+          if (BADGES[id] && !isTourBadge(id) && (u.badges || []).includes(id) && u[slot] !== id){ wear(u, id, slot); u.eqc = 1; changed = true; }
         });
         if (typeof pk.tb === 'string' && pk.tb && BADGES[pk.tb] && isTourBadge(pk.tb) && (u.badges || []).includes(pk.tb) && u.tb !== pk.tb){ u.tb = pk.tb; changed = true; }   /* the exclusive badge they chose on yhandor.com */
       });
@@ -8496,7 +8542,7 @@ function goView(id){
 document.querySelectorAll('#menu [data-go]').forEach(b => { b.addEventListener('click', () => goView(b.dataset.go)); b.addEventListener('mouseenter', sndHover); });
 function enterCapView(){ document.body.classList.add('capview'); showScreen('machine'); try { sndBoot(); } catch(e){} $('#stack').style.zoom = fitZoom(); }
 function exitCapView(){ if (!document.body.classList.contains('capview')) return false; document.body.classList.remove('capview'); $('#stack').style.zoom = fitZoom(); return true; }
-$('#capView').onclick = () => { ac(); enterCapView(); };
+
 $('#toMenu').onclick = () => { exitCapView(); showScreen('menu'); goView('vMain'); };
 $('#toMenu').addEventListener('mouseenter', sndHover);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !OVERLAY){ if (exitCapView()){ showScreen('menu'); goView('vSettings'); return; } if ($('#machine').classList.contains('on')) { showScreen('menu'); goView('vMain'); } else goView('vMain'); } });
@@ -8536,6 +8582,7 @@ if (window.__ES.on){
       else if (k === 'emoteslots:fireplace'){ try { if (localStorage.getItem(k) === '1') startFireplace(true); else stopFireplace(true); } catch(e){ console.error('fireplace', e && e.stack || e); } }
       else if (k === 'emoteslots:attract'){ const v = +localStorage.getItem('emoteslots:attract'); if (!isNaN(v) && (window.__ES.on || !P.get('attract'))){ ATTRACT_AFTER = v; if (!v && attracting) stopAttract(); bump(); } }
       else if (k === THEME_KEY || k === PAT_KEY){ try { const v = +localStorage.getItem(THEME_KEY); if (v >= 0 && v < THEMES.length && v !== themeCur){ setTheme(v); themeSweep(); } const p = localStorage.getItem(PAT_KEY); setGlowPat(p !== null && +p >= 0 && +p < GLOW_PATS.length ? +p : -1); renderGlow(); } catch(e){} }   // the glow was changed in the other window
+      else if (k === 'emoteslots:rechat'){ if (window.__ES.lead && !window.__ES.gone && chatTargets().length) connectChat(); }   // the app window asked to reconnect chat (Kick or Twitch dropped)
       else if (k === RELAY_KEY){ relayTake(); }   // the other window asked this one to post in Twitch chat
       else if (k === HV_KEY){ try { const h = JSON.parse(localStorage.getItem(HV_KEY) || 'null'); if (h) HV = {until:+h.until || 0, next:+h.next || 0}; } catch(e){} }   // the other window started / ended HIGH VOLTAGE
       else if (k === HOT_KEY){ try { const h = JSON.parse(localStorage.getItem(HOT_KEY) || 'null'); if (h) HOT = {until:+h.until || 0, next:+h.next || 0}; } catch(e){} }   // the other window started / ended a hot streak
