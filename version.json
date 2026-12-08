@@ -1,7 +1,7 @@
 {
-  "version": "1.24",
-  "sha256": "18cb1c9fb82478faae6d6d9084b174afecd0d0c05f66b6194abb000a694ff9ff",
-  "notes": "!daily now gives 5,000 Sparks (was 1,000).",
+  "version": "1.25",
+  "sha256": "3bc9772648632d08f2818bdd1894698ff42a9030c380a8c6c9fedc68905fbb70",
+  "notes": "New DLC minigames: EMOTE SPAM! and PLINKO. Player Name Effects picked on yhandor.com now show on the machine display. The multiplier timer now pauses during every feature, the jackpot included.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
