@@ -1,7 +1,7 @@
 {
-  "version": "1.32",
-  "sha256": "3927a4252fac9873657fe8811590dc329bada91a524cf2e7a4cdb4a767a3d7d2",
-  "notes": "NEW DLC minigames: YHANDOR SAYS (Simon Says with chat, up to 15,000) and CLAW MACHINE (chat steers the claw, plushies up to 20,000, golden plushie 50,000). Custom Spin Sounds from yhandor.com: your own spin sound plays on every machine you spin on.",
+  "version": "1.37",
+  "sha256": "45af8eef650f47e8166e9bda4807789c1e92fe2057378d7585563166f094a9c2",
+  "notes": "NEW: Tower of Power badge (climb at yhandor.com/ranked). Kick chat now plays every minigame. YHANDOR SAYS: join any round + perfect bonus. Easier EMOTE SPAM!, rarer minigames with a 15 min cooldown, easier rare badges, CLAW MACHINE text fix.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
