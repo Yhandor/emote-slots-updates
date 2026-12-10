@@ -1,7 +1,7 @@
 {
-  "version": "1.26",
-  "sha256": "4f9964b6489c95960fb118db26406f16294f2f661be4499f19f5d2fec1d8db65",
-  "notes": "38 new [Tournament Exclusive] Player Name Effects, won in tournaments. Plus: EMOTE SPAM! and PLINKO DLC minigames, name effects on the display, the multiplier timer pauses during every feature, and Light mode in Settings for less CPU in OBS.",
+  "version": "1.32",
+  "sha256": "3927a4252fac9873657fe8811590dc329bada91a524cf2e7a4cdb4a767a3d7d2",
+  "notes": "NEW DLC minigames: YHANDOR SAYS (Simon Says with chat, up to 15,000) and CLAW MACHINE (chat steers the claw, plushies up to 20,000, golden plushie 50,000). Custom Spin Sounds from yhandor.com: your own spin sound plays on every machine you spin on.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
