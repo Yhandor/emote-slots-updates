@@ -1,7 +1,7 @@
 {
-  "version": "1.25",
-  "sha256": "3bc9772648632d08f2818bdd1894698ff42a9030c380a8c6c9fedc68905fbb70",
-  "notes": "New DLC minigames: EMOTE SPAM! and PLINKO. Player Name Effects picked on yhandor.com now show on the machine display. The multiplier timer now pauses during every feature, the jackpot included.",
+  "version": "1.26",
+  "sha256": "4f9964b6489c95960fb118db26406f16294f2f661be4499f19f5d2fec1d8db65",
+  "notes": "38 new [Tournament Exclusive] Player Name Effects, won in tournaments. Plus: EMOTE SPAM! and PLINKO DLC minigames, name effects on the display, the multiplier timer pauses during every feature, and Light mode in Settings for less CPU in OBS.",
   "minApp": "1.0.7",
   "appUrl": ""
 }

@@ -1273,6 +1273,20 @@ body.no-flash .om-btn,body.no-flash .om-arrow{animation:none}
 .dlcCard .art .snd{font:400 46px/1 'Tilt Neon',sans-serif;color:#ff8ae6;text-shadow:0 0 12px #ff3ad8,0 0 26px #b04aff}
 .sndPrev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sndPrev button{font-size:12.5px!important;padding:5px 10px!important}
+/* EXTRA MINIGAMES: small cards, three across, so every minigame shows at once */
+#dlcMgBody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:10px}
+#dlcMgBody .dlcCard{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 10px 10px}
+#dlcMgBody .dlcCard .art{width:60px;height:60px;border-radius:10px}
+#dlcMgBody .dlcCard .art img{width:54px;height:54px}
+#dlcMgBody .dlcCard h4{font-size:16px;margin:0 0 3px}
+#dlcMgBody .dlcCard p{font-size:12px;line-height:1.3;margin:0 0 3px}
+#dlcMgBody .dlcCard .where{font-size:11px}
+#dlcMgBody .dlcCard .tag{top:7px;right:7px;font-size:9.5px;padding:2px 6px;letter-spacing:1px}
+#dlcMgBody .dlcCard.soon{grid-column:1/-1;flex-direction:row;justify-content:center;padding:8px}
+#dlcMgBody .dlcCard.soon .art{display:none}
+#dlcMgBody .dlcCard.soon h4{font-size:13px;margin:0}#dlcMgBody .dlcCard.soon p{display:none}
+#dlcMgBody .dlcFoot{grid-column:1/-1}
+@media(max-width:640px){#dlcMgBody{grid-template-columns:1fr}}
 .dlcCard.open{cursor:pointer}
 .dlcCard.open:hover{border-color:#ffe94a;box-shadow:0 0 14px rgba(255,233,74,.3)}
 .dlcGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
@@ -1327,6 +1341,8 @@ body.no-flicker #machine.attract .tube,body.no-flash #machine.attract #reels .re
 .vgrid input[type=range]{width:100%}
 /* video settings */
 body.no-glow #machine,body.no-glow #machine *,body.no-glow #menu,body.no-glow #menu *{box-shadow:none!important;text-shadow:none!important}
+/* LIGHT MODE: the always-on decorative animations hold still (feature and win effects still play) */
+body.lite #machine,body.lite #menu,body.lite canvas.pix,body.lite .palm,body.lite .palm *,body.lite .sunp,body.lite .glint,body.lite .wash,body.lite .s2,body.lite .s4,body.lite .tsl,body.lite svg rect{animation:none!important}
 body.no-glow #machine .picon,body.no-glow #machine .tube{filter:none!important}
 body.no-flicker #machine,body.no-flicker #menu{animation:none!important}
 body.no-glow.no-flicker #machine,body.no-glow.no-flicker #menu{animation:none!important}
@@ -1534,7 +1550,8 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
         <label class="chk"><input type="checkbox" id="vsFlash"> Flashing win effects</label>
         <label class="chk"><input type="checkbox" id="vsSparks"> Sparks</label>
       </div>
-      <div class="small">Turn off <b>Flashing win effects</b> and <b>Neon flicker</b> if your viewers might be sensitive to flashing lights. These settings are saved into your OBS link.</div>
+      <div class="row" style="margin-top:6px"><label class="f">Light mode (uses less CPU)<select id="vsLite"><option value="auto">Auto: on in OBS</option><option value="on">On</option><option value="off">Off</option></select></label></div>
+      <div class="small">Turn off <b>Flashing win effects</b> and <b>Neon flicker</b> if your viewers might be sensitive to flashing lights. <b>Light mode</b> cuts the CPU the game uses in OBS by about half (the idle glow animations hold still). These settings are saved into your OBS link.</div>
       <div class="small" style="margin-top:8px">Chat commands: <b>!spin</b> (or <b>!spin 50</b> to bet more), <b>!points</b>, <b>!daily</b> (5,000 free points every 24 hours), <b>!leaderboard</b>.</div>
 </div><div>
       <h3>SOUND</h3>
@@ -1696,14 +1713,14 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
         <div class="om-row"><span class="om-l">Height</span><span class="om-in om-num"><b id="obsMH">1200</b><i></i></span></div>
         <div class="om-row"><span class="om-l"></span><span class="om-chk on">Control audio via OBS</span></div>
         <div class="om-row"><span class="om-l"></span><span class="om-chk on">Use custom frame rate</span></div>
-        <div class="om-row"><span class="om-l">FPS</span><span class="om-in om-num"><b>60</b><i></i></span></div>
+        <div class="om-row"><span class="om-l">FPS</span><span class="om-in om-num"><b>30</b><i></i></span></div>
         <div class="om-row"><span class="om-l">Custom CSS</span><span class="om-in om-css">body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }</span></div>
-        <div class="om-row"><span class="om-l"></span><span class="om-chk">Shutdown source when not visible</span></div>
+        <div class="om-row"><span class="om-l"></span><span class="om-chk on">Shutdown source when not visible</span></div>
         <div class="om-row"><span class="om-l"></span><span class="om-chk">Refresh browser when scene becomes active</span></div>
         <div class="om-row"><span class="om-l">Page permissions</span><span class="om-in om-sel">Read access to OBS status information</span></div>
         <div class="om-row"><span class="om-l"></span><span class="om-btn">Refresh cache of current page</span><span class="om-magic"><span class="om-arrow" aria-hidden="true"></span><span class="om-mt">Press this to fix a majority of issues - <b>the magic fix button</b></span></span></div>
       </div>
-      <div class="small" style="margin-top:6px">Width, Height and FPS: type these in. Leave "Shutdown source when not visible" and "Refresh browser when scene becomes active" unticked, so the machine keeps running between scenes.</div>
+      <div class="small" style="margin-top:6px">Width, Height and FPS: type these in. Tick "Shutdown source when not visible" so the machine uses no CPU in scenes where it isn't showing. Leave "Refresh browser when scene becomes active" unticked.</div>
 </div><div>
       <h3>CAPTURE SETTINGS</h3>
       <div class="vgrid">
@@ -2020,7 +2037,7 @@ function shadeOf(c){
 const SPARK_SHEET = new Image(); SPARK_SHEET.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApAAAAAtCAYAAAAZflvSAAAOQ0lEQVR42u3dzWsbSRoG8KeMCLOXxHEgkZMcFJ2CRdgc96jkFAiMcjLB3lNgYIhg/4zcd0FhYSE3GaOTfQjMKdPHMKcMg8ycHAecWBmwI+cyJmOoPbSqXWr190fVq9ZbMMyM8Ti/qVZ1P367PgS4cePGjRs3om1jDRIA+kMJABBCCKrGqLa1B8HG+TcmdVN0Ft1qfHvixo0bt8VqUkpJNYz5H8rr7WXva7vdq9hYg6TycA4yBrVO7wv6gLTR30mNbhtLWyFoYw2SujGd23VSDpJ68M3i5ADJjRs3bli8ih61MBb2UB44Y/fvLUGqshNkDA2QlsJ6GmNwyBwb+3y4f85YZjHa/FwEudfby5pzLClWJWeDb/p+tJ7cF6HMy40bN3BVj2DomYfwSNmoQllV+lGvSK23l9HpfSE3bcBvVI3StZgHY1h1Oo2xZv/DPeYQyY0bt2q08w+QOw0pnhyQvad1/v0Om39vkH61Ni/GAWGjXhlLapz+vrHsEPyFyG8Mq/jZvC5BxumgRuP19sWfn81YCn7lu3psGfpRcwR/ad1kZyYxnpyNrF5cNrKRjfNhlDsNiccO8LqNuPBo25gkmLFxvo2LOK71TGGjer2IxiUbQAD4ab+OgTPGwBl7vz0kWYFl0pj0+9jIRjaWa5STxv2Yv/VfNNi4IMZFuvfomaLT++Kt2qdqBEAy96QxijKAx78sAfc+Ar/dmv2mt58AANf+Vfd+szE55yWrEb45A5SNJj+MbGSjCaOUUuL8Q2iFj4QxpgrJxmoZoyrNPK7tGqWUxla8Vzn3xBmXbALry3ehwpiJRJ7HqM/bpGykOmDYyMZcbfcO9yMbyRiLDo98rYs1Ug6P/tyj3sJSzBRx2WzJNnCt3pYmOnNRjJQHDBvpG+VOQ5I2PnbYuChGHtdsrLhRr+j1hxJx03Rs5p6gELlE4TeZoM4sMqAtmhEpd/a3baT2m/WiGqWUEp33kDsNSc0onhwIvG6T7kc2FmvUq3w8rtlYVaMe0DZbgrTRXzxbQtktQRl8b+QIfVl5kg1P2Rht1F+5m5qkm8VovLERcdvQUDV64cdXPWNjRY08rtm4IMatPYjNljC7rU8GY6GLaGITbo4LrW/UmqdT2UjfmLZdXtuQAPB1b0tQN+rtdNjHtb+tgrIRAE5/fQGvStV5T9vY/Ga9H4Osp7++cP+BmBEhi1WoGqmNazaycdGNeqaolVoejWnWO5GNZIxJTiVSD+jTYR8AcKUFqUIkpX68vLYhb7fXZ74+Ex4ztLKNo1c/QlWnALiLV5qEja/bwL49Y6hVBXBCxpnP49MzHG9HhEe+P7KRjWxE8NnuHWQ8iaaId+skOpGNUw9Af0XPlDHJqUT+B/SV1iZShUeD/aich87A+3pt/81FeNy/BNyD+7p4/5L7ACdkRPPbRUDTK1RUjXpga36zMq6/7m2JQ7hTRWr7b3Dt1eRaEzIG7gkXFR75/shGNrIRs6fX9AEphBA17kQ2qpVfekWPaj8eOgNcaQ1Ih0cVeEKNuOVW9vSABgDXG7j29IyO0R8iVeXKwLXWA1lioxbSlPG8+RA4+WRkXH/d2xJZjYcAbk+cFO8982I0da35OcPGRTaqbZJqZU/MBIDR+PeZ/9EkG5KqMulW0Vs6FWmcnIdKuh8jjOq1sF7Ro2g8HfZzGfGDxPEPAHbv4NrT9Ma4jYNTG1UFDbgIFoD7ShHIZEwSHnMbX7dxvI3SjP5Alto4CbsXxjcYlWhM1AL6UR8zqqo6smmMGdfzYrR+rUu6P7KRjRSNosyJmch5vmaW3eRNGb0J6JOHalC4UJU9//+DCaO3ujLG+HwkZe8G0P0MvKwLQbEf8xpxveEuBlErjPVq2qTil8gYcc5xLuP1xkyQTGvMM1WBmjHzuA4x6jYKxiCPqfOHTd/D2chGNlbXKExOzCz7aCRTRm+zz4ij1fTv00NFmcapLTl8D9E0wacQo1okEnGCSJKAW5hx/9Jsv/hC0LwaU295kmfMJDTmMRVuVHM4K3DvYSMb2chGKsaaTWB9+S5ORiPSnRhqnASjqAdl9zPQu2HGeHx0JGf28Zs81NM8zAszKos/aPibKaNaBKIHHX1eGlVjUFibqZC2ZZbAVmY/ZjWVYgxZtEL93nPefAjsbbGRjbSfhWxcWGPxcyBTblq5Vm/LPJNLn4+k1F8ZmjCmfa3euwFgJOV2Y7XczT991b40D/DCjW/FxSvFgqpnhRj11cRJqo8FV9NSG0uuQJbVj60fGwAOYLXFrBzPe+8p8/543nzoLlghbKw/+y8A4BCQqecms3G+jMt3cbhyE5dXNkgbqY/rqhmFkYRb0saa6rWh2mOPsrH7GdhusLHqxpd1ISiPmXkY12ycD+Phyk3oWy3lCRZsZCOP6/kz1ua5E1/WhehN5hk+PTgCboCkESrosrHyRr7xsHFRjLdPPuHQGUw29u9AiC2yxqAN6dlYLSOPa/PGWizwPyPgngT+F/Jz/nHTaieqeYaqOtV7+4mcEdorWDZW30h9zLCRjUUZ1b6Qre5u6GEEFIwq/GR5TczG+THqY4bq57FK9x4RdCqI+uef9i+WfB//eTR1HJv39V+WjHei3/j04MhbrKJecbIx/YdyXozArI2SMe572MjGqhmzPKxNGv0nG2UNFmykb/QfmEDVmCVT9IcyMIfZMtb8gcc9Us5t6+0zPHv1HdRDG3BfFccuYiipE0ONjVX3taZaaGHROH0036xRVUsRE4RMH8r+qDlyLYSNJ2cjsd1YlSD2OsFvTHIDYiMbq2TMMyfOhFGdbJT1FSwb58eY9lntPz6XolHPPbvdq3jUHE8V+GwZa/7AM3DGvmABjB8KbAJYfiOngkXvj1tGO1EPZbpTGQFgE0B/KK0YdWdUP/aH8mJ7n4Mj40aEnG+5sTaSlI1Bf8b9FccbSIG/cREwAhc7/rORjWy0Zxz2Osg6X5P7sVpGVdFT5zpTNerZbNAS3vN6rX5X2jbW/EB/Ggfc5dzu0/oBuu9+vnjNiY/TIc1QJ6oODDT69l80ZdSDGDCWUf3Y/QyvWtq7Yd4YZQ8y2q6i+H+mfq3fnbQB/E7aSKUaxUY2LrLRrZL2U59uxv1YPaOeKTZbwpoxaupHXDaLNKqDPH4rN1MsQZ1DHBIe/T/Yuf9gNgBd/4ju9Y+lfxiVMchJxRgUbv0/27n/wDNOLQIKMKq5p6YOZQ8yzrzC9n0YHzVHVoxpBjUbizGaesiwkY1lGLOGR1PG02F/UiWl3Y9RRjlplI0q92y2RKLcU1Z4PB32cXltQ0YZk2YzaNMMvWJayblHJDnnFwETTHWkvvBCD3FF3niC5iokNepVtDKNyLgMv3v944xxu7GK4z+PsNkSkyqbXWPYgHn17MwL98rJxmoa1Y3n/opD3khhXLORjWmMaq/bK61NFLVZd5HG5yM3FMYZpZQy7phf68aMuSfKqPKGnitsGVVoDMpmaYxxh7RkPolGf93a/V7OBrV3P099fxuQM/v6FVDVS2JUr4ijjIWdZpOxL3XjdmMV9eW7VsNj0t+2Bo6D9fayO8HXcTJdpzKNj5ojDBywsaDJ1vdXHPJGW4GCjWzMY1R73ZZ60ktGo7+i+M83fbysh8wj3b2T7IjYnEYVcmZOK5sEJpP9qL8p1HOFP/eYMvb+uBWazdIYEXPSX62ITvRecQZUJUNbkUcQxhh7EN6FDjWa8iQwqgFDPTx6Rj1Ehsz/tGV8dzK5+TgOLlaysTHvDXwejBx62DhvxiTPILnTyHbOfM6qnl7JKu1ZmdAY9Yq8+7nkglCIUZ+OFtdMGcOyWVHGmnhyIOROW6Yu4wZ0ol4W9VcgswwU5C3ZpzCaDI9xRgo3xzRGFSIBd/V20Ko2Cka3H8fSZPipotFG0K3amGEjG7M0udOQ6LyHlPH32KKMqjJaxnMyj9H/WrasZ3kSY2v1QaLcY8uYJpulMdYAIPVvMwkutM1XwlUyzstv1nuT9R+mwmPWflSr5I1X0Cpk3PPW+tDuR2ScQ83jmo3kjecfklciCzBmelY+dpC0OJXWmPcZowpnRRuLzBTzYFzK+h+SHtRstGY0Hh4zGLf2IAbOGOvt5akTgyhea8rGeelHtR0G9WvN9x42JgkV2L2jBbSGJGl83SZtRFBllz+P5QVI/fxFqp3IRjamMXZ6X9AfytKCRR6jCmdlh8iirjUbeVxXyRi1FY1t41RAI9qPSUIkGeNjh7wxqvpo05j5jEiqCZyNbExqlFLK3e7VyH22bBv1k43YWG2jiVftfO9JHiDVVjRB07xIGLVtXthYgBEI3DKHxwyKeYV9cjYS1Mu3bGRjUqMQQpQZKPha0zOWWYXMazTxqp0/jwkrK0JEVqdIGGMqaGwsplrKY6bAOZCUO5GNbExrNLGwIo/R1DzDRTHytaY5ruVOQ+oPbgrGoGDBxgUw8vO6vADpB1HrRDaysWrG/lCi0/vC/ZjDqJ8ry/2Yz5h0wUHarWnQee+FCyr96A8/egCibqT0efSMvmokxX4Mmm/Iz8KCW+KDxtnIRjbmMkoppakVxFmMG2uQ8q8DNi6AUe40pPzrQBYeIqV0f676axIuqIxr5Zkro/p3Qsapz5Dm5OfMYhm5cePGzX0YqFZwqCjlgcXGqVXG/teJNo1RIS2N0VaQpPLZmjsj0THJDcWuwubGjRu3wNePu3eQ6Xg1E3u7RaywtOJB8KbLpozeNTv/cPHFmG1hTBpnrltao6k+9PdLhNHG5y6qH6mM1czHMnLjAMmNG7dqhEhy4VHt4adCku3w6PcENYPGmTDrDxkhPpNhKKvR9HUODWpEQttM2CUUILlxgOTGjRs3kAuQ6sQOSxWgKA+VKlWaV7/W+5C4McrHFT9uVWz/B8CyMlumUf4+AAAAAElFTkSuQmCC';
 const SPARK_FR = 16, SPARK_MS = 75, SPARK_W = 41, SPARK_H = 45;
 /* ===== PLAYER NAME EFFECTS (shared by the game and yhandor.com) =====
-   Each effect colours the name's own pixels (p) and may draw a few pixels around it (fx, kept within 3 rows above and 2 below,
+   Each effect colours the name's own pixels (p) and may draw a few pixels around it (fx, kept within 3 rows above and 3 below,
    so it fits the machine display). Never symbols or icons. */
 const NFX = (() => {
 const NAMES = [
@@ -2043,9 +2060,50 @@ const NAMES = [
  ['Assemble', 'Pixels fly in from the sides and snap into place.'],
  ['Candy Cane', 'Red and white stripes scrolling through.'],
  ['Royalty', 'Royal purple with gold trim and a gold shine, plus sparkle glints.'],
- ['Disco', 'Each letter flashes a different party color.']
+ ['Disco', 'Each letter flashes a different party color.'],
+ ["Godmode", "Blinding white-gold letters with beams of light rising behind them and embers of light drifting up."],
+ ["Overload", "Purple-white energy. Lightning arcs jump from letter to letter, then the whole name surges."],
+ ["Prism", "A white-hot core with red, green and blue light splitting off and orbiting around it."],
+ ["Compiler", "Letters in code colours. A build bar sweeps across, then the whole name flashes compiled green."],
+ ["Void", "Black-hole letters with a glowing rim. Specks of light spiral in and get swallowed."],
+ ["Supernova", "The name charges up, collapses to a single blinding point, then explodes back out with a shockwave. The showstopper."],
+ ["Aurora", "Northern lights: green, teal and violet curtains of light ripple up through the letters and drift above them."],
+ ["Liquid Gold", "Molten gold letters with a glossy shine. Drops pour off the bottom and fall away."],
+ ["Plasma", "A living plasma field of pink, purple and cyan swirls inside the letters."],
+ ["Hyperspace", "Warp speed: star streaks rush past behind a blue-white name."],
+ ["Sandstorm", "The name blows away grain by grain to the right, then rebuilds itself from the left."],
+ ["Marquee", "A ring of rainbow lights chases around the outline of every letter, like a casino sign."],
+ ["Holo Foil", "A shiny trading-card foil: a rainbow sheen slides across the letters with sharp sparkles."],
+ ["Black Gold", "Black letters edged in gold with a slow gold glint and falling gold dust. Pure luxury."],
+ ["Arcade CRT", "An old arcade screen: scanlines, RGB edges, and a picture roll every few seconds."],
+ ["Rainbow Trail", "A white name dragging a wavy rainbow trail behind it."],
+ ["Lava Lamp", "Big soft blobs of colour slowly rise and melt together inside the letters."],
+ ["Blue Flame", "Ghostly cyan-blue fire flickering through the letters, hotter at the base."],
+ ["DNA", "Two glowing strands twist around the name like a double helix."],
+ ["Equalizer", "Each column of the name lights up and drops like a music visualizer."],
+ ["Apocalypse", "Total corruption: blocks tear, colours invert, letters swap places, then it snaps back."],
+ ["Decrypt", "The letters scramble like a hacker movie, then lock in one at a time."],
+ ["Synthwave", "Sunset-gradient letters with sun stripes, over a glowing neon grid floor."],
+ ["Opal", "A soft opal shimmer: pastel flecks of colour drifting through pearly white."],
+ ["Spectrum Scan", "A rainbow scanner sweeps across, leaving a colourful afterglow that fades back to white."],
+ ["Thermal", "Infrared camera colours: heat blooms shift through the name."],
+ ["Radioactive", "Glowing green-yellow letters giving off rings of radiation."],
+ ["Outrun Chrome", "Classic 80s chrome: sky-blue top, white-hot horizon, sunset bottom, with a bright shine sweeping across."],
+ ["Sakura", "Blush-pink letters with cherry blossom petals drifting down past the name."],
+ ["Diamond Cut", "Faceted ice-blue crystal that shimmers, with bright glints popping across it."],
+ ["Bioluminescence", "Deep-sea glow: waves of cyan light roll through, with glowing plankton drifting around."],
+ ["Fireworks", "Rockets launch and burst in colour behind the name."],
+ ["Fire and Ice", "Half ice, half fire, and the line between them pushes back and forth with steam."],
+ ["Mirror Ball", "Mirror tiles sparkling under coloured spotlights, with light spots sweeping the wall."],
+ ["Solar Flare", "A blazing sun surface with flares looping up off the letters."],
+ ["Glitter Bomb", "Every pixel is glitter, flashing gold, pink, silver and cyan, with sparkles falling."],
+ ["Kaleidoscope", "Mirrored colour patterns that fold and turn out from the middle."],
+ ["Tidal", "Water sloshes inside the letters with a foamy wave line, light ripples and bubbles."],
+ ["Champion", "Gold letters under sweeping stadium spotlights, with camera flashes popping all around and confetti raining down."]
 ];
-const IDS = ["rainbow", "gold", "fire", "frost", "neon", "glitch", "matrix", "bounce", "thunder", "galaxy", "lava", "toxic", "diamond", "heart", "type", "holo", "assemble", "candy", "royal", "disco"];
+const IDS = ["rainbow", "gold", "fire", "frost", "neon", "glitch", "matrix", "bounce", "thunder", "galaxy", "lava", "toxic", "diamond", "heart", "type", "holo", "assemble", "candy", "royal", "disco", "godmode", "overload", "prism", "compiler", "void", "supernova", "aurora", "liquidgold", "plasma", "hyperspace", "sandstorm", "marquee", "holofoil", "blackgold", "arcadecrt", "rainbowtrail", "lavalamp", "blueflame", "dna", "equalizer", "apocalypse", "decrypt", "synthwave", "opal", "spectrumscan", "thermal", "radioactive", "outrunchrome", "sakura", "diamondcut", "bioluminescence", "fireworks", "fireandice", "mirrorball", "solarflare", "glitterbomb", "kaleidoscope", "tidal", "champion"];
+/* tour = tournament exclusive (never sold, given out by Yhandor), dev = Yhandor's own */
+const TIER = {"godmode": "tour", "overload": "tour", "prism": "tour", "compiler": "tour", "void": "tour", "supernova": "tour", "aurora": "tour", "liquidgold": "tour", "plasma": "tour", "hyperspace": "tour", "sandstorm": "tour", "marquee": "tour", "holofoil": "tour", "blackgold": "tour", "arcadecrt": "tour", "rainbowtrail": "tour", "lavalamp": "tour", "blueflame": "tour", "dna": "tour", "equalizer": "tour", "apocalypse": "tour", "decrypt": "tour", "synthwave": "tour", "opal": "tour", "spectrumscan": "tour", "thermal": "tour", "radioactive": "tour", "outrunchrome": "tour", "sakura": "tour", "diamondcut": "tour", "bioluminescence": "tour", "fireworks": "tour", "fireandice": "tour", "mirrorball": "tour", "solarflare": "tour", "glitterbomb": "tour", "kaleidoscope": "tour", "tidal": "tour", "champion": "dev"};
 const hsl = (h, s, l) => 'hsl(' + ((h % 360) + 360) % 360 + ',' + s + '%,' + l + '%)';
 const rnd = a => { const x = Math.sin(a * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const E = [
@@ -2068,14 +2126,114 @@ const E = [
  { p:(q, t, B) => { const cyc = (t % 3600) / 3600, u = Math.min(1, cyc / .45), e = 1 - Math.pow(1 - u, 3); const a = rnd(q.x * 7 + q.y * 13) * 6.283, d = 16 * (1 - e); return {c:u < 1 ? hsl(q.x * 10, 90, 65) : '#ffffff', dx:Math.round(Math.cos(a) * d), dy:Math.round(Math.sin(a) * d * .12), flash:u >= 1 && cyc < .5}; } },
  { p:(q, t) => ({c:Math.floor((q.x + q.y + t / 120) / 3) % 2 ? '#ffffff' : '#ff2a3a'}) },
  { p:(q, t, B) => { const sh = ((t / 14) % (B.w + 30)) - 15, d = Math.abs(q.x - sh); return {c:q.y === 0 || q.y === 6 ? (d < 3 ? '#fffbe0' : '#ffd24a') : '#a45aff'}; }, fx:(put, t, B) => { for (let k = 0; k < 3; k++){ const ph = (t / 800 + k / 3) % 1; if (ph > .35) continue; const p = B.px[Math.floor(rnd(k * 7 + Math.floor(t / 800 + k / 3)) * B.px.length)], r = ph < .17 ? 1 : 2; put(p.x, p.y, '#ffffff', 1); for (let d = 1; d <= r; d++){ put(p.x + d, p.y, '#fff6c8', .8); put(p.x - d, p.y, '#fff6c8', .8); put(p.x, p.y + d, '#fff6c8', .8); put(p.x, p.y - d, '#fff6c8', .8); } } } },
- { p:(q, t) => { const k = Math.floor(t / 180); return {c:['#ff3a5a', '#ffd23a', '#36ff7a', '#36c8ff', '#b05aff', '#ff5ad8'][(q.i + k) % 6]}; }, fx:(put, t, B) => { for (let k = 0; k < 10; k++){ const x = Math.floor(rnd(k * 3 + Math.floor(t / 180)) * (B.w + 10)) - 5, y = Math.floor(rnd(k * 7 + Math.floor(t / 180)) * 12) - 3; if (y >= 0 && y < 7 && x >= 0 && x < B.w) continue; put(x, y, ['#ff3a5a', '#ffd23a', '#36ff7a', '#36c8ff'][k % 4], .9); } } }
+ { p:(q, t) => { const k = Math.floor(t / 180); return {c:['#ff3a5a', '#ffd23a', '#36ff7a', '#36c8ff', '#b05aff', '#ff5ad8'][(q.i + k) % 6]}; }, fx:(put, t, B) => { for (let k = 0; k < 10; k++){ const x = Math.floor(rnd(k * 3 + Math.floor(t / 180)) * (B.w + 10)) - 5, y = Math.floor(rnd(k * 7 + Math.floor(t / 180)) * 12) - 3; if (y >= 0 && y < 7 && x >= 0 && x < B.w) continue; put(x, y, ['#ff3a5a', '#ffd23a', '#36ff7a', '#36c8ff'][k % 4], .9); } } },
+ /* ===== TOURNAMENT EXCLUSIVES + DEV ===== */
+ { p:(q, t) => { const pulse = Math.sin(t / 260) * .5 + .5, sh = ((t / 11) % 80) - 10, d = Math.abs(q.x + q.y * .5 - sh); return {c:d < 2 ? '#ffffff' : q.y < 2 ? '#fffbe8' : q.y < 4 ? (pulse > .5 ? '#fff4c0' : '#ffeaa0') : '#ffd860'}; }, glow:"#ffe680", fx:(put, t, B) => { for (let x = -2; x < B.w + 2; x += 3){ const ph = Math.sin(t / 300 + x * .7) * .5 + .5; for (let y = -3; y < 8; y++) if (y < 0 || y > 6) put(x, y, '#fff2b0', ph * .12 * (y < 0 ? (4 + y) / 4 : (10 - y) / 4)); }
+     for (let k = 0; k < 6; k++){ const life = (t / 1500 + k / 6) % 1; put(Math.floor(rnd(k * 7 + Math.floor(t / 1500 + k / 6)) * B.w), 7 - Math.floor(life * 10), life < .5 ? '#ffffff' : '#ffe680', 1 - life); } }, behind:true },
+ { p:(q, t) => { const surge = Math.floor(t / 90) % 31 < 2, cr = rnd(q.x * 13 + q.y * 7 + Math.floor(t / 70)) < .12; return {c:surge || cr ? '#ffffff' : q.y % 3 === Math.floor(t / 120) % 3 ? '#e0b8ff' : '#a35cff', dx:surge && q.y > 2 ? (Math.floor(t / 45) % 2 ? 1 : 0) : 0}; }, glow:"#a35cff", fx:(put, t, B) => { const f = Math.floor(t / 110); for (let a = 0; a < 2; a++){ const i = Math.floor(rnd(f * 3 + a) * Math.max(1, B.n - 1)), x0 = i * 6 + 4, x1 = x0 + 3; let y = 1 + Math.floor(rnd(f + a * 9) * 5);
+       for (let x = x0; x <= x1; x++){ y += Math.floor(rnd(x * 5 + f) * 3) - 1; y = Math.max(-1, Math.min(7, y)); put(x, y, '#ffffff', 1); put(x, y + 1, '#c890ff', .6); } } } },
+ { p:(q, t) => ({c:'#ffffff'}), fx:(put, t, B) => { const a = t / 380, r = 1.2; const off = [[0, '#ff2a5a'], [2.094, '#2aff8a'], [4.189, '#2a8aff']];
+     off.forEach(([o, c]) => { const dx = Math.round(Math.cos(a + o) * r), dy = Math.round(Math.sin(a + o) * r * .8); B.px.forEach(q => put(q.x + dx, q.y + dy, c, .55)); }); }, behind:true },
+ { p:(q, t, B) => { const cyc = t % 4200, bar = cyc / 3000 * (B.w + 4), done = cyc > 3000; const SYN = ['#c678dd', '#e5c07b', '#61afef', '#98c379', '#e06c75', '#56b6c2'];
+     if (done) return {c:Math.floor(cyc / 120) % 2 ? '#5dff8a' : '#ffffff'};
+     return {c:q.x < bar - 1 ? SYN[(q.i + Math.floor(q.y / 3)) % SYN.length] : '#3a4060'}; }, fx:(put, t, B) => { const cyc = t % 4200; if (cyc > 3000) return; const x = Math.floor(cyc / 3000 * (B.w + 4)) - 1; for (let y = -1; y < 8; y++) put(x, y, '#ffffff', y < 0 || y > 6 ? .4 : .9); put(x - 1, 8, '#5dff8a', .9); for (let k = 0; k <= x; k += 1) put(k, 8, '#2a6a3a', .8); } },
+ { p:(q, t) => ({c:rnd(q.x * 11 + q.y * 5 + Math.floor(t / 160)) < .05 ? '#6a2aaa' : '#12061f'}), fx:(put, t, B) => { const on = new Set(B.px.map(q => q.x + ',' + q.y)), ring = new Set();
+     B.px.forEach(q => [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].forEach(([dx, dy]) => { const k = (q.x + dx) + ',' + (q.y + dy); if (!on.has(k)) ring.add(k); }));
+     const pulse = Math.sin(t / 330) * .5 + .5; ring.forEach(k => { const [x, y] = k.split(',').map(Number); const hot = (x + y + Math.floor(t / 90)) % 9 === 0; put(x, y, hot ? '#ffffff' : '#b05aff', hot ? 1 : .5 + pulse * .5); });
+     for (let k = 0; k < 10; k++){ const life = (t / 1300 + k / 10) % 1, seed = Math.floor(t / 1300 + k / 10) * 17 + k, ang = rnd(seed) * 6.283 + life * 3, cx = B.w / 2, cy = 3, rr = (1 - life) * (B.w / 2 + 6);
+       put(Math.round(cx + Math.cos(ang) * rr), Math.round(cy + Math.sin(ang) * rr * .35), life > .8 ? '#ffffff' : '#d8a8ff', .3 + life * .7); } }, behind:true },
+ { p:(q, t, B) => { const c = (t % 5200) / 5200, cx = B.w / 2, cy = 3;
+     if (c < .45){ const k = c / .45; return {c:rnd(q.x * 7 + q.y + Math.floor(t / 80)) < k * .5 ? '#ffffff' : k > .6 ? '#ffd86a' : '#ff9a3a', dx:k > .7 ? (Math.floor(t / 40) % 2 ? 1 : -1) * (rnd(q.y + Math.floor(t / 40)) < .3 ? 1 : 0) : 0}; }
+     if (c < .55){ const k = (c - .45) / .1; return {c:'#ffffff', dx:Math.round((cx - q.x) * k), dy:Math.round((cy - q.y) * k)}; }
+     const k = Math.min(1, (c - .55) / .12), e = 1 - Math.pow(1 - k, 3); return {c:k < 1 ? '#ffffff' : (c < .75 ? '#fff6c8' : '#ffcf5a'), dx:Math.round((cx - q.x) * (1 - e)), dy:Math.round((cy - q.y) * (1 - e))}; }, fx:(put, t, B) => { const c = (t % 5200) / 5200, cx = B.w / 2;
+     if (c >= .5 && c < .56) for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) if (Math.abs(dx) + Math.abs(dy) <= 2) put(Math.round(cx) + dx, 3 + dy, '#ffffff', 1);
+     if (c >= .55 && c < .85){ const k = (c - .55) / .3, r = k * (B.w / 2 + 10); for (let a = 0; a < 40; a++){ const an = a / 40 * 6.283; put(Math.round(cx + Math.cos(an) * r), Math.round(3 + Math.sin(an) * r * .3), k < .5 ? '#ffffff' : '#ffb03a', 1 - k); }
+       for (let s = 0; s < 18; s++){ const an = rnd(s * 3 + Math.floor(t / 5200)) * 6.283, rr = k * (8 + rnd(s) * (B.w / 2)); put(Math.round(cx + Math.cos(an) * rr), Math.round(3 + Math.sin(an) * rr * .35), ['#ffffff', '#ffd86a', '#ff7a3a'][s % 3], 1 - k); } } } },
+ { p:(q, t) => { const v = Math.sin(q.x * .35 + t / 600) + Math.sin(q.x * .17 - t / 900 + q.y * .5); return {c:v > 1 ? '#c8ffe8' : v > .3 ? '#5dffb0' : v > -.4 ? '#2ad8c8' : v > -1.1 ? '#7a6aff' : '#b05aff'}; }, fx:(put, t, B) => { for (let x = -3; x < B.w + 3; x++){ const h = 2 + Math.round((Math.sin(x * .3 + t / 500) + 1) * 1.2), col = Math.sin(x * .2 - t / 700) > 0 ? '#5dffb0' : '#9a7aff'; for (let j = 1; j <= h; j++) put(x, -j + 1 - (j > 1 ? 1 : 0), col, (1 - j / (h + 1)) * .45); } }, behind:true },
+ { p:(q, t, B) => { const sh = ((t / 13) % (B.w + 30)) - 15, d = Math.abs(q.x - q.y * .4 - sh); return {c:d < 1.5 ? '#ffffff' : d < 3 ? '#fff2a8' : q.y < 2 ? '#ffe070' : q.y < 5 ? '#f0b830' : '#b8780c'}; }, fx:(put, t, B) => { const bottoms = {}; B.px.forEach(q => { if (bottoms[q.x] === undefined || q.y > bottoms[q.x]) bottoms[q.x] = q.y; });
+     Object.keys(bottoms).forEach(k => { const x = +k, ph = (t / 1700 + rnd(x * 3)) % 1, y0 = bottoms[x]; if (rnd(x * 7) > .35) return; const len = ph < .5 ? Math.floor(ph * 4) : 2; for (let j = 1; j <= len; j++) put(x, y0 + j, j === len ? '#ffe070' : '#d89a1c', 1);
+       if (ph >= .5) put(x, y0 + 2 + Math.floor((ph - .5) * 8), '#ffd24a', 1 - (ph - .5) * 2); }); } },
+ { p:(q, t) => { const v = Math.sin(q.x * .42 + t / 230) + Math.sin(q.y * .9 + t / 310) + Math.sin((q.x + q.y) * .3 + t / 410) + Math.sin(Math.hypot(q.x - 20, q.y - 3) * .5 - t / 190); return {c:v > 2 ? '#ffffff' : v > 1 ? '#ff8ae0' : v > 0 ? '#d04aff' : v > -1 ? '#6a4aff' : v > -2 ? '#2ad8ff' : '#1a6aff'}; }, glow:"#b04aff" },
+ { p:(q, t) => ({c:q.y < 2 ? '#ffffff' : q.y < 5 ? '#cfe8ff' : '#8ac0ff'}), fx:(put, t, B) => { for (let s = 0; s < 16; s++){ const y = Math.floor(rnd(s * 5) * 12) - 3, sp = .8 + rnd(s * 9) * 1.6, L = B.w + 30, x = L - ((t / 40 * sp + rnd(s * 3) * L) % L) - 10, len = 3 + Math.floor(sp * 3);
+     for (let j = 0; j < len; j++) put(Math.round(x + j), y, j === 0 ? '#ffffff' : '#5a8aff', (1 - j / len) * .9); }
+     B.px.forEach(q => { if (Math.floor(t / 60 + q.y) % 3 === 0) put(q.x + 1, q.y, '#3a6aff', .5); }); }, behind:true },
+ { p:(q, t, B) => { const c = (t % 4600) / 4600, front = c < .45 ? (c / .45) * (B.w + 8) - 4 : -99, back = c >= .5 ? ((c - .5) / .45) * (B.w + 8) - 4 : B.w + 99;
+     const gone = c < .5 ? q.x + rnd(q.y * 7 + q.x) * 4 < front : q.x + rnd(q.y * 7 + q.x) * 4 > back; if (gone) return null; return {c:['#ffe7a8', '#f5cf78', '#e0b050'][(q.x + q.y) % 3]}; }, fx:(put, t, B) => { const c = (t % 4600) / 4600; B.px.forEach((q, i) => { if (rnd(i) > .6) return; const k = c < .5 ? (c / .45) * (B.w + 8) - 4 - (q.x + rnd(q.y * 7 + q.x) * 4) : (q.x + rnd(q.y * 7 + q.x) * 4) - (((c - .5) / .45) * (B.w + 8) - 4);
+     if (k > 0 && k < 14){ put(q.x + Math.round(k * (c < .5 ? 1.4 : -1.4)), q.y + Math.round(Math.sin(k + i) * 1.2) - (c < .5 ? Math.round(k * .2) : 0), '#f5cf78', 1 - k / 14); } }); } },
+ { p:(q, t) => ({c:'#ffffff'}), fx:(put, t, B) => { const on = new Set(B.px.map(q => q.x + ',' + q.y)), ring = []; const seen = new Set();
+     B.px.forEach(q => [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => { const k = (q.x + dx) + ',' + (q.y + dy); if (!on.has(k) && !seen.has(k)){ seen.add(k); ring.push([q.x + dx, q.y + dy]); } }));
+     const RB = ['#ff3a5a', '#ff9a1a', '#ffd23a', '#5dff8a', '#36c8ff', '#b05aff']; ring.forEach(([x, y]) => { const ph = (x + y * 2 + Math.floor(t / 70)) % 6; put(x, y, RB[(Math.floor((x + y) / 3) + Math.floor(t / 300)) % 6], ph < 2 ? 1 : .25); }); }, behind:true },
+ { p:(q, t, B) => { const d = (q.x * .8 + q.y * 1.6 - t / 25) / 10; const sp = rnd(q.x * 31 + q.y * 7 + Math.floor(t / 110)) < .03; return {c:sp ? '#ffffff' : hsl(d * 120 + 200, 85, 70 + Math.sin(d * 6.28) * 12)}; } },
+ { p:(q, t, B) => { const sh = ((t / 16) % (B.w + 40)) - 20, d = Math.abs(q.x - sh); return {c:d < 1 ? '#fff2a8' : '#16121c'}; }, fx:(put, t, B) => { const on = new Set(B.px.map(q => q.x + ',' + q.y)), seen = new Set(), sh = ((t / 16) % (B.w + 40)) - 20;
+     B.px.forEach(q => [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => { const x = q.x + dx, y = q.y + dy, k = x + ',' + y; if (on.has(k) || seen.has(k)) return; seen.add(k); const d = Math.abs(x - sh); put(x, y, d < 1.5 ? '#ffffff' : d < 3 ? '#fff2a8' : y < 3 ? '#ffd86a' : '#d8a030', 1); }));
+     for (let k = 0; k < 7; k++){ const life = (t / 1600 + k / 7) % 1; put(Math.floor(rnd(k * 5 + Math.floor(t / 1600 + k / 7)) * B.w), -3 + Math.floor(life * 12), life < .5 ? '#ffe070' : '#b8860c', (1 - life) * .9); } }, behind:true },
+ { p:(q, t, B) => { const roll = (t % 3600) < 260, ry = roll ? Math.floor(((t % 3600) / 260) * 9) : -9; if (Math.floor(t / 40 + q.y) % 4 === 0) return {c:'#3a6a8a'};
+     return {c:q.y === ry || q.y === ry - 1 ? '#ffffff' : q.k === 0 ? '#ff5a7a' : q.k === 4 ? '#5ad8ff' : '#e8fff4', dx:roll && q.y < ry ? 1 : 0}; }, glow:"#3ad8a8" },
+ { p:(q, t) => ({c:'#ffffff', dy:Math.round(Math.sin(t / 300) * .6)}), fx:(put, t, B) => { const RB = ['#ff3a5a', '#ff9a1a', '#ffd23a', '#5dff8a', '#36c8ff', '#b05aff']; for (let x = -16; x < 0; x++) for (let b = 0; b < 6; b++){ const y = b + Math.round(Math.sin(x * .45 + t / 160) * 1.2); put(x, y, RB[b], (1 - x / -16) * .95); } }, behind:true },
+ { p:(q, t) => { const b = (cx, cy, r) => r * r / ((q.x - cx) ** 2 + ((q.y - cy) * 2) ** 2 + .01);
+     const s = b(8 + Math.sin(t / 1400) * 6, 9 - ((t / 90) % 16), 3) + b(24 + Math.sin(t / 1700) * 8, 9 - ((t / 70 + 7) % 16), 3.5) + b(36 + Math.sin(t / 1100) * 5, 9 - ((t / 110 + 3) % 16), 3);
+     return {c:s > 1.2 ? '#ff5ad8' : s > .6 ? '#ff8a3a' : '#5a1a8a'}; } },
+ { p:(q, t) => { const v = Math.sin(q.x * 1.1 + t / 110) * .5 + Math.sin(q.x * .4 - t / 170) * .5 + (rnd(q.x * 7 + q.y * 3 + Math.floor(t / 80)) - .5) * .7, heat = q.y / 6 + v * .25;
+     return {c:heat > .85 ? '#ffffff' : heat > .6 ? '#bff6ff' : heat > .35 ? '#4ad8ff' : heat > .12 ? '#2a8aff' : '#3a3ad0'}; }, glow:"#2a8aff", fx:(put, t, B) => { const tops = {}; B.px.forEach(q => { if (tops[q.x] === undefined || q.y < tops[q.x]) tops[q.x] = q.y; }); Object.keys(tops).forEach(k => { const x = +k, f = Math.floor(t / 85), h = rnd(x * 11 + f) < .5 ? (rnd(x * 5 + f) < .35 ? 2 : 1) : 0; for (let j = 1; j <= h; j++) put(x, tops[x] - j, j === 1 ? '#4ad8ff' : '#2a6aff', j === 1 ? .9 : .5); }); } },
+ { p:(q, t) => ({c:'#e8f0ff'}), fx:(put, t, B) => { for (let x = -3; x < B.w + 3; x++){ const a = x * .45 - t / 220, y1 = 3 + Math.sin(a) * 4.5, y2 = 3 - Math.sin(a) * 4.5, front1 = Math.cos(a) > 0;
+     put(x, Math.round(y1), front1 ? '#ff4aa8' : '#8a2a5a', front1 ? 1 : .6); put(x, Math.round(y2), !front1 ? '#36c8ff' : '#1a5a8a', !front1 ? 1 : .6);
+     if (x % 3 === 0){ const lo = Math.min(y1, y2), hi = Math.max(y1, y2); for (let y = Math.ceil(lo) + 1; y < hi; y++) put(x, y, '#5a6aa0', .35); } } }, behind:true },
+ { p:(q, t, B) => { const lv = (Math.sin(q.x * .9 + t / 140) * .5 + .5) * .6 + (Math.sin(q.x * .3 - t / 230) * .5 + .5) * .4, top = Math.round(7 - lv * 8); if (q.y < top) return {c:'#2a2a50'};
+     return {c:q.y === top || q.y === top + 1 ? '#ff3a5a' : q.y < 4 ? '#ffd23a' : '#5dff8a'}; } },
+ { p:(q, t, B) => { const c = (t % 3600) / 3600, hard = c > .45 && c < .8, f = Math.floor(t / 60); if (!hard) return {c:c > .8 && c < .84 ? '#ffffff' : '#e8e8f0'};
+     const sw = Math.floor(rnd(q.i * 5 + f) * B.n), inv = rnd(q.y * 7 + f) < .3, blk = rnd(Math.floor(q.x / 3) * 11 + Math.floor(q.y / 2) * 7 + f) < .15; if (blk) return rnd(q.x + f) < .5 ? null : {c:'#ff2a5a'};
+     return {c:inv ? '#000000' : ['#ff2a5a', '#2ad8ff', '#ffffff', '#ffe02a'][Math.floor(rnd(q.x * 3 + q.y + f) * 4)], dx:(sw - q.i) * 6 * (rnd(q.i + f) < .25 ? 1 : 0) + Math.round((rnd(q.y * 13 + f) - .5) * 6), split:true}; }, fx:(put, t, B) => { const c = (t % 3600) / 3600; if (c < .45 || c > .8) return; const f = Math.floor(t / 60); for (let k = 0; k < 6; k++){ const x = Math.floor(rnd(k * 3 + f) * (B.w + 10)) - 5, y = Math.floor(rnd(k * 7 + f) * 12) - 3, w = 2 + Math.floor(rnd(k + f) * 6); for (let i = 0; i < w; i++) put(x + i, y, ['#ff2a5a', '#2ad8ff', '#ffffff'][k % 3], .8); } } },
+ { p:(q, t, B) => { const c = (t % 4400) / 4400, lock = Math.floor((c - .2) / .6 * B.n); if (c > .2 && q.i < lock) return {c:c > .8 && Math.floor(t / 80) % 2 ? '#ffffff' : '#5dff8a'};
+     const G = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789', ch = G[Math.floor(rnd(q.i * 13 + Math.floor(t / 60)) * G.length)], g = (typeof PXF !== 'undefined' && PXF[ch]) || '';
+     return g[q.y * 5 + q.k] === '1' ? {c:'#1a8a3a'} : {c:'#0e3a1a', a:.4}; }, fx:(put, t, B) => { const c = (t % 4400) / 4400, lock = Math.floor((c - .2) / .6 * B.n); if (c < .2 || c > .8) return; const G = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+     for (let i = Math.max(0, lock); i < B.n; i++){ const ch = G[Math.floor(rnd(i * 13 + Math.floor(t / 60)) * G.length)], g = (typeof PXF !== 'undefined' && PXF[ch]) || ''; for (let r = 0; r < 7; r++) for (let k = 0; k < 5; k++) if (g[r * 5 + k] === '1') put(i * 6 + k, r, '#2aff6a', .85); } } },
+ { p:(q, t) => { const gap = q.y >= 4 && (q.y + Math.floor(t / 400)) % 2 === 0 && q.y !== 6; const c = ['#fff27a', '#ffd23a', '#ff9a3a', '#ff5a7a', '#ff3fa8', '#d03ae0', '#9a3aff'][q.y]; return {c:gap ? '#5a1a6a' : c}; }, glow:"#ff3fa8", fx:(put, t, B) => { const off = (t / 120) % 3; for (let x = -4; x < B.w + 4; x++) put(x, 8, '#ff3fd1', .55); for (let x = -4; x < B.w + 4; x += 4){ const bend = Math.round((x - B.w / 2) * .15); put(x, 9, '#ff3fd1', .4); put(x + bend, 9, '#b03aff', .35); }
+     if (off < 1.5) for (let x = -4; x < B.w + 4; x++) put(x, 9, '#7a2aaa', .35); } },
+ { p:(q, t) => { const n = Math.sin(q.x * .5 + t / 600) + Math.sin(q.y * 1.2 - t / 450) + Math.sin((q.x - q.y) * .35 + t / 800), fl = rnd(q.x * 17 + q.y * 5 + Math.floor(t / 350)) < .22;
+     return {c:fl ? hsl(n * 100 + t / 15, 95, 72) : n > 1.4 ? '#ffb8e8' : n > .5 ? '#ffe8f6' : n > -.5 ? '#c8f4ff' : n > -1.4 ? '#b8ffe8' : '#d8c8ff'}; }, glow:"#c8b8ff" },
+ { p:(q, t, B) => { const L = B.w + 24, x = (t / 18) % L - 4, d = x - q.x; if (d < 0) return {c:'#ffffff'}; if (d > 18) return {c:'#ffffff'}; return {c:hsl(d * 18 + q.y * 6, 100, 55 + d * 2.2)}; }, glow:"#b05aff" },
+ { p:(q, t) => { const v = Math.sin(q.x * .3 + t / 600) + Math.sin(q.y * .7 - t / 450) + Math.sin(Math.hypot(q.x - 20 - Math.sin(t / 900) * 15, q.y - 3) * .35); return {c:v > 1.8 ? '#ffffff' : v > 1.1 ? '#ffe82a' : v > .4 ? '#ff8a1a' : v > -.3 ? '#e02a4a' : v > -1 ? '#8a2ab0' : '#2a3aa8'}; } },
+ { p:(q, t) => ({c:Math.sin(t / 220) > .6 ? '#f4ff9a' : q.y < 3 ? '#d8ff3a' : '#8aef1a'}), glow:"#9aff2a", fx:(put, t, B) => { const cx = B.w / 2; for (let r = 0; r < 2; r++){ const k = ((t / 1400) + r * .5) % 1, R = 4 + k * (B.w / 2 + 6); for (let a = 0; a < 44; a++){ const an = a / 44 * 6.283; put(Math.round(cx + Math.cos(an) * R), Math.round(3 + Math.sin(an) * R * .32), '#aaff3a', (1 - k) * .55); } } }, behind:true },
+ { p:(q, t, B) => { const g = ['#e4f6ff', '#9fd4ff', '#4a86ff', '#ffffff', '#ff4ab0', '#ff8a3a', '#ffe24a'][q.y]; const sh = ((t / 10) % (B.w + 70)) - 30, d = q.x + q.y * .8 - sh; return {c:Math.abs(d) < 1.5 ? '#ffffff' : Math.abs(d) < 3 ? (q.y < 3 ? '#e8f8ff' : '#ffd0e8') : g}; }, edge:"#3a1060", glow:"#ff3fa8", fx:(put, t, B) => { const sh = ((t / 10) % (B.w + 70)) - 30, x = Math.round(sh); if (x < 0 || x > B.w) return; const k = Math.sin(((t / 10) % 8) / 8 * Math.PI); put(x, -1, '#ffffff', 1); for (let j = 1; j <= 2; j++){ put(x - j, -1, '#ffffff', k * (1 - j / 3)); put(x + j, -1, '#ffffff', k * (1 - j / 3)); put(x, -1 - j, '#ffffff', k * (1 - j / 3)); put(x, -1 + j, '#ffffff', k * (1 - j / 3)); } } },
+ { p:(q) => ({c:['#fff6fa', '#ffe4ee', '#ffcfe0', '#ffb8d2', '#ffa2c4', '#ff8cb6', '#f474a6'][q.y]}), glow:"#ff9ac8", fx:(put, t, B) => { for (let k = 0; k < 8; k++){ const per = 3400, ph = t / per + k / 8, cyc = Math.floor(ph), life = ph - cyc; const x0 = rnd(k * 13 + cyc * 7) * (B.w + 14) - 2; const x = Math.round(x0 - life * 9 + Math.sin(life * 9 + k) * 2), y = Math.round(-3 + life * 12); const a = Math.min(1, life * 6, (1 - life) * 4); const flip = Math.floor(t / 300 + k) % 2;
+     put(x, y, '#ffd4e4', a); put(x + (flip ? 1 : 0), y + (flip ? 0 : 1), '#ff8ab8', a * .85); } } },
+ { p:(q, t) => { const f = Math.floor((q.x + q.y) / 3) + Math.floor((q.x - q.y + 40) / 3) * 2; return {c:['#ffffff', '#d8f4ff', '#a8e2ff', '#7ac4ff', '#c4eeff', '#e8faff'][(f + Math.floor(t / 220)) % 6]}; }, glow:"#7ad0ff", edge:"#1a3a6a", fx:(put, t, B) => { for (let k = 0; k < 3; k++){ const per = 700, ph = t / per + k / 3, cyc = Math.floor(ph), life = ph - cyc, q = B.px[Math.floor(rnd(k * 31 + cyc * 3) * B.px.length)]; const s = Math.sin(life * Math.PI), L = Math.round(s * 3);
+     put(q.x, q.y, '#ffffff', s); for (let j = 1; j <= L; j++){ const a = s * (1 - j / (L + 1)); put(q.x - j, q.y, '#ffffff', a); put(q.x + j, q.y, '#ffffff', a); put(q.x, q.y - j, '#ffffff', a); put(q.x, q.y + j, '#ffffff', a); } } } },
+ { p:(q, t) => { const v = Math.sin(q.x * .35 - t / 320) + Math.sin(q.y * .8 + q.x * .1 - t / 500) * .5; const sp = rnd(q.x * 11 + q.y * 7 + Math.floor(t / 180)) < .05;
+     return {c:sp ? '#ffffff' : v > 1.1 ? '#b8fff6' : v > .6 ? '#5dfff0' : v > 0 ? '#2ad0e8' : v > -.7 ? '#2a9ad8' : '#2a7ac0'}; }, glow:"#2ae8ff", fx:(put, t, B) => { for (let k = 0; k < 16; k++){ const x = ((rnd(k * 7) * (B.w + 16) + t / (900 + rnd(k) * 900)) % (B.w + 16)) - 8, y = -3 + rnd(k * 3) * 12 + Math.sin(t / 700 + k) * 1.2; const a = (Math.sin(t / 400 + k * 2) * .5 + .5) * .8;
+     put(Math.round(x), Math.round(y), k % 3 ? '#5dfff0' : '#8ab8ff', a); } }, behind:true },
+ { p:(q, t) => { const k = Math.max(0, 1 - ((t % 1100) / 1100 - .3) * 4); return {c:k > .5 && (t % 1100) / 1100 > .3 ? '#ffffff' : q.y < 3 ? '#fff8e4' : '#ffe8b0'}; }, fx:(put, t, B) => { for (let b = 0; b < 3; b++){ const per = 1650, ph = t / per + b / 3, cyc = Math.floor(ph), c = ph - cyc, bx = 4 + rnd(cyc * 7 + b) * (B.w - 8), by = -1 + rnd(cyc * 3 + b) * 3, hue = rnd(cyc * 11 + b) * 360;
+     if (c < .25){ const k = c / .25, y = 9 - (9 - by) * k; for (let j = 0; j < 3; j++) put(Math.round(bx), Math.round(y + j), j ? '#ffb02a' : '#ffffff', 1 - j * .3); continue; }
+     const k = (c - .25) / .75; for (let s = 0; s < 32; s++){ const an = s / 16 * 6.283 + (s >= 16 ? .2 : 0), r = (1 + k * 10) * (s >= 16 ? .55 : 1); const x = bx + Math.cos(an) * r, y = by + Math.sin(an) * r * .6 + k * k * 3; put(Math.round(x), Math.round(y), k < .15 ? '#ffffff' : hsl(hue + (s % 3) * 25, 100, 62), (1 - k) * (rnd(s + Math.floor(t / 60)) < .85 ? 1 : .3)); } } }, behind:true },
+ { p:(q, t, B) => { const b = B.w / 2 + Math.sin(t / 900) * B.w * .32 + Math.sin(q.y * 1.3 + t / 150) * .8, d = q.x - b; if (Math.abs(d) < .8) return {c:'#ffffff'};
+     return {c:d < 0 ? ['#eefbff', '#bdeeff', '#8ad6ff', '#5abaff', '#3a9af4', '#2a7ce6', '#2a60d0'][q.y] : ['#fff8c0', '#ffe46a', '#ffbc2a', '#ff921a', '#ff641a', '#f2421a', '#cc2a1a'][q.y]}; }, fx:(put, t, B) => { const b = B.w / 2 + Math.sin(t / 900) * B.w * .32; for (let k = 0; k < 6; k++){ const life = (t / 900 + k / 6) % 1; put(Math.round(b + Math.sin(life * 8 + k) * 1.5), Math.round(1 - life * 4), '#e8eef4', (1 - life) * .7); }
+     for (let k = 0; k < 6; k++){ const life = (t / 1000 + k / 6) % 1, x = b + 2 + rnd(k * 7 + Math.floor(t / 1000 + k / 6)) * (B.w - b); put(Math.round(x), Math.round(-1 - life * 2), '#ffb02a', 1 - life); }
+     for (let k = 0; k < 6; k++){ const life = (t / 1600 + k / 6) % 1, x = rnd(k * 5 + Math.floor(t / 1600 + k / 6)) * (b - 2); put(Math.round(x), Math.round(-3 + life * 3), '#ffffff', Math.sin(life * Math.PI) * .9); } } },
+ { p:(q, t, B) => { const spots = [['#ff4ad8', 1], ['#2ae8ff', 1.4], ['#ffe82a', .8]]; for (let k = 0; k < 3; k++){ const sx = (Math.sin(t / (900 * spots[k][1]) + k * 2) * .5 + .5) * B.w; if (Math.abs(q.x - sx) < 2.2) return {c:spots[k][0]}; }
+     const tl = (Math.floor(q.x / 2) * 3 + Math.floor(q.y / 2) * 5 + Math.floor(t / 140)) % 5; return {c:['#ffffff', '#dce0ec', '#b2bad0', '#eef0f8', '#c8cee0'][tl]}; }, fx:(put, t, B) => { const cols = ['#ff4ad8', '#2ae8ff', '#ffe82a', '#8a5aff']; for (let k = 0; k < 14; k++){ const x = ((rnd(k * 7) * (B.w + 20) + t / 60) % (B.w + 20)) - 10, y = -3 + Math.floor(rnd(k * 3) * 13); put(Math.round(x), y, cols[k % 4], .45); put(Math.round(x) + 1, y, cols[k % 4], .45); }
+     for (let k = 0; k < 2; k++){ const life = (t / 500 + k / 2) % 1, q = B.px[Math.floor(rnd(k * 9 + Math.floor(t / 500 + k / 2)) * B.px.length)], s = Math.sin(life * Math.PI); put(q.x - 1, q.y, '#ffffff', s * .8); put(q.x + 1, q.y, '#ffffff', s * .8); put(q.x, q.y - 1, '#ffffff', s * .8); put(q.x, q.y + 1, '#ffffff', s * .8); } }, behind:true },
+ { p:(q, t) => { const v = rnd(q.x * 5 + q.y * 3 + Math.floor(t / 110)) * .5 + Math.sin(q.x * .5 + t / 300) * .3; return {c:['#ffffff', '#fff6b8', '#ffe270', '#ffc63a', '#ffa22a', '#ff7c1a', '#ff5a1a'][Math.max(0, Math.min(6, q.y + Math.round(v * 2 - .6)))]}; }, glow:"#ff8a1a", fx:(put, t, B) => { for (let f = 0; f < 2; f++){ const per = 2200, ph = t / per + f / 2, cyc = Math.floor(ph), life = ph - cyc, x1 = 2 + rnd(cyc * 7 + f) * (B.w - 12), span = 6 + rnd(cyc * 3 + f) * 6, h = 2.5 + rnd(cyc + f * 5) * 1.5;
+     const grow = Math.min(1, life / .45), fade = life < .6 ? 1 : 1 - (life - .6) / .4; for (let s = 0; s <= 24 * grow; s++){ const u = s / 24, x = x1 + span * u, y = -Math.sin(u * Math.PI) * h; put(Math.round(x), Math.round(y), s > 24 * grow - 2 ? '#ffffff' : u > .5 ? '#ffd23a' : '#ff8a1a', fade * .95); } } }, behind:true },
+ { p:(q, t) => { const f = Math.floor(t / 130 + rnd(q.x * 7 + q.y * 3) * 9), r = rnd(q.x * 13 + q.y * 31 + f * 7); return {c:r < .1 ? '#ffffff' : ['#ffd23a', '#ff6ac8', '#e4e8f4', '#5ae8ff', '#b47aff', '#ffb02a'][Math.floor(r * 60) % 6]}; }, glow:"#ff9ad8", fx:(put, t, B) => { for (let k = 0; k < 14; k++){ const life = (t / 1500 + k / 14) % 1, x = rnd(k * 7 + Math.floor(t / 1500 + k / 14)) * B.w; put(Math.round(x + Math.sin(life * 10) * .8), Math.round(5 + life * 5), ['#ffd23a', '#ff6ac8', '#ffffff', '#5ae8ff'][k % 4], (1 - life) * (Math.floor(t / 90 + k) % 2 ? 1 : .4)); }
+     for (let k = 0; k < 3; k++){ const life = (t / 600 + k / 3) % 1, q = B.px[Math.floor(rnd(k * 17 + Math.floor(t / 600 + k / 3)) * B.px.length)], s = Math.sin(life * Math.PI); put(q.x, q.y - 1, '#ffffff', s); put(q.x, q.y + 1, '#ffffff', s); put(q.x - 1, q.y, '#ffffff', s); put(q.x + 1, q.y, '#ffffff', s); } } },
+ { p:(q, t, B) => { const mx = Math.abs(q.x - (B.w - 1) / 2), my = Math.abs(q.y - 3); const h = Math.sin(mx * .45 - t / 420) * 70 + Math.cos(my * 1.1 + mx * .2 - t / 300) * 50 + t / 12; return {c:hsl(h, 95, 64)}; }, glow:"#c46aff", fx:(put, t, B) => { const cx = (B.w - 1) / 2; for (let k = 0; k < 8; k++){ const an = k / 8 * 6.283 + t / 1400; for (let r = 3; r < cx + 8; r += 2){ const x = Math.cos(an) * r, y = Math.sin(an) * r * .4; const c = hsl(t / 12 + r * 12, 95, 60), a = .4 * (1 - r / (cx + 8));
+       put(Math.round(cx + x), Math.round(3 + y), c, a); put(Math.round(cx - x), Math.round(3 + y), c, a); } } }, behind:true },
+ { p:(q, t) => { const lvl = 3.2 + Math.sin(t / 900) * 2.6 + Math.sin(q.x * .5 + t / 200) * .8 + Math.sin(q.x * .23 - t / 330) * .5, d = q.y - lvl;
+     if (d < -.6) return {c:'#d8ecff'}; if (d < .5) return {c:'#ffffff'}; const ca = Math.sin(q.x * .9 + t / 160) + Math.sin(q.y * 1.7 - q.x * .4 + t / 230) > 1.3; return {c:ca ? '#bff6ff' : d < 2 ? '#5ad8ff' : d < 4 ? '#3aa8ff' : '#2a78f0'}; }, glow:"#2aa8ff", fx:(put, t, B) => { for (let k = 0; k < 9; k++){ const life = (t / 1300 + k / 9) % 1, x = Math.round(rnd(k * 7 + Math.floor(t / 1300 + k / 9)) * B.w + Math.sin(life * 12 + k) * .7), lvl = 3.2 + Math.sin(t / 900) * 2.6, y = Math.round(7 - life * (7 - lvl + 1)); put(x, y, '#e8fcff', .75 * (1 - life * .5)); }
+     const c = (t % 1800) / 1800; if (c < .35) for (let s = 0; s < 5; s++){ const k = c / .35, x0 = rnd(Math.floor(t / 1800) * 3) * B.w, an = -Math.PI / 2 + (s - 2) * .5; put(Math.round(x0 + Math.cos(an) * k * 5), Math.round(1 + Math.sin(an) * k * 4 + k * k * 4 - 2), '#bff0ff', 1 - k); } } },
+ { p:(q, t, B) => { const a1 = (Math.sin(t / 700) * .5 + .5) * B.w, a2 = (Math.sin(t / 900 + 2) * .5 + .5) * B.w, lit = Math.abs(q.x - a1) < 3 || Math.abs(q.x - a2) < 3;
+     return {c:lit ? (q.y < 3 ? '#ffffff' : '#fff4c0') : ['#fff0a8', '#ffe070', '#ffd040', '#ffbe2a', '#f4a420', '#e0901a', '#c87a14'][q.y]}; }, edge:"#4a2a08", glow:"#ffcf3a", fx:(put, t, B) => { const beams = [[(Math.sin(t / 700) * .5 + .5) * B.w, -2], [(Math.sin(t / 900 + 2) * .5 + .5) * B.w, B.w + 2]];
+     beams.forEach(([tx, bx]) => { for (let y = -3; y <= 9; y++){ const u = (9 - y) / 12, x = bx + (tx - bx) * u * 1.15; for (let w = -1; w <= 1; w++) put(Math.round(x) + w, y, '#fff6d0', .16 + (w === 0 ? .08 : 0)); } });
+     for (let f = 0; f < 3; f++){ const per = 900, ph = t / per + f / 3, cyc = Math.floor(ph), life = ph - cyc; if (life > .3) continue; const x = Math.round(rnd(cyc * 7 + f) * (B.w + 10) - 5), y = Math.round(-3 + rnd(cyc * 3 + f) * 2 + (rnd(cyc + f) < .5 ? 0 : 11)), a = 1 - life / .3;
+       put(x, y, '#ffffff', a); put(x - 1, y, '#ffffff', a * .7); put(x + 1, y, '#ffffff', a * .7); put(x, y - 1, '#ffffff', a * .7); put(x, y + 1, '#ffffff', a * .7); put(x - 2, y, '#bfe0ff', a * .4); put(x + 2, y, '#bfe0ff', a * .4); }
+     const CF = ['#ff3a5a', '#ffd23a', '#5dff8a', '#36c8ff', '#b05aff', '#ffffff']; for (let k = 0; k < 16; k++){ const life = (t / 2400 + k / 16) % 1, x = rnd(k * 7 + Math.floor(t / 2400 + k / 16)) * (B.w + 8) - 4 + Math.sin(life * 10 + k) * 1.5; put(Math.round(x), Math.round(-3 + life * 12), CF[k % 6], .9); if (Math.floor(t / 120 + k) % 2) put(Math.round(x) + 1, Math.round(-3 + life * 12), CF[k % 6], .6); } }, behind:true }
 ];
 const BY = {}; IDS.forEach((id, i) => { BY[id] = E[i]; });
 return {
-  ids: IDS, name: id => (NAMES[IDS.indexOf(id)] || [''])[0], desc: id => (NAMES[IDS.indexOf(id)] || ['', ''])[1], has: id => !!BY[id],
+  ids: IDS, tier: id => TIER[id] || 'shop', name: id => (TIER[id] === 'tour' ? '[Tournament Exclusive] ' : '') + (NAMES[IDS.indexOf(id)] || [''])[0], short: id => (NAMES[IDS.indexOf(id)] || [''])[0], desc: id => (NAMES[IDS.indexOf(id)] || ['', ''])[1], has: id => !!BY[id],
   /* bitmap of a name: glyph(ch) gives the 5x7 string; spaces are sw columns wide */
   bitmap(name, glyph, sw){ const px = []; let x = 0, n = 0; [...name].forEach((ch, i) => { n++; if (ch === ' '){ x += (sw || 3) + 1; return; } const g = glyph(ch), w = Math.round(g.length / 7); for (let r = 0; r < 7; r++) for (let k = 0; k < w; k++) if (g[r * w + k] === '1') px.push({x:x + k, y:r, i, k, r}); x += w + 1; }); return {px, w:Math.max(0, x - 1), n}; },
-  px: (id, q, t, B) => BY[id].p(q, t, B), fx: (id, put, t, B) => { if (BY[id].fx) BY[id].fx(put, t, B); }, meta: id => BY[id] || {}
+  px: (id, q, t, B) => BY[id].p(q, t, B), fx: (id, put, t, B) => { if (BY[id].fx) BY[id].fx((x, y, c, a) => { if (y >= -3 && y <= 9) put(x, y, c, a); }, t, B); }, meta: id => BY[id] || {}
 };
 })();
 
@@ -2226,7 +2384,7 @@ function makeDisplay(lineEls, box){
   try { new ResizeObserver(measure).observe(box); } catch(e){}
   const section = box.closest('section');
   function frame(now){
-    requestAnimationFrame(frame);
+    if (document.body.classList.contains('lite')) setTimeout(() => frame(performance.now()), 50); else requestAnimationFrame(frame);   // LIGHT MODE: a timer, not every screen frame
     if (now - lastT < 32) return;
     lastT = now;
     if (section && !section.classList.contains('on')) return;
@@ -4767,9 +4925,9 @@ function wake(){
 
 /* ================= video settings ================= */
 const VS_KEY = 'emoteslots:video';
-let VS = {scale:100, speed:1, glow:true, flicker:true, flash:true, sparks:true};
+let VS = {scale:100, speed:1, glow:true, flicker:true, flash:true, sparks:true, lite:'auto'};   // lite: LIGHT MODE ('auto' = on inside OBS, 'on', 'off')
 try { Object.assign(VS, JSON.parse(localStorage.getItem(VS_KEY) || '{}')); } catch(e){}
-if (P.get('vs')){ const v = P.get('vs').split('-'); VS = {scale:+v[0] || 100, speed:+v[1] || 1, glow:v[2] !== '0', flicker:v[3] !== '0', flash:v[4] !== '0', sparks:v[5] !== '0'}; }
+if (P.get('vs')){ const v = P.get('vs').split('-'); VS = {scale:+v[0] || 100, speed:+v[1] || 1, glow:v[2] !== '0', flicker:v[3] !== '0', flash:v[4] !== '0', sparks:v[5] !== '0', lite:v[6] === '1' ? 'on' : v[6] === '0' ? 'off' : 'auto'}; }
 VS.scale = 100; VS.speed = 1;   // size and speed are fixed now; old saved values are ignored
 /* base size: 100% = 1276 x 680 (2x the original 638 x 340 layout) */
 const BASE_ZOOM = 2;
@@ -4786,7 +4944,11 @@ function fitZoom(){
   return Math.min(z, window.innerWidth / (w + gl * 2), (window.innerHeight - tbH) / (h + gl * 2));
 }
 window.addEventListener('resize', () => { $('#stack').style.zoom = fitZoom(); });
+/* LIGHT MODE: for OBS browser sources (they often draw on the CPU). The displays update about 20 times a second on a timer
+   instead of every screen frame, and the always-on decorative animations (the breathing machine glow, display flicker, palm, sun and sign effects) hold still. */
+const liteOn = () => VS.lite === 'on' || (VS.lite !== 'off' && (OVERLAY || !!window.obsstudio));
 function applyVideo(){
+  document.body.classList.toggle('lite', liteOn());
   document.body.classList.toggle('no-glow', !VS.glow);
   document.body.classList.toggle('no-flicker', !VS.flicker);
   document.body.classList.toggle('no-flash', !VS.flash);
@@ -8642,7 +8804,7 @@ function renderObs(){
   if (window.__ES.on){ const u = new URLSearchParams(); u.set('overlay', '1'); u.set('platform', S.platform); if (S.channel) u.set('channel', S.channel); $('#obsUrl').value = base + '?' + u.toString(); const m = $('#machine'), k = BASE_ZOOM * VS.scale / 100; obsSizeSet(m, k); if ($('#obsAuthNote')) $('#obsAuthNote').hidden = true; return; }
   if (S.channel) q.set('channel', S.channel);
   const tg = chatTargets(); tg.forEach(t => { q.set(t.plat === 'twitch' ? 'tw' : 'kk', t.ch); if (t.plat === 'kick' && (t.room || S.kroom)) q.set('kroom', t.room || S.kroom); });
-  q.set('vs', [VS.scale, VS.speed, +VS.glow, +VS.flicker, +VS.flash, +VS.sparks].join('-'));
+  q.set('vs', [VS.scale, VS.speed, +VS.glow, +VS.flicker, +VS.flash, +VS.sparks, VS.lite === 'on' ? 1 : VS.lite === 'off' ? 0 : 2].join('-'));
   q.set('cp', [CP.bg, CP.align, CP.pad, CP.hide].join('-'));
   q.set('attract', ATTRACT_AFTER);
 
@@ -8819,6 +8981,7 @@ try { const fp = localStorage.getItem('emoteslots:fireplace') === '1';
   else if (fp && !OVERLAY) localStorage.setItem('emoteslots:fireplace', '0'); } catch(e){}
 
 $('#vsGlow').checked = VS.glow; $('#vsFlicker').checked = VS.flicker; $('#vsFlash').checked = VS.flash; $('#vsSparks').checked = VS.sparks;
+$('#vsLite').value = VS.lite || 'auto'; $('#vsLite').onchange = e => { VS.lite = e.target.value; applyVideo(); renderObs(); };
 [['vsGlow', 'glow'], ['vsFlicker', 'flicker'], ['vsFlash', 'flash'], ['vsSparks', 'sparks']].forEach(([id, k]) => $('#' + id).onchange = e => { VS[k] = e.target.checked; applyVideo(); renderObs(); });
 applyVideo();
 $('#cpBg').value = CP.bg; $('#cpAlign').value = CP.align; $('#cpPad').value = CP.pad; $('#cpPadN').textContent = CP.pad + 'px'; $('#cpHide').value = String(CP.hide);
@@ -8850,7 +9013,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.25';
+const GAME_VERSION = '1.26';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -9095,6 +9258,7 @@ function spkApply(r){   // fresh balances, locks and daily timers from yhandor.c
     u.spHeld = w.held ? now + w.held : w.ch ? 0 : Math.min(u.spHeld || 0, now); u.spBusy = w.ch ? {ch:w.ch, until:now + w.left} : null; u.spAt = now;
     u.dailyP = Object.assign({}, u.dailyP); u.dailyP.twitch = w.dtw ? now + w.dtw - DAILY_MS : 0; u.dailyP.kick = w.dkk ? now + w.dkk - DAILY_MS : 0;
     if ('pf' in w) pfApply(S.users[resolveLink(k)] ? resolveLink(k) : k, u, w.pf);
+    if (typeof w.fx === 'string'){ const nf = w.fx && (NFX.has(w.fx) || /^random:/.test(w.fx)) ? w.fx : null; if ((u.nfx || null) !== nf){ u.nfx = nf; u.nfxR = null; } }   // their NAME EFFECT travels with their profile, like their badges
   });
   saveUsers(); try { renderLeaders(); } catch(e){}
 }
@@ -9447,9 +9611,9 @@ function stopFireplace(sync){ if (FIRE) FIRE.close(null, sync); }
 /* DLC ADD-ONS: two groups, each with its own page. MACHINE LIGHTING = every animated glow pattern, sold one by one.
    EXTRA MINIGAMES = extra games for the machine (SECRET WORD so far). Each item shows OWNED or LOCKED. */
 const EXTRA_MG = [
-  {id:MG_WORD, name:'SECRET WORD', art:() => WORD_SYM.url, what:() => 'Three W O R D tiles land, chat picks ' + WORD_PICKS + ' letters, then has ' + WORD_SOLVE_T + ' seconds to guess the hidden word. Solve it and everyone who spun in the last ' + ACTIVE_MIN + ' minutes wins 1,000-10,000 ' + CUR() + ' and XP.', where:() => 'Lands by itself about 1 in ' + WORD_ODDS.toLocaleString('en-US') + ' spins while chat is connected.'},
-  {id:MG_PLINKO, name:'PLINKO', art:() => PLINKO_SYM.url, what:() => 'Three NEON PYRAMIDS land and the reels light up like peg boards. Chat votes where the chip drops (type 1-9), then it bounces peg by peg down to a prize slot. Every active player wins ' + (PLINKO_BASE).toLocaleString('en-US') + '-' + (PLINKO_BASE * PLINKO_MULT[0]).toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:'Lands by itself, about 1 in ' + PLINKO_ODDS.toLocaleString('en-US') + ' spins'},
-  {id:MG_SPAM, name:'EMOTE SPAM!', art:() => SPAM_SYM.url, what:() => 'Three DYNAMITE land and a spark races through the Fuse Maze to pick one of the channel\'s emotes. Then chat spams that emote to burn a long fuse in ' + SPAM_TIME + ' seconds. Light the firework and everyone who spammed wins ' + SPAM_PRIZE_MIN.toLocaleString('en-US') + '-' + SPAM_PRIZE_MAX.toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:() => 'Lands by itself about 1 in ' + SPAM_ODDS.toLocaleString('en-US') + ' spins while chat is connected.'}
+  {id:MG_WORD, name:'SECRET WORD', short:'Chat picks letters and guesses a hidden word. Every active player wins.', art:() => WORD_SYM.url, what:() => 'Three W O R D tiles land, chat picks ' + WORD_PICKS + ' letters, then has ' + WORD_SOLVE_T + ' seconds to guess the hidden word. Solve it and everyone who spun in the last ' + ACTIVE_MIN + ' minutes wins 1,000-10,000 ' + CUR() + ' and XP.', where:() => 'Lands by itself about 1 in ' + WORD_ODDS.toLocaleString('en-US') + ' spins while chat is connected.'},
+  {id:MG_PLINKO, name:'PLINKO', short:'Chat votes where the chip drops, and it bounces down to a prize. Every active player wins.', art:() => PLINKO_SYM.url, what:() => 'Three NEON PYRAMIDS land and the reels light up like peg boards. Chat votes where the chip drops (type 1-9), then it bounces peg by peg down to a prize slot. Every active player wins ' + (PLINKO_BASE).toLocaleString('en-US') + '-' + (PLINKO_BASE * PLINKO_MULT[0]).toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:'Lands by itself, about 1 in ' + PLINKO_ODDS.toLocaleString('en-US') + ' spins'},
+  {id:MG_SPAM, name:'EMOTE SPAM!', short:'Chat spams an emote to burn the fuse and launch a firework show. Every spammer wins.', art:() => SPAM_SYM.url, what:() => 'Three DYNAMITE land and a spark races through the Fuse Maze to pick one of the channel\'s emotes. Then chat spams that emote to burn a long fuse in ' + SPAM_TIME + ' seconds. Light the firework and everyone who spammed wins ' + SPAM_PRIZE_MIN.toLocaleString('en-US') + '-' + SPAM_PRIZE_MAX.toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:() => 'Lands by itself about 1 in ' + SPAM_ODDS.toLocaleString('en-US') + ' spins while chat is connected.'}
 ];
 function dlcCard(o){   // {name, art (html), what, where, own, btn:{t, f}}
   const c = document.createElement('div'); c.className = 'dlcCard' + (o.own ? ' own' : '') + (o.open ? ' open' : '');
@@ -9503,7 +9667,7 @@ function renderDlcSnd(){
 }
 function renderDlcMg(){
   const body = document.getElementById('dlcMgBody'); if (!body) return; body.innerHTML = '';
-  EXTRA_MG.forEach(g => { const own = dlcHas(g.id); body.appendChild(dlcCard({name:g.name, art:'<img alt="" src="' + g.art() + '">', what:g.what(), where:own ? g.where() : 'Get it at Yhandor.com', own})); });
+  EXTRA_MG.forEach(g => { const own = dlcHas(g.id); body.appendChild(dlcCard({name:g.name, art:'<img alt="" src="' + g.art() + '">', what:g.short || g.what(), where:own ? g.where() : 'Get it at Yhandor.com', own})); });
   const soon = document.createElement('div'); soon.className = 'dlcCard soon'; soon.innerHTML = '<div class="art"></div><div class="txt"><h4>MORE COMING SOON</h4><p>More minigames are on the way.</p></div>'; body.appendChild(soon);
   dlcFoot(body);
 }
