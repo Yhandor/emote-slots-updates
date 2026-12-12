@@ -1,7 +1,7 @@
 {
-  "version": "1.38",
-  "sha256": "2f39975eb5697e0c03c318a4b7337728e3330a78b9263f7ed374eab4516239ff",
-  "notes": "NEW: Legendary and Mythic badges. NEW DLC: THE VAULT AND THE RIFT (2 badge minigames, 1 price) and BOSS RAID (10 bosses, chat types HIT, everyone wins the mystery loot). Machine glow patterns fixed, SEE ALL MINIGAMES fixed, new timed chat posts, smoother and lighter animations.",
+  "version": "1.39",
+  "sha256": "5d78fcbfa0a9c5c30dae5f3faf43810557acc7ea7aa4c6791278abd54674992f",
+  "notes": "FIX: Emote Rush timer screen was broken. NEW: Emote Rush announces which chat it's for and shows the winners big at the end. NEW Tower of Power tier: Inferno Tower (floors 91-99), Mythic Tower is now floor 100 only.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
