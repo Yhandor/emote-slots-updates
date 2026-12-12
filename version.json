@@ -1,7 +1,7 @@
 {
-  "version": "1.40",
-  "sha256": "81f8868c69f074968ed11b6cea4c3dfe5a51444fb4a2c60cedb4c7dfb5ae64fa",
-  "notes": "NEW: dev commands !dev boss, !dev vault and !dev rift.",
+  "version": "1.41",
+  "sha256": "afd353ace38f898790333bd3c90a332720c8bc5e4fa623a41061dcb9cfda448d",
+  "notes": "CHANGE: minigames now land on a timer (every 70 to 150 spins, taking turns) instead of rare random luck, and Emote Rush comes a bit less often (every 90 to 170 spins). They never land back to back.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
