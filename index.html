@@ -4415,6 +4415,12 @@ function devCommand(cmd, arg, name, plat){
     devForce = () => [SAYS_SYM, SAYS_SYM, SAYS_SYM]; ok('the next spin lands YHANDOR SAYS');
   } else if (cmd === 'plinko'){
     devForce = () => [PLINKO_SYM, PLINKO_SYM, PLINKO_SYM]; ok('the next spin lands PLINKO');
+  } else if (cmd === 'boss' || cmd === 'raid'){
+    devForce = () => [BOSS_SYM, BOSS_SYM, BOSS_SYM]; ok('the next spin lands BOSS RAID');
+  } else if (cmd === 'vault'){
+    devForce = () => [VAULT_SYM, VAULT_SYM, VAULT_SYM]; ok('the next spin lands THE GOLDEN VAULT');
+  } else if (cmd === 'rift'){
+    devForce = () => [RIFT_SYM, RIFT_SYM, RIFT_SYM]; ok('the next spin lands THE RIFT');
   } else if (cmd === 'fakeout' || cmd === 'super'){
     devForce = () => [SUPER_SYM, SUPER_SYM, SUPER_SYM]; ok('the next spin glitches out and starts the SUPER BONUS');
   } else if (cmd === 'devspin' || cmd === 'devtime'){
@@ -11210,7 +11216,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.39';
+const GAME_VERSION = '1.40';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
