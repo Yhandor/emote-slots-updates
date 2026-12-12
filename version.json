@@ -1,7 +1,7 @@
 {
-  "version": "1.37",
-  "sha256": "45af8eef650f47e8166e9bda4807789c1e92fe2057378d7585563166f094a9c2",
-  "notes": "NEW: Tower of Power badge (climb at yhandor.com/ranked). Kick chat now plays every minigame. YHANDOR SAYS: join any round + perfect bonus. Easier EMOTE SPAM!, rarer minigames with a 15 min cooldown, easier rare badges, CLAW MACHINE text fix.",
+  "version": "1.38",
+  "sha256": "2f39975eb5697e0c03c318a4b7337728e3330a78b9263f7ed374eab4516239ff",
+  "notes": "NEW: Legendary and Mythic badges. NEW DLC: THE VAULT AND THE RIFT (2 badge minigames, 1 price) and BOSS RAID (10 bosses, chat types HIT, everyone wins the mystery loot). Machine glow patterns fixed, SEE ALL MINIGAMES fixed, new timed chat posts, smoother and lighter animations.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
