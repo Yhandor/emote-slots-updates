@@ -7360,7 +7360,7 @@ async function theRift(job, mult){
    Below 30% HP it ENRAGES: red, faster, more shields. Before the fight a selector picks the loot: SPARKS or XP, 10,000 to 30,000. Beat it in 60 seconds and EVERY raider who landed a hit gets the full prize,
    plus an MVP bonus (20% more) for the top damage. Run out of time and it escapes with the loot. */
 const MG_BOSS = 'mg-boss-raid';
-const BOSS_TIME = 60, BOSS_CD = 700, BOSS_GRACE = 2500, BOSS_WARN = 3000, BOSS_SHIELD = 6500;
+const BOSS_TIME = 60, BOSS_CD = 700, BOSS_GRACE = 2500, BOSS_WARN = 3000, BOSS_SHIELD = 4500, BOSS_KO = 8000, BOSS_FINAL = 15000;
 let BOSS_ACTIVE = null, bossTestAuto = false, BOSS_REELS = [];
 (function(){
   const st = document.createElement('style'); st.textContent = `
@@ -7725,7 +7725,7 @@ function bossAntic(n, i, ord, durs){
 async function bossCelebrate(){   /* hazard stripes slam across the machine: WARNING */
   const m = $('#machine'), hz2 = document.createElement('div'); hz2.className = 'bhaz'; hz2.innerHTML = '<b>WARNING</b>'; m.appendChild(hz2);
   bSiren(0); bQuake(0, .5); bQuake(.8, .5); bQuake(1.6, .6);
-  DMD.show(el => ({hero:{top:[{t:'!! WARNING !!', c:(el % 300) < 150 ? '#ff2a2a' : '#ffd200'}], segs:[{t:'BOSS RAID!', c:(el % 200) < 100 ? '#ff2a2a' : '#ffffff'}], sub:[{t:'CHAT, TYPE HIT TO ATTACK', c:'#ffd200'}], scale:Math.min(1, .5 + el / 250)}}), false);
+  DMD.show(el => ({hero:{top:[{t:'!! WARNING !!', c:(el % 300) < 150 ? '#ff2a2a' : '#ffd200'}], segs:[{t:'BOSS RAID!', c:(el % 200) < 100 ? '#ff2a2a' : '#ffffff'}], sub:[{t:'CHAT ANYTHING TO ATTACK', c:'#ffd200'}], scale:Math.min(1, .5 + el / 250)}}), false);
   await new Promise(r => setTimeout(r, 2300));
   hz2.style.transition = 'opacity .4s'; hz2.style.opacity = '0'; setTimeout(() => hz2.remove(), 450);
   bossOff(true); await new Promise(r => setTimeout(r, 450));
@@ -7758,8 +7758,8 @@ function bossRun(job, plat, plats, MX){
     const NAME = BDEF.name;
     const KIND = Math.random() < .5 ? 'sparks' : 'xp', LAB = KIND === 'xp' ? 'XP' : CURU(), PRIZE = 10000 + Math.floor(Math.random() * 21) * 1000;   // 10,000 to 30,000, in thousands
     const active = Math.max(1, (typeof activePlayers === 'function' ? activePlayers().length : 1));
-    const HPMAX = Math.max(40, Math.min(1500, 18 + active * 30)); let hp = HPMAX, shownHp = HPMAX;   // difficulty scales with everyone active in chat (both platforms), about 30 HP per raider
-    const dmg = new Map(), last = new Map(), KO = new Map();   // key -> {name, plat, u, d}
+    const HPMAX = Math.max(20, Math.min(300, 8 + active * 4)); let hp = HPMAX, shownHp = HPMAX;   // friendly: about 4 HP per active player (many never join in, and chat limits how fast people can type)
+    const dmg = new Map(), last = new Map(), KO = new Map(), KOED = new Set();   // key -> {name, plat, u, d}
     let over = false, alive = true, phase = 'intro', shieldT = 0, warnT = 0, enraged = false, flashT = 0, endAt = 0, startAt = 0, roarT = 0, deadT = 0;
     const T = [], later = (f, ms) => T.push(setTimeout(f, ms));
     const parts = [], slashes = [], embers = Array.from({length:40}, () => ({x:Math.random() * W, y:Math.random() * H, v:.08 + Math.random() * .25, s:Math.random()}));
@@ -7899,20 +7899,20 @@ function bossRun(job, plat, plats, MX){
     draw();
     const nameTxt = document.createElement('div'); nameTxt.className = 'btxt'; nameTxt.style.top = (14 / H * 100) + '%'; nameTxt.style.fontSize = 'var(--fs3)'; nameTxt.style.color = '#ffb0a0'; nameTxt.textContent = NAME; stg.appendChild(nameTxt);
     const board = () => { const top = [...dmg.values()].sort((a, b) => b.d - a.d).slice(0, 3); topEl.innerHTML = top.map((v, k) => (k ? '' : '★ ') + v.name + ' ' + v.d).join('<br>'); };
-    const koShow = () => { const ks = [...KO.values()].map(v => v.name); koEl.textContent = ks.length ? 'KO: ' + ks.slice(0, 5).join(', ') + (ks.length > 5 ? ' +' + (ks.length - 5) : '') : ''; };
+    const koShow = () => { const tn = Date.now(); [...KO.entries()].forEach(([k, v]) => { if (tn >= v.until) KO.delete(k); }); const ks = [...KO.values()].map(v => v.name); koEl.textContent = ks.length ? 'KO: ' + ks.slice(0, 5).join(', ') + (ks.length > 5 ? ' +' + (ks.length - 5) : '') : ''; };
     function hit(name, p){
       const key = p + ':' + name.toLowerCase(), now = Date.now();
-      if (KO.has(key)) return;
+      if (KO.has(key)){ if (now < KO.get(key).until) return; KO.delete(key); koShow(); }   // a knockout only lasts BOSS_KO ms
       if (now - (last.get(key) || 0) < BOSS_CD) return; last.set(key, now);
       const u = user(name, p); if (p && !u.plat) u.plat = p;
       if (phase === 'shield'){
         if (now - shieldT < BOSS_GRACE){ popNum('BLOCKED', 'ko', W / 2 + (Math.random() - .5) * 40, 30); try { tone(1800, 0, .08, 'square', .04, 900); } catch(e){} return; }
-        KO.set(key, {name, plat:p}); koShow(); bZap(); popNum(name + ' KO!', 'ko', W / 2 + (Math.random() - .5) * 50, 26 + Math.random() * 20);
+        KO.set(key, {name, plat:p, until:now + BOSS_KO, was:true}); KOED.add(key); koShow(); later(koShow, BOSS_KO + 50); bZap(); popNum(name + ' KO!', 'ko', W / 2 + (Math.random() - .5) * 50, 26 + Math.random() * 20);
         for (let k = 0; k < 12; k++) parts.push({x:W / 2, y:34, vx:(Math.random() - .5) * 3, vy:-Math.random() * 2, l:30, s:1, c:'#7ff4ff'});
         return;
       }
       if (phase !== 'fight' && phase !== 'warn') return;
-      const crit = Math.random() < .1, d = crit ? 3 + Math.floor(Math.random() * 3) : 1 + (Math.random() < .25 ? 1 : 0);
+      const crit = Math.random() < .1, d = (crit ? 3 + Math.floor(Math.random() * 3) : 1 + (Math.random() < .25 ? 1 : 0)) * (endAt && endAt - Date.now() < BOSS_FINAL ? 2 : 1);   // FINAL STAND: double damage at the end
       const rec = dmg.get(key) || {name, plat:p, u, d:0}; rec.d += d; dmg.set(key, rec);
       hp = Math.max(0, hp - d); flashT = performance.now() + 60; bHit(crit); shakeBox(crit ? 5 : 2);
       kickX += (Math.random() < .5 ? -1 : 1) * (crit ? 3 : 1.2); kickY -= crit ? 2 : .6; if (crit){ freezeT = performance.now() + 70; squash = .08; }
@@ -7932,16 +7932,16 @@ function bossRun(job, plat, plats, MX){
     BOSS_ACTIVE = {chat(name, msg, p){
       if (over || !plats.includes(p) || machineSaid(p, msg)) return false;
       const m = String(msg || '').trim();
-      if (!/^!?h+i+t+s?\b/i.test(m) && !/\bh+i+t+\b/i.test(m)) return false;
+      if (!m || (m[0] === '!' && !/^!h+i+t/i.test(m))) return false;   // ANY chat message attacks (so Twitch's duplicate filter and Kick's spam limit don't matter); commands still work
       hit(name, p); return true;
     }};
     /* the shield cycle */
-    const nextShield = () => { if (over) return; later(startWarn, (enraged ? 5500 : 9000) + Math.random() * 4000); };
+    const nextShield = () => { if (over) return; later(startWarn, (enraged ? 8000 : 12000) + Math.random() * 4000); };
     function startWarn(){ if (over || phase !== 'fight' || act) return later(startWarn, 800); phase = 'warn'; warnT = performance.now(); setMid('SHIELD IN 3...', 'blue'); bShieldUp();
-      sayAll('SHIELD INCOMING! STOP HITTING! Anyone who attacks the shield gets KNOCKED OUT!');
+      sayAll('SHIELD INCOMING! STOP CHATTING for a few seconds! Anyone who attacks the shield gets KNOCKED OUT for 8 seconds!');
       [1000, 2000].forEach((ms, k) => later(() => { if (phase === 'warn'){ mid.textContent = 'SHIELD IN ' + (2 - k) + '...'; bBeep(false); } }, ms));
       later(() => { if (over) return; phase = 'shield'; shieldT = Date.now(); setMid('SHIELD UP! DON\'T HIT!', 'blue'); bShieldUp(); try { tone(80, 0, .6, 'sine', .3, 40); } catch(e){}
-        later(() => { if (over) return; phase = 'fight'; setMid('ATTACK!', 'gold'); bShatter(); sayAll('SHIELD DOWN! HIT HIT HIT!'); later(() => { if (phase === 'fight') mid.textContent = ''; }, 1000); nextShield(); }, BOSS_SHIELD); }, BOSS_WARN); }
+        later(() => { if (over) return; phase = 'fight'; setMid('ATTACK!', 'gold'); bShatter(); sayAll('SHIELD DOWN! ATTACK! Type anything!'); later(() => { if (phase === 'fight') mid.textContent = ''; }, 1000); nextShield(); }, BOSS_SHIELD); }, BOSS_WARN); }
     /* end of the raid */
     function finish(){ if (!alive) return; alive = false; cancelAnimationFrame(raf); T.forEach(clearTimeout); BOSS_ACTIVE = null; bossTestAuto = false; bb.classList.add('out'); setTimeout(() => { bb.remove(); box.classList.remove('wheeling'); }, 500); done({xp:0, spam:true}); }
     /* the loot drop, after the boss falls: a chest slams down, rattles, bursts open, then the 16-bit panel rolls SPARKS or XP and the amount */
@@ -8022,7 +8022,7 @@ function bossRun(job, plat, plats, MX){
       const pool = PRIZE * MX, mvpB = Math.round(pool * .2);
       const recs = [...dmg.entries()].sort((a, b) => b[1].d - a[1].d), tot = recs.reduce((s, [, v]) => s + v.d, 0) || 1;
       const lines = [];
-      recs.forEach(([key, v], k) => { let amt = pool; const ko = KO.has(key); if (k === 0) amt += mvpB;   // every raider who landed a hit gets the full prize; the MVP gets the bonus on top
+      recs.forEach(([key, v], k) => { let amt = pool; const ko = KOED.has(key); if (k === 0) amt += mvpB;   // every raider who landed a hit gets the full prize; the MVP gets the bonus on top
         if (KIND === 'xp') xpTo(v.u, amt); else { spAdd(v.u, amt); spkTouch(v.u); } v.amt = amt; v.ko = ko; lines.push(v); });
       saveUsers(); renderLeaders();
       const mvp = lines[0];
@@ -8045,8 +8045,8 @@ function bossRun(job, plat, plats, MX){
     (async () => {
       try {
         bRoar(0); setMid('A WILD BOSS APPEARS!');
-        DMD.show(el => [[{t:'BOSS RAID: ' + NAME, c:(el % 300) < 150 ? '#ff2a2a' : DMD.WH}], [{t:'TYPE HIT TO ATTACK! ' + HPMAX + ' HP, ' + BOSS_TIME + ' SECONDS', c:DMD.BASE}]], true);
-        sayAll('BOSS RAID! ' + NAME + ' has ' + HPMAX + ' HP. Type HIT to attack (any HIT works: hit, HIIIT, hit!). When it raises its SHIELD, STOP or you get KNOCKED OUT! Beat it in ' + BOSS_TIME + ' seconds and it drops MYSTERY LOOT (10k to 30k Sparks or XP) for every raider, plus an MVP bonus for the top damage!');
+        DMD.show(el => [[{t:'BOSS RAID: ' + NAME, c:(el % 300) < 150 ? '#ff2a2a' : DMD.WH}], [{t:'CHAT ANYTHING TO ATTACK! ' + HPMAX + ' HP, ' + BOSS_TIME + ' SECONDS', c:DMD.BASE}]], true);
+        sayAll('BOSS RAID! ' + NAME + ' has ' + HPMAX + ' HP. EVERY message you send is an attack: type anything (HIT, emotes, words, anything). When it raises its SHIELD, stop chatting or you get KNOCKED OUT for 8 seconds! The last 15 seconds do DOUBLE DAMAGE. Beat it in ' + BOSS_TIME + ' seconds and it drops MYSTERY LOOT (10k to 30k Sparks or XP) for every raider, plus an MVP bonus for the top damage!');
         await new Promise(r => setTimeout(r, 2000));
         setMid('LOOT: ??? BEAT IT TO REVEAL!', 'gold'); try { tone(hz(7), 0, .2, 'square', .05); } catch(e){}
         await new Promise(r => setTimeout(r, 1400));
@@ -8055,7 +8055,7 @@ function bossRun(job, plat, plats, MX){
         setMid('FIGHT!', 'gold'); bBeep(true); try { tone(hz(12), 0, .4, 'sawtooth', .06); } catch(e){}
         phase = 'fight'; startAt = Date.now(); endAt = startAt + BOSS_TIME * 1000; music(); nextShield(); actLoop();
         later(() => { if (phase === 'fight') mid.textContent = ''; }, 900);
-        const tick = () => { if (over) return; const left = endAt - Date.now(); if (left <= 0) return lose(); if (left < 10500 && left > 0 && Math.floor(left / 1000) !== tick.s){ tick.s = Math.floor(left / 1000); bBeep(true); } T.push(setTimeout(tick, 200)); }; tick();
+        const tick = () => { if (over) return; const left = endAt - Date.now(); if (left <= 0) return lose(); if (left < BOSS_FINAL && !tick.fin){ tick.fin = true; setMid('FINAL STAND! DOUBLE DAMAGE!', 'gold'); later(() => { if (phase === 'fight') mid.textContent = ''; }, 1600); sayAll('FINAL STAND! ' + Math.ceil(left / 1000) + ' seconds left and every hit does DOUBLE DAMAGE! Chat anything to attack!'); } if (left < 10500 && left > 0 && Math.floor(left / 1000) !== tick.s){ tick.s = Math.floor(left / 1000); bBeep(true); } T.push(setTimeout(tick, 200)); }; tick();
         if (bossTestAuto){ const bots = ['Raider1', 'Raider2', 'Raider3', 'Raider4', 'Raider5', 'Raider6', 'Raider7', 'Raider8'];
           const go = () => { if (over || !BOSS_ACTIVE) return; const nm = bots[Math.floor(Math.random() * bots.length)];
             if (phase === 'shield' && Math.random() < .9) return later(go, 150);   // most bots stop for the shield
@@ -11226,7 +11226,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.42';
+const GAME_VERSION = '1.43';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;

@@ -1,7 +1,7 @@
 {
-  "version": "1.42",
-  "sha256": "38c956c1e1d3b6657511bd37d898ff31d204faa7809ca720ab37a7ae95f60e28",
-  "notes": "NEW: sign in with your Twitch or Kick account to unlock the game and everything you bought on yhandor.com (needs the new app from yhandor.com). Minigames and DLC bought on the website unlock automatically.",
+  "version": "1.43",
+  "sha256": "9e7b8dbb309426c7e45e5f2a09a8003565950b49a0a9dc6d30010060c3417756",
+  "notes": "BOSS RAID is now way friendlier: any chat message attacks (no more duplicate message or spam limit problems), the boss has much less HP, the last 15 seconds do DOUBLE DAMAGE, and shield knockouts only last 8 seconds.",
   "minApp": "1.0.7",
   "appUrl": ""
 }
