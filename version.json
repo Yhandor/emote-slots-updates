@@ -1,7 +1,7 @@
 {
-  "version": "1.41",
-  "sha256": "afd353ace38f898790333bd3c90a332720c8bc5e4fa623a41061dcb9cfda448d",
-  "notes": "CHANGE: minigames now land on a timer (every 70 to 150 spins, taking turns) instead of rare random luck, and Emote Rush comes a bit less often (every 90 to 170 spins). They never land back to back.",
+  "version": "1.42",
+  "sha256": "38c956c1e1d3b6657511bd37d898ff31d204faa7809ca720ab37a7ae95f60e28",
+  "notes": "NEW: sign in with your Twitch or Kick account to unlock the game and everything you bought on yhandor.com (needs the new app from yhandor.com). Minigames and DLC bought on the website unlock automatically.",
   "minApp": "1.0.7",
   "appUrl": ""
 }

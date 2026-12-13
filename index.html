@@ -17,6 +17,7 @@
 #licLock button.pri{background:#ff3fd1;color:#1a0010;box-shadow:0 0 16px #ff3fd1}
 #licLock button:disabled{opacity:.5;cursor:default}
 #licLock .lmsg{min-height:24px;margin-top:12px;font-size:16px}
+#licLock .lcode{display:inline-block;margin:10px 0 14px;padding:10px 20px;border-radius:12px;background:#000;border:2px solid #39e6ff;box-shadow:0 0 14px #39e6ff88;font:900 34px/1 'Courier New',monospace;letter-spacing:6px;color:#fff27a}#licLock .lwho{color:#fff}
 /* timed chat messages (settings) */
 .tmrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0}
 .tmsl{display:flex;align-items:center;gap:10px;font-size:15px;color:#d9c8ee}.tmsl b{min-width:62px;text-align:right;color:#fff;font-weight:400}
@@ -5199,6 +5200,7 @@ const MG_WORD = 'mg-secret-word';
 function dlcHas(pack){
   try {
     if (dlcOwner()) return true;   // all DLC, including add-ons added later
+    if (window.__esAll || (Array.isArray(window.__esOwns) && window.__esOwns.includes(pack))) return true;   // bought on yhandor.com (the app tells us, see THE STREAMER'S ACCOUNT)
     const own = JSON.parse(localStorage.getItem(DLC_KEY) || '[]');
     if (!Array.isArray(own)) return false;
     return own.includes(pack) || (pack.startsWith('glow-') && own.includes('glow')) || (pack.startsWith('mg-') && pack !== 'mg-emote-spam' && pack !== 'mg-plinko' && pack !== 'mg-yhandor-says' && pack !== 'mg-claw-machine' && own.includes('minigames1'));   // EMOTE SPAM! is sold on its own: not in the old minigame bundle
@@ -11224,7 +11226,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.41';
+const GAME_VERSION = '1.42';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -11305,60 +11307,90 @@ const GAME_VERSION = '1.41';
   }
   run();
 })();
-/* ================= LICENSE KEY (desktop app) =================
-   The release build only runs inside the Emote Slots Deluxe app with an activated Gumroad key. The app checks the key;
-   the game asks the app (/es-license) and shows a lock screen if there's no valid key. The OBS source asks too. */
+/* ================= THE STREAMER'S ACCOUNT (desktop app) =================
+   The release build only runs inside the Emote Slots Deluxe app, signed in to the yhandor.com account (Twitch/Kick) that owns the game.
+   The app checks the account; the game asks the app (/es-license) and shows a lock screen until it's good. The OBS source asks too.
+   The answer also says which DLC the account owns (window.__esOwns), which dlcHas() reads. */
 const LICENSE_REQUIRED = true;   // the release build script switches this on
 (function(){
-  const N = window.EmoteNative, L = N && N.license, inApp = !!L;
-  const ERRS = {'no-key':'', 'bad-key':"That key wasn't found. Copy it exactly from your Gumroad receipt email.", 'disabled':'This key has been switched off. Contact the seller if you think this is a mistake.',
-    'refunded':'This purchase was refunded, so the key no longer works.', 'too-many':'This key is already active on 2 PCs. Contact the seller to move it to this PC.',
-    'offline':"Couldn't reach Gumroad to check the key. Check your internet connection and try again.", 'offline-too-long':"The key hasn't been checked for 14 days. Connect to the internet and press TRY AGAIN.",
+  const N = window.EmoteNative, A = N && N.account, inApp = !!(A || (N && N.license));
+  const ERRS = {'no-account':'', 'signed-out':'You were signed out on yhandor.com. Sign in again.',
+    'not-owned':"This account doesn't own Emote Slots Deluxe yet.", 'offline':"Couldn't reach yhandor.com. Check your internet connection and try again.",
+    'offline-too-long':"Your account hasn't been checked for 14 days. Connect to the internet and press TRY AGAIN.", 'expired':'That sign-in code expired. Press SIGN IN to get a new one.',
     'no-app':'Emote Slots Deluxe only runs inside its desktop app. Open the app, or in OBS use the address from ADD TO OBS in the app.'};
-  let box = null;
+  let box = null, linking = false;
+  const el = h => { const d = document.createElement('div'); d.innerHTML = h; return d.firstChild; };
   const lock = st => {
     window.__esLocked = true;
     if (!box){ box = document.createElement('div'); box.id = 'licLock'; document.body.appendChild(box); }
-    const e = st.error || 'no-key', msg = ERRS[e] || '';
-    if (box.dataset.e === e) return;   // already showing this (don't wipe a key being typed)
-    box.dataset.e = e;
-    if (!inApp){   // OBS source, or a copy opened outside the app
+    const e = st.error || 'no-account', key = e + '|' + (st.name || '');
+    if (linking || box.dataset.e === key) return;   // don't wipe a sign-in in progress
+    box.dataset.e = key;
+    if (!A){   // the OBS source, a copy opened outside the app, or an old app
       box.innerHTML = '<div class="lbox"><h2>EMOTE SLOTS DELUXE</h2><p></p></div>';
-      box.querySelector('p').textContent = st.noApp ? ERRS['no-app'] : 'Activate your license key in the Emote Slots Deluxe app. This screen will go away on its own.';
+      box.querySelector('p').textContent = st.noApp ? ERRS['no-app'] : (N && N.license) ? 'Update the Emote Slots Deluxe app to keep playing: download the latest version from yhandor.com.' : 'Sign in to your account in the Emote Slots Deluxe app. This screen will go away on its own.';
       return;
     }
-    box.innerHTML = '<div class="lbox"><h2>ACTIVATE</h2><p>Enter the license key from your Gumroad receipt email.</p>'
-      + '<input id="licKey" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" spellcheck="false" autocomplete="off">'
-      + '<div class="lrow"><button class="pri" id="licGo">ACTIVATE</button>' + (e === 'offline-too-long' || e === 'disabled' || e === 'refunded' ? '<button id="licRe">TRY AGAIN</button>' : '') + (st.storeUrl ? '<button id="licBuy">BUY A KEY</button>' : '') + '</div>'
-      + '<div class="lmsg" id="licMsg"></div><p style="font-size:14px;opacity:.75">One key works on up to 2 PCs. Your points and settings are kept.</p></div>';
-    const m = box.querySelector('#licMsg'), inp = box.querySelector('#licKey'), go = box.querySelector('#licGo');
-    const show = (t, c) => { m.textContent = t || ''; m.style.color = c || '#ff8a8a'; };
-    show(msg);
-    go.onclick = async () => {
-      if (!inp.value.trim()) return show('Paste your license key first.');
-      go.disabled = true; show('Checking your key...', '#d9c8ee');
-      try { const r = await L.activate(inp.value); if (r.ok) unlock(r, true); else show(ERRS[r.error] || 'That key did not work.'); } catch(err){ show(ERRS.offline); }
-      go.disabled = false;
-    };
-    inp.onkeydown = ev => { if (ev.key === 'Enter') go.click(); };
-    const re = box.querySelector('#licRe'); if (re) re.onclick = async () => { show('Checking...', '#d9c8ee'); const r = await L.recheck(); if (r.ok) unlock(r); else show(ERRS[r.error] || ''); };
-    const buy = box.querySelector('#licBuy'); if (buy) buy.onclick = () => L.openStore();
-    setTimeout(() => { try { inp.focus(); } catch(err){} }, 50);
+    const who = st.name ? '<b class="lwho"></b>' : '';
+    if (e === 'not-owned'){
+      box.innerHTML = '<div class="lbox"><h2>NOT UNLOCKED</h2><p>Signed in as ' + who + ', but this account doesn’t own Emote Slots Deluxe yet.</p>'
+        + '<div class="lrow"><button class="pri" id="licBuy">GET THE GAME</button><button id="licRe">TRY AGAIN</button><button id="licOut">USE ANOTHER ACCOUNT</button></div><div class="lmsg" id="licMsg"></div>'
+        + '<p style="font-size:14px;opacity:.75">Bought it with your other Twitch or Kick account? Link both accounts in the Player Area on yhandor.com, or sign in here with that one.</p></div>';
+    } else if (e === 'offline-too-long'){
+      box.innerHTML = '<div class="lbox"><h2>CHECK NEEDED</h2><p></p><div class="lrow"><button class="pri" id="licRe">TRY AGAIN</button><button id="licOut">SIGN OUT</button></div><div class="lmsg" id="licMsg"></div></div>';
+      box.querySelector('p').textContent = ERRS[e];
+    } else {
+      box.innerHTML = '<div class="lbox"><h2>SIGN IN</h2><p>Sign in with the Twitch or Kick account you bought Emote Slots Deluxe with.</p>'
+        + '<div class="lrow"><button class="pri" id="licGo">SIGN IN</button><button id="licBuy">GET THE GAME</button></div><div class="lmsg" id="licMsg"></div>'
+        + '<p style="font-size:14px;opacity:.75">Your browser opens yhandor.com to confirm. Works on any PC you sign in on. Your points and settings are kept.</p></div>';
+    }
+    const w = box.querySelector('.lwho'); if (w) w.textContent = st.name + (st.plat ? ' (' + (st.plat === 'kick' ? 'Kick' : 'Twitch') + ')' : '');
+    const m = box.querySelector('#licMsg'), show = (t, c) => { if (m){ m.textContent = t || ''; m.style.color = c || '#ff8a8a'; } };
+    show(e === 'not-owned' || e === 'offline-too-long' ? '' : ERRS[e]);
+    const on = (id, f) => { const b = box.querySelector('#' + id); if (b) b.onclick = f; };
+    on('licBuy', () => A.openStore());
+    on('licRe', async () => { show('Checking...', '#d9c8ee'); const r = await A.recheck(); if (r.ok) unlock(r, true); else { box.dataset.e = ''; lock(r); show(ERRS[r.error] || ''); } });
+    on('licOut', async () => { const r = await A.signOut(); box.dataset.e = ''; lock(r); });
+    on('licGo', async () => {
+      const go = box.querySelector('#licGo'); go.disabled = true; show('Opening yhandor.com...', '#d9c8ee');
+      const s = await A.linkStart().catch(() => ({ok:false, error:'offline'}));
+      if (!s.ok){ go.disabled = false; return show(ERRS[s.error] || ERRS.offline); }
+      linking = true;
+      box.innerHTML = '<div class="lbox"><h2>CONFIRM IN YOUR BROWSER</h2><p>yhandor.com opened in your browser. Check it shows this code, then click <b>Link this PC</b>.</p><div class="lcode"></div>'
+        + '<div class="lrow"><button id="licAgain">OPEN THE PAGE AGAIN</button><button id="licStop">CANCEL</button></div><div class="lmsg" id="licMsg" style="color:#d9c8ee">Waiting for you to confirm...</div></div>';
+      box.querySelector('.lcode').textContent = s.code;
+      box.querySelector('#licAgain').onclick = () => A.openLink(s.url);
+      let stop = false; box.querySelector('#licStop').onclick = () => { stop = true; };
+      const until = Date.now() + 600000;
+      while (!stop && Date.now() < until){
+        await new Promise(res => setTimeout(res, 2000));
+        const r = await A.linkPoll().catch(() => ({ok:true, done:false}));
+        if (r.done){ linking = false; if (r.ok) return unlock(r, true); box.dataset.e = ''; return lock(r); }
+        if (!r.ok){ linking = false; box.dataset.e = ''; lock({error:r.error === 'expired' ? 'expired' : 'offline'}); return; }
+      }
+      linking = false; box.dataset.e = ''; lock({error: stop ? 'no-account' : 'expired'});
+    });
   };
   const unlock = (st, fresh) => {
     const was = !!box; window.__esLocked = false;
     if (box){ box.remove(); box = null; }
     const t = $('#licTxt');
-    if (t && !st.off){ t.hidden = false; t.textContent = 'Licensed' + (st.email ? ' to ' + st.email : '') + (st.offlineDaysLeft ? ' (offline, ' + st.offlineDaysLeft + ' days left before it must check again)' : '') + '.'; }
-    if (was && fresh) setTimeout(() => location.reload(), 900);   // start the machine fresh after activating
+    if (t && st.name){ t.hidden = false; t.textContent = 'Signed in as ' + st.name + (st.plat ? ' (' + (st.plat === 'kick' ? 'Kick' : 'Twitch') + ')' : '') + (st.offlineDaysLeft ? ' (offline, ' + st.offlineDaysLeft + ' days left before it must check again)' : '') + '.'; }
+    if (was && fresh) setTimeout(() => location.reload(), 900);   // start the machine fresh after signing in
   };
-  const apply = st => { if (st && st.ok) unlock(st, false); else lock(st || {error:'no-key'}); };
+  let ownKey = '';
+  const owns = st => {   // the DLC the account owns: dlcHas() reads these; redraw the unlock-able bits when it changes
+    window.__esOwns = (st && Array.isArray(st.owns)) ? st.owns : []; window.__esAll = !!(st && st.all);
+    const k = (window.__esAll ? '*' : '') + window.__esOwns.join(',');
+    if (k !== ownKey){ const first = !ownKey && !k; ownKey = k; if (!first) try { if (typeof renderAuth === 'function') renderAuth(); } catch(e){} }
+  };
+  const apply = st => { owns(st); if (st && st.ok) unlock(st, false); else if (st && st.off) unlock(st, false); else lock(st || {error:'no-account'}); };
   const ask = () => fetch('/es-license', {cache:'no-store'}).then(r => { if (!r.ok) throw 0; return r.json(); });
-  const run = () => ask().then(st => { if (box && st.ok && !inApp) return location.reload(); apply(st); })   // the OBS source restarts clean once unlocked
+  const run = () => ask().then(st => { if (box && st.ok && !inApp) return location.reload(); if (!LICENSE_REQUIRED){ owns(st); return; } apply(st); })   // the OBS source restarts clean once unlocked
     .catch(() => { if (LICENSE_REQUIRED) apply({error:'no-app', noApp:true}); });
-  if (LICENSE_REQUIRED) window.__esLocked = true;   // locked until the app says the key is good
+  if (LICENSE_REQUIRED) window.__esLocked = true;   // locked until the app says the account is good
   run();
-  setInterval(run, 15000);   // the OBS source unlocks itself once the key is activated; a revoked key locks at the next check
+  setInterval(run, 15000);   // the OBS source unlocks itself once signed in; a refund locks at the next check
 })();
 /* ================= GLOBAL LEADERBOARD (yhandor.com/leaderboard) =================
    Every 10 minutes the main window sends the players whose level, badges, spins or biggest win changed. Only players with a real
