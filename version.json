@@ -1,7 +1,7 @@
 {
-  "version": "1.44",
-  "sha256": "51d9ae34baa89cf67aac83d9a6c3fb3088c73badca41b1380a35f5f66587b108",
-  "notes": "NEW WILD SPIN: COIN PUSHER! Takes turns with Emote Rush. The spinner feeds a 16-bit coin pusher and wins everything that falls: 10,000 to 25,000 Sparks or XP (the multiplier stacks on top). Legendary and Mythic badges now animate on the machine display. Yhandor Says now counts the multiplier too.",
+  "version": "1.45",
+  "sha256": "6628401611416b3c72bf44602beba8636a17e99d5b2cdf6a9e49cf3638015f20",
+  "notes": "FIX: Machine lighting patterns from the DLC now stay on after starting the app or the OBS source (they were switching back to the single colour).",
   "minApp": "1.0.7",
   "appUrl": ""
 }

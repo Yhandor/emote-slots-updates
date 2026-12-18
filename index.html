@@ -11007,7 +11007,11 @@ function signOut(kind){
   delete chatState[plat]; renderAuth(); setChat(Object.keys(S.socks).length ? 'Still connected to ' + Object.keys(S.socks).join(' and ') : 'Chat not connected', '');
 }
 function renderAuth(){
-  try { renderPacks(); if (glowPat >= 0 && !dlcHas(glowId(glowPat))) setGlowPat(-1, {save:false}); if (renderGlow.ok) renderGlow(); } catch(e){}   // signing in or out changes what's unlocked
+  try { renderPacks(); if (glowPat >= 0 && !dlcHas(glowId(glowPat))) setGlowPat(-1, {save:false});
+    /* the saved lighting pattern: on start-up (and in the OBS source) what you own arrives from your account a moment AFTER the machine loads,
+       so the pattern used to get dropped back to the standard colours and never came back. Now it comes back as soon as the account says you own it. */
+    const sp = +(localStorage.getItem(PAT_KEY) ?? -1); if (sp >= 0 && sp < GLOW_PATS.length && glowPat !== sp && dlcHas(glowId(sp))) setGlowPat(sp, {save:false});
+    if (renderGlow.ok) renderGlow(); } catch(e){}   // signing in or out changes what's unlocked
   if (document.getElementById('twEmo')) try { renderEmoBtns(); } catch(e){}
   if (document.getElementById('rNote') && typeof RP !== 'undefined') try { renderReplyUI(); } catch(e){}
   [['tw', 'Twitch', 'login'], ['kk', 'Kick', 'slug']].forEach(([k, name, f]) => {
@@ -11662,7 +11666,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.44';
+const GAME_VERSION = '1.45';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
