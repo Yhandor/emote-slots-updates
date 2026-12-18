@@ -1,7 +1,7 @@
 {
-  "version": "1.45",
-  "sha256": "6628401611416b3c72bf44602beba8636a17e99d5b2cdf6a9e49cf3638015f20",
-  "notes": "FIX: Machine lighting patterns from the DLC now stay on after starting the app or the OBS source (they were switching back to the single colour).",
+  "version": "1.46",
+  "sha256": "0bb5bb31567d4f70b54f0e86fe3b20df04010598602baceb70a31c161d02bd51",
+  "notes": "FIX: Machine lighting patterns now show in the OBS source (Lite mode was stopping them, so OBS stayed on a single colour).",
   "minApp": "1.0.7",
   "appUrl": ""
 }

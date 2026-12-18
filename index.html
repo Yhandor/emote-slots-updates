@@ -5273,7 +5273,8 @@ let glowPat = -1; try { const v = localStorage.getItem(PAT_KEY); if (v !== null 
     const n = c.length, st = k => (k / n * 100).toFixed(2) + '%';
     const bi = k => mode === 'counter' ? (n - k + Math.ceil(n / 2)) % n : mode === 'chase' ? (k - 1 + n) % n : (k + Math.ceil(n / 2)) % n;   // which colour --b shows while --a shows colour k
     const fr = c.map((col, k) => st(k) + '{--a:' + col + ';--b:' + c[bi(k)] + '}').join('') + '100%{--a:' + c[0] + ';--b:' + c[bi(0)] + '}';
-    return '@keyframes gp' + i + '{' + fr + '}#machine.gpat.gp' + i + ',.glprev.gpat.gp' + i + '{animation:gp' + i + ' ' + Math.max(5, GLOW_PATS[i][2]) + 's ' + (mode === 'step' ? 'steps(1)' : 'linear') + ' infinite}';
+    const an = 'gp' + i + ' ' + Math.max(5, GLOW_PATS[i][2]) + 's ' + (mode === 'step' ? 'steps(1)' : 'linear') + ' infinite';
+    return '@keyframes gp' + i + '{' + fr + '}#machine.gpat.gp' + i + ',.glprev.gpat.gp' + i + '{animation:' + an + '}body.lite #machine.gpat.gp' + i + '{animation:' + an + '!important}';   // LITE mode (on in OBS) stops the machine's animations, but the lighting pattern is just a slow colour cycle, so it keeps running there
   }).join('\n');
   const st = document.createElement('style'); st.textContent = css + '\nbody.no-flash #machine.gpat{animation-duration:30s!important;animation-timing-function:linear!important}'; document.head.appendChild(st);
 })();
@@ -11666,7 +11667,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.45';
+const GAME_VERSION = '1.46';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
