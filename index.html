@@ -2036,7 +2036,7 @@ const S = {
   channel:'', all:[], activeNames:[], jackpot:null,
   users:{}, queue:[], spinning:false,
   ws:null, wantChat:false,
-  platform: (P.get('platform') || pick0('platform', 'twitch')) === 'kick' ? 'kick' : 'twitch', kroom: (P.get('kroom') || '').replace(/\D/g, ''),
+  platform: ((window.__ES && window.__ES.on ? pick0('platform', '') || P.get('platform') : P.get('platform') || pick0('platform', '')) || 'twitch') === 'kick' ? 'kick' : 'twitch',   /* desktop app: the emote choice made in the app wins over the old OBS link's ?platform= */ kroom: (P.get('kroom') || '').replace(/\D/g, ''),
   cost: num(P.get('cost'), pick0('cost', 10)), cooldown: num(P.get('cooldown'), pick0('cooldown', 10)), start: 1000
 };
 function num(v, d){ const n = parseInt(v, 10); return isNaN(n) ? d : n; }
@@ -11469,7 +11469,7 @@ function renderObs(){
   const base = location.href.split('#')[0].split('?')[0];
   const q = new URLSearchParams();
   q.set('platform', S.platform);
-  if (window.__ES.on){ const u = new URLSearchParams(); u.set('overlay', '1'); u.set('platform', S.platform); if (S.channel) u.set('channel', S.channel); $('#obsUrl').value = base + '?' + u.toString(); const m = $('#machine'), k = BASE_ZOOM * VS.scale / 100; obsSizeSet(m, k); if ($('#obsAuthNote')) $('#obsAuthNote').hidden = true; return; }
+  if (window.__ES.on){ const u = new URLSearchParams(); u.set('overlay', '1'); $('#obsUrl').value = base + '?' + u.toString(); const m = $('#machine'), k = BASE_ZOOM * VS.scale / 100; obsSizeSet(m, k); if ($('#obsAuthNote')) $('#obsAuthNote').hidden = true; return; }
   if (S.channel) q.set('channel', S.channel);
   const tg = chatTargets(); tg.forEach(t => { q.set(t.plat === 'twitch' ? 'tw' : 'kk', t.ch); if (t.plat === 'kick' && (t.room || S.kroom)) q.set('kroom', t.room || S.kroom); });
   q.set('vs', [VS.scale, VS.speed, +VS.glow, +VS.flicker, +VS.flash, +VS.sparks, VS.lite === 'on' ? 1 : VS.lite === 'off' ? 0 : 2].join('-'));
@@ -11667,7 +11667,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.46';
+const GAME_VERSION = '1.47';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -11685,9 +11685,12 @@ const GAME_VERSION = '1.46';
     'no-checksum':'The update is missing its checksum, so it was not installed.', 'checksum':"The download didn't match its checksum, so it was not installed.", 'version-mismatch':"The downloaded game didn't match the version it said, so it was not installed.",
     'app-too-old':'This update needs a newer version of the Emote Slots Deluxe app. Download the new installer from where you bought the game, then run it (your points and settings stay).'};
   const needApp = r => { mode = 'store'; btn.textContent = 'GET NEW INSTALLER'; say2('Version ' + nice(r.latest || '') + ' is ready, but it needs the newest Emote Slots Deluxe app (you have app ' + (r.appVersion || '?') + ', it needs ' + r.minApp + '). Download the new installer from where you bought the game and run it. Your points and settings stay.', '#ffe34d'); };
+  const appNote = r => { const a = String(r.appVersion || '').split('.').map(Number), old = a.length && !isNaN(a[0]) && (a[0] * 1e6 + (a[1] || 0) * 1e3 + (a[2] || 0)) < 1000008;   // app 1.0.8: stops the machine freezing after days of running
+    return old ? ' NEW APP 1.0.8 is out too: it stops the machine freezing after days of running. Get it with the Download button on yhandor.com (your Player Area) and install it over this one; your points and settings stay.' : ''; };
   const found = r => {
     if (r.newer && r.appTooOld) return needApp(r);
-    if (r.newer){ mode = 'install'; btn.textContent = 'UPDATE NOW'; say2('A new version is ready: ' + nice(r.latest) + ' (you have ' + nice(r.current) + ').' + (r.notes ? ' ' + r.notes : ''), '#ffe34d'); }
+    if (appNote(r) && !r.newer){ mode = 'check'; btn.textContent = 'CHECK FOR UPDATES'; say2("You're up to date (" + nice(r.current) + ').' + appNote(r), '#ffe34d'); return; }
+    if (r.newer){ mode = 'install'; btn.textContent = 'UPDATE NOW'; say2('A new version is ready: ' + nice(r.latest) + ' (you have ' + nice(r.current) + ').' + (r.notes ? ' ' + r.notes : '') + appNote(r), '#ffe34d'); }
     else { mode = 'check'; btn.textContent = 'CHECK FOR UPDATES'; say2("You're up to date (" + nice(r.current) + ').', '#7be07b'); }
   };
   btn.onclick = async () => {
@@ -12390,8 +12393,12 @@ if (OVERLAY) showScreen('machine');
 loadUsers(); renderLeaders(); renderQueue(); refresh(); idleDMD(); showBoostReel(); mdmdIdle();
 
 if (document.fonts) document.fonts.ready.then(renderObs);
-const startChan = P.get('channel') || (S.platform === 'kick' ? AUTH.kk && AUTH.kk.slug : AUTH.tw && AUTH.tw.login) || (AUTH.tw && AUTH.tw.login) || (AUTH.kk && AUTH.kk.slug);
-if (!P.get('channel') && !(AUTH.tw && AUTH.tw.login) && AUTH.kk && AUTH.kk.slug) S.platform = 'kick';
+/* desktop app: the OBS link used to carry ?platform=twitch&channel=..., which pinned the OBS source to Twitch emotes for good. Now the app's choice
+   (Kick or Twitch emotes) and its sign-ins decide, so picking Kick emotes or signing out of Twitch changes OBS too. */
+const urlChan = window.__ES.on ? '' : P.get('channel');
+if (window.__ES.on){ if (S.platform === 'kick' && !(AUTH.kk && AUTH.kk.slug) && AUTH.tw && AUTH.tw.login) S.platform = 'twitch'; if (S.platform === 'twitch' && !(AUTH.tw && AUTH.tw.login) && AUTH.kk && AUTH.kk.slug) S.platform = 'kick'; }
+const startChan = urlChan || (S.platform === 'kick' ? AUTH.kk && AUTH.kk.slug : AUTH.tw && AUTH.tw.login) || (AUTH.tw && AUTH.tw.login) || (AUTH.kk && AUTH.kk.slug);
+if (!urlChan && !(AUTH.tw && AUTH.tw.login) && AUTH.kk && AUTH.kk.slug) S.platform = 'kick';
 renderEmoBtns();
 const wantsChat = () => OVERLAY || P.get('chat') === '1' || AUTH.tw || AUTH.kk || (window.__ES.on && S.channel);
 if (startChan) loadChannel(startChan).then(() => { if (window.__ES.lead && wantsChat()) connectChat(); });
