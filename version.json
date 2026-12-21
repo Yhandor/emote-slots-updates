@@ -1,7 +1,7 @@
 {
-  "version": "1.47",
-  "sha256": "6eebd683439b1e440cfa9498fd1d871cc8fe8c1bbf9e30871e6c56b69a980691",
-  "notes": "FIX: Picking Kick or Twitch emotes in the app (or signing out of one) now changes the OBS source too; it used to stay on the emotes from the OBS link. NEW APP 1.0.8 is also out (Download on yhandor.com): it stops the machine freezing after days of running.",
+  "version": "1.48",
+  "sha256": "f337ed9960847861864d58a59c6681d21f8ba2b3671a30ac1a4921c936d2107e",
+  "notes": "NEW DLC: SUPER PLINKO (needs PLINKO): a long scrolling board takes over the machine, 5 balls drop at once, with split gems, spinning wheels, baskets and the BOSS GATE jackpot. NEW: animated level tags from level 70 (99 flows in RGB). Idle display shows the Ranked (Tower) top 10. FIX: Yhandor Says counts every answer, a new random pattern every round, 15 s per round. FIX: animated badges animate on the display. Rare badges are a bit easier to get.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }

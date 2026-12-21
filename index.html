@@ -805,6 +805,12 @@ body.no-flash #sbbox .flash.go,body.no-flash #sbbox .sbt.on,body.no-flash #sbbox
 #spambox .sem.dim{filter:grayscale(.85) brightness(.45)}
 #spambox .sem.win{z-index:5;transition:left .75s cubic-bezier(.2,1.3,.4,1),top .75s cubic-bezier(.2,1.3,.4,1),width .75s cubic-bezier(.2,1.3,.4,1),height .75s cubic-bezier(.2,1.3,.4,1),opacity .4s;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 24px #ffd23a)}
 /* EMOTE RUSH: a 3D cover-flow reel of the channel's emotes with marquee bulbs and a gold frame, then the chat race */
+.reel.spdark{background:#0a0318;box-shadow:inset 0 0 0 2px #ffd23a,0 0 16px rgba(255,210,58,.6),0 0 34px rgba(255,63,209,.35)}
+.reel.spdark img{opacity:0}
+.reel .spshaft{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;pointer-events:none;transition:opacity .45s}
+.reel.spchase{animation:spchase .32s linear infinite}
+@keyframes spchase{0%{box-shadow:0 0 0 3px #ffd23a,0 0 22px #ffd23a}50%{box-shadow:0 0 0 3px #ff3fd1,0 0 22px #ff3fd1}100%{box-shadow:0 0 0 3px #ffd23a,0 0 22px #ffd23a}}
+#spbox{position:absolute;inset:0;z-index:60;border-radius:inherit;overflow:hidden;pointer-events:none;background:#05010f;opacity:0;transition:opacity .4s}#spbox.on{opacity:1}#spbox.off{opacity:0}#spbox canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #cpbox{position:absolute;left:0;right:0;top:0;z-index:9;border-radius:inherit;overflow:hidden;pointer-events:none;background:#07020f;opacity:0;transition:opacity .35s}#cpbox.on{opacity:1}#cpbox.off{opacity:0}#cpbox canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .cpdark{background:#05061a;box-shadow:inset 0 0 0 2px #ffd23a,0 0 14px rgba(255,210,58,.55),0 0 30px rgba(255,58,216,.3)}.cpchase{animation:cpchase .35s steps(2) infinite}@keyframes cpchase{0%{box-shadow:inset 0 0 0 2px #ffd23a,0 0 18px #ffd23a}100%{box-shadow:inset 0 0 0 2px #ff3ad8,0 0 18px #ff3ad8}}.cprain{position:absolute;inset:0;width:100%;height:100%;z-index:5;image-rendering:pixelated;pointer-events:none}
 #rushbox{position:absolute;inset:0;z-index:9;border-radius:inherit;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse 70% 90% at 50% var(--cy),#2c0f52 0,#12052a 50%,#04010a 100%);opacity:0;transition:opacity .35s}
@@ -2009,7 +2015,7 @@ const TIERS = {
   vaultgame: {w:3,  x:0,   label:'The Golden Vault'},   // DLC: The Vault and The Rift
   riftgame: {w:3,   x:0,   label:'The Rift'},
   bossgame: {w:3,   x:0,   label:'Boss Raid'},   // DLC: BOSS RAID   // DLC: three land straight from a spin (SAYS_ODDS)
-  plinkogame: {w:3, x:0,   label:'Plinko'},   // DLC: three land straight from a spin (PLINKO_ODDS)   // DLC: three land straight from a spin (SPAM_ODDS)  // DLC: three land straight from a spin (WORD_ODDS)   // only ever lands after the GLITCH event (GLITCH_MIN / GLITCH_MAX)   // comes every 50-150 spins (RUSH_MIN / RUSH_MAX)
+  plinkogame: {w:3, x:0,   label:'Plinko'}, splkgame: {w:3, x:0, label:'Super Plinko'},   // DLC: three land straight from a spin (PLINKO_ODDS)   // DLC: three land straight from a spin (SPAM_ODDS)  // DLC: three land straight from a spin (WORD_ODDS)   // only ever lands after the GLITCH event (GLITCH_MIN / GLITCH_MAX)   // comes every 50-150 spins (RUSH_MIN / RUSH_MAX)
   mythic:   {w:1.55, x:250, label:'Mythic'},      // about 1 in 170,000 spins for three in a row
   legendary:{w:2.4,  x:100, label:'Legendary'},   // about 1 in 45,000 spins
   rare:     {w:4,  x:25,  label:'Rare'},
@@ -2307,7 +2313,7 @@ function makeDisplay(lineEls, box){
   /* turn a line's segments into cells: {g: bitmap, w: columns, c: colour} */
   const cells = (segs, li) => { const out = [];
     (segs || []).forEach(sg => {
-      if (sg.lv){ const gl = lvGlyph(sg.lv); out.push({g:gl.g, w:gl.w, c:lvColor(sg.lv), k:'#000000', icon:true, glow:sg.lv >= 99}); return; }   // level 99 glows
+      if (sg.lv){ const gl = lvGlyph(sg.lv); out.push({g:gl.g, w:gl.w, c:lvColor(sg.lv), k:'#000000', icon:true, lvt:sg.lv >= 99 ? 4 : sg.lv >= 90 ? 3 : sg.lv >= 80 ? 2 : sg.lv >= 70 ? 1 : 0}); return; }   // ANIMATED LEVEL TAGS: 70s Celestial, 80s Cosmic, 90s Radiant, 99 MAX
       if (sg.spark){ out.push({spark:true, w:9}); return; }   // {spark:true}: the Sparks symbol, only where it's asked for
       if (sg.gap){ out.push({g:'0'.repeat(7 * sg.gap), w:sg.gap, c:'#000'}); return; }
       if (sg.img){ out.push({img:sg.img, w:sg.w || 9}); return; }
@@ -2363,23 +2369,56 @@ function makeDisplay(lineEls, box){
             for (let k = 0; k < gw; k++){ const v = g[r * gw + k]; if (v !== '1' && v !== '2') continue; if (pass) ctx.fillStyle = c.c; ctx.fillRect(x + k * s + (pass ? 0 : sh), y + rr * s + (pass ? 0 : sh), s, s); } }
           x += (gw + 1) * s; continue;
         }
-        const glow = pass && c.glow && !document.body.classList.contains('no-flash');   // max level: a gold glow around the tag that breathes
-        if (glow){ const ph = (Math.sin(performance.now() / 420) + 1) / 2; ctx.save(); ctx.shadowColor = ph > .5 ? '#fff2a8' : '#ffb300'; ctx.shadowBlur = s * (2 + ph * 4); }
-        for (let r = 0; r < 7; r++) for (let k = 0; k < gw; k++){ const v = c.g[r * gw + k]; if (v !== '1' && v !== '2') continue; if (pass) ctx.fillStyle = v === '2' ? (c.k || '#ffffff') : c.c;
-          if (pass && SHINE !== null){ const dd = x + k * s - r * s * .6 - SHINE; if (dd > -2.5 * s && dd < 2.5 * s) ctx.fillStyle = dd > -1 * s && dd < 1 * s ? '#ffffff' : '#fff6c8'; } if (glow && v === '2') ctx.shadowBlur = 0; else if (glow) ctx.shadowBlur = s * (2 + ((Math.sin(performance.now() / 420) + 1) / 2) * 4); ctx.fillRect(x + k * s + (pass ? 0 : sh), y + r * s + (pass ? 0 : sh), s, s); }
-        if (glow){ ctx.restore();
-          /* sparkles: little 4-point stars that pop in and fade around the tag, each in its own spot every twinkle */
-          const now = performance.now(), L = x - 2 * s, T = y - 2 * s, Wd = (gw + 4) * s;
-          for (let i = 0; i < 4; i++){
-            const t = now / 650 + i * .27, cyc = Math.floor(t), f = t - cyc, a = Math.sin(f * Math.PI);
-            if (a < .15) continue;
-            const rnd = n => { const v = Math.sin((cyc * 7.13 + i * 3.7 + n) * 12.9898) * 43758.5453; return v - Math.floor(v); };
-            const edge = rnd(1), px = edge < .5 ? L + rnd(2) * Wd : (rnd(3) < .5 ? L : L + Wd - s), py = edge < .5 ? T + rnd(4) * s : T + rnd(5) * 7 * s;   // top edge or the sides, never below (the next line of text is there)
-            const sx = Math.round(px / s) * s, sy = Math.round(py / s) * s, big = a > .6;
-            ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.2); ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#fff2a8'; ctx.shadowBlur = s * 2;
-            ctx.fillRect(sx, sy, s, s);
-            if (big){ ctx.fillStyle = '#fff2a8'; ctx.fillRect(sx - s, sy, s, s); ctx.fillRect(sx + s, sy, s, s); ctx.fillRect(sx, sy - s, s, s); ctx.fillRect(sx, sy + s, s, s); }
-            ctx.restore();
+        /* ANIMATED LEVEL TAGS (one seamless 3.6 second loop, every effect repeats a whole number of times in it):
+           1 CELESTIAL 70-79: breathing cyan glow + a slow shine.  2 COSMIC 80-89: + purple shimmer + 2 orbiting stars.
+           3 RADIANT 90-98: + pearl shimmer + 3 stars with trails + twinkles.  4 MAX 99: the whole tag flows RGB + rainbow rays + sparkles.
+           With flashing effects turned off they're plain coloured tags. */
+        const lvt = pass && c.lvt && !document.body.classList.contains('no-flash') ? c.lvt : 0;
+        const now = performance.now(), u = (now % 3600) / 3600, TAU = Math.PI * 2, ph = (Math.sin(u * TAU) + 1) / 2;
+        const mixC = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), m = (sh2, q) => Math.round((A >> sh2 & 255) + ((B >> sh2 & 255) - (A >> sh2 & 255)) * q); return 'rgb(' + m(16, t) + ',' + m(8, t) + ',' + m(0, t) + ')'; };
+        const lvGlowC = lvt === 1 ? '#3af0ff' : lvt === 2 ? '#9a6aff' : lvt === 3 ? '#ffffff' : 'hsl(' + Math.round(u * 360) + ',100%,70%)';
+        const sweep = lvt ? ((u * (lvt === 1 ? 1 : 2)) % 1) * (gw + 14) - 7 : null;
+        if (lvt){ ctx.save(); ctx.shadowColor = lvGlowC; }
+        for (let r = 0; r < 7; r++) for (let k = 0; k < gw; k++){ const v = c.g[r * gw + k]; if (v !== '1' && v !== '2') continue;
+          if (pass){
+            let col = v === '2' ? (c.k || '#ffffff') : c.c;
+            if (v === '1' && lvt){
+              if (lvt === 2) col = mixC('#6a5cff', '#b04aff', (Math.sin(u * 2 * TAU + k * .5) + 1) / 2);
+              else if (lvt === 3) col = mixC('#f2f6ff', (k + r) % 2 ? '#ffe6f6' : '#e6f6ff', (Math.sin(u * 2 * TAU + k * .45 + r * .3) + 1) / 2);
+              else if (lvt === 4) col = 'hsl(' + Math.round(((u + k * .06 + r * .05) % 1) * 360) + ',100%,70%)';
+              const dd = k - r * .6 - sweep; if (dd > -2.5 && dd < 2.5) col = dd > -1 && dd < 1 ? '#ffffff' : '#f4f4ff';
+            }
+            if (SHINE !== null){ const dd = x + k * s - r * s * .6 - SHINE; if (dd > -2.5 * s && dd < 2.5 * s) col = dd > -1 * s && dd < 1 * s ? '#ffffff' : '#fff6c8'; }
+            ctx.fillStyle = col;
+            if (lvt) ctx.shadowBlur = v === '2' ? 0 : s * (1.5 + ph * (1 + lvt));
+          }
+          ctx.fillRect(x + k * s + (pass ? 0 : sh), y + r * s + (pass ? 0 : sh), s, s); }
+        if (lvt){ ctx.restore();
+          const cx = x + gw * s / 2, cy = y + 3.5 * s, rx = gw * s / 2 + 1.5 * s, ry = 3.5 * s + s, dot = (px, py, col, a) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(Math.round(px / s) * s, Math.round(py / s) * s, s, s); };
+          ctx.save(); ctx.shadowBlur = s * 2;
+          if (lvt === 2 || lvt === 3){   /* stars orbiting the tag (Radiant's leave a trail) */
+            const n = lvt === 2 ? 2 : 3;
+            for (let i = 0; i < n; i++) for (let tr = (lvt === 3 ? 2 : 0); tr >= 0; tr--){ const a = u * TAU + i * TAU / n - tr * .22;
+              ctx.shadowColor = lvt === 2 ? '#9a6aff' : '#ffffff'; dot(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, tr ? (lvt === 2 ? '#9a6aff' : '#ffe6f6') : (lvt === 2 ? '#e6dcff' : '#ffffff'), tr ? .55 - tr * .18 : 1); }
+          }
+          if (lvt === 4){   /* rainbow rays turning around the tag (8 of them, so a 1/8 turn per loop is seamless) */
+            for (let i = 0; i < 8; i++){ const a = i * TAU / 8 + u * TAU / 8, col = 'hsl(' + Math.round(((u + i / 8) % 1) * 360) + ',100%,75%)', len = 1.2 + .6 * Math.sin(u * 4 * TAU + i);
+              ctx.shadowColor = col; for (let q = 0; q < 2; q++) dot(cx + Math.cos(a) * (rx + q * s * len), cy + Math.sin(a) * (ry * .8 + q * s * len * .6), col, q ? .5 : .9); }
+          }
+          ctx.restore();
+          if (lvt >= 3){   /* sparkles / twinkles: little 4-point stars that pop in and fade around the tag */
+            const L = x - 2 * s, T = y - 2 * s, Wd = (gw + 4) * s, nS = lvt === 4 ? 4 : 3, rate = lvt === 4 ? 3 : 2;
+            for (let i = 0; i < nS; i++){
+              const t = u * rate + i / nS, cyc = Math.floor(t), f = t - cyc, a = Math.sin(f * Math.PI);
+              if (a < .15) continue;
+              const rnd = n => { const v = Math.sin((cyc * 7.13 + i * 3.7 + n) * 12.9898) * 43758.5453; return v - Math.floor(v); };
+              const edge = rnd(1), px = edge < .5 ? L + rnd(2) * Wd : (rnd(3) < .5 ? L : L + Wd - s), py = edge < .5 ? T + rnd(4) * s : T + rnd(5) * 7 * s;   // top edge or the sides, never below (the next line of text is there)
+              const sx = Math.round(px / s) * s, sy = Math.round(py / s) * s, big = a > .6;
+              ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.2); ctx.fillStyle = '#ffffff'; ctx.shadowColor = lvt === 4 ? 'hsl(' + Math.round(u * 360) + ',100%,80%)' : '#ffffff'; ctx.shadowBlur = s * 2;
+              ctx.fillRect(sx, sy, s, s);
+              if (big){ ctx.fillStyle = lvt === 4 ? '#fff2a8' : '#e6f6ff'; ctx.fillRect(sx - s, sy, s, s); ctx.fillRect(sx + s, sy, s, s); ctx.fillRect(sx, sy - s, s, s); ctx.fillRect(sx, sy + s, s, s); }
+              ctx.restore();
+            }
           }
         }
         x += (gw + 1) * s; } }
@@ -2452,7 +2491,8 @@ function makeDisplay(lineEls, box){
     if (now - lastMeasure > 1000) measure();   // catches zoom changes that don't resize the box
     const lines = withOwner(typeof src === 'function' ? src(Math.max(0, now - t0)) : src);
     let key = JSON.stringify(lines) + '|' + sizeKey + '|b' + (window.__badgeReady || 0);   // a badge picture that just finished loading redraws the screen
-    if (key.indexOf('"lv":99') >= 0) key += '|' + Math.floor(now / 70);
+    if (/"lv":(7|8|9)\d/.test(key)) key += '|' + Math.floor(now / 50);   // an animated level tag (70+) is showing: keep it moving
+    if (key.indexOf('"img"') >= 0 && (ANIM_BADGES.length || Object.keys(TW_ANIM).length)) key += '|a' + Math.floor(now / 100);   // animated badges (Legendary, Mythic, Tower) keep moving even on a still screen
     if (usedSpark) key += '|s' + Math.floor(now / SPARK_MS);
     if (key.indexOf('"nfx"') >= 0) key += '|n' + Math.floor(now / 33);   // a name effect is showing: keep it moving   // a Sparks symbol is showing: keep it animating
     if (key !== last){ last = key; render(lines || []); lineEls.forEach((el, i) => { const t = lines && lines.scroll ? (i ? '' : plain(lines.scroll)) : lines && lines.hero ? (i ? '' : [lines.hero.top, lines.hero.segs, lines.hero.sub].map(plain).join(' ').trim()) : plain((lines || [])[i]); if (el.textContent !== t) el.textContent = t; }); }
@@ -3520,13 +3560,12 @@ const PICON = {
 /* top 10 for the idle display: the GLOBAL leaderboards from yhandor.com (every channel, not just this one). A TOP 10 title,
    then each player for a moment. It takes turns between the Sparks board and the Level board (a new one every 5 minutes). */
 let GTOP = {by:'sparks', list:[], at:0}, gtopN = 0;
-async function gtopFetch(){
-  const by = ['sparks', 'level'][gtopN++ % 2];
+async function gtopFetch(){   /* the RANKED top 10 only: the Tower of Power on yhandor.com, highest floor first */
+  const by = 'ranked';
   try {
-    const r = await (await fetch('https://yhandor.com/api/board?by=' + by, {cache:'no-store'})).json();
-    const list = (r && r.ok && Array.isArray(r.players) ? r.players : []).filter(p => p && p.name).slice(0, 10)
-      .map(p => ({name:String(p.name).slice(0, 25), plat:p.plat === 'kick' ? 'kick' : 'twitch', val:by === 'sparks' ? (+p.sparks || 0) : (+p.lv || 1), lv:+p.lv || 0,
-        w:'eb' in p ? {badge:p.eb || '', rbadge:p.er || '', b3:p.e3 || '', tb:p.et || '', tf:+p.tf || 0} : null}));   /* w: the badges they wear, from yhandor.com (older site: null, this machine's own copy is used) */
+    const r = await (await fetch('https://yhandor.com/api/tower', {cache:'no-store'})).json();
+    const list = (r && r.ok && Array.isArray(r.top) ? r.top : []).filter(p => p && p.name && (+p.floor || 0) > 0).slice(0, 10)
+      .map(p => ({name:String(p.name).slice(0, 25), plat:p.plat === 'kick' ? 'kick' : 'twitch', val:+p.floor || 0, lv:0, w:null}));   /* w null: the badges come from this machine's own copy */
     if (list.length) GTOP = {by, list, at:Date.now()};
   } catch(e){}
 }
@@ -3543,10 +3582,10 @@ const whoTop = (u, c) => {
 const TOP_HEAD = 2200, TOP_EACH = 2000;
 function topLines(t, el){
   const list = top10();
-  if (t < TOP_HEAD) return [[{t:'GLOBAL TOP 10', c:(el % 600) < 300 ? DMD.BRIGHT : DMD.WH}], [{t:GTOP.by === 'sparks' ? 'MOST SPARKS' : 'HIGHEST LEVEL', c:DMD.BASE}]];
+  if (t < TOP_HEAD) return [[{t:GTOP.by === 'ranked' ? 'RANKED TOP 10' : 'GLOBAL TOP 10', c:(el % 600) < 300 ? DMD.BRIGHT : DMD.WH}], [{t:GTOP.by === 'ranked' ? 'RANKED: TOWER OF POWER' : GTOP.by === 'sparks' ? 'MOST SPARKS' : 'HIGHEST LEVEL', c:DMD.BASE}]];
   const r = Math.min(list.length - 1, Math.floor((t - TOP_HEAD) / TOP_EACH)), u = list[r];
   const rc = r === 0 ? '#ffcc33' : r === 1 ? '#e6eef7' : r === 2 ? '#ff9a4a' : DMD.BRIGHT;
-  return [[{t:'#' + (r + 1) + ' ', c:rc}, ...whoTop(u, DMD.WH)], [{t:GTOP.by === 'sparks' ? u.val.toLocaleString('en-US') + ' SPARKS' : 'LEVEL ' + u.val, c:DMD.GN}]];
+  return [[{t:'#' + (r + 1) + ' ', c:rc}, ...whoTop(u, DMD.WH)], [{t:GTOP.by === 'ranked' ? 'FLOOR ' + u.val + (u.val >= 100 ? ' (THE TOP!)' : '') : GTOP.by === 'sparks' ? u.val.toLocaleString('en-US') + ' SPARKS' : 'LEVEL ' + u.val, c:DMD.GN}]];
 }
 const topDur = () => { const n = top10().length; return n ? TOP_HEAD + n * TOP_EACH : 0; };
 let idleTopTill = 0;
@@ -3591,7 +3630,7 @@ function attractDMD(){
     if (k === 2) return [[{t:'MULTIPLIERS UP TO', c:DMD.BASE}], [{t:'X10', c:on ? '#c46bff' : DMD.WH}]];
     if (k === 3 && TOUR.running) return [[{t:'TOURNAMENT LIVE!', c:on ? DMD.GN : DMD.WH}], [{t:'!TOURNAMENT FOR STANDINGS', c:DMD.BASE}]];
     if (k === 5) return [[{t:'TYPE ', c:DMD.BASE}, {t:'!DAILY', c:on ? DMD.BRIGHT : DMD.WH}, {t:' EVERY DAY', c:DMD.BASE}], [{t:DAILY.toLocaleString('en-US') + ' FREE ' + CURU(), c:on ? DMD.GN : DMD.WH}]];
-    if (k === 4 && top) return [[{t:'GLOBAL #1', c:DMD.BRIGHT}], [...whoTop(top, DMD.BASE), {t:GTOP.by === 'sparks' ? ' ' + top.val.toLocaleString('en-US') + ' SPARKS' : ' LEVEL ' + top.val, c:DMD.GN}]];
+    if (k === 4 && top) return [[{t:GTOP.by === 'ranked' ? 'RANKED #1' : 'GLOBAL #1', c:DMD.BRIGHT}], [...whoTop(top, DMD.BASE), {t:GTOP.by === 'ranked' ? ' FLOOR ' + top.val : GTOP.by === 'sparks' ? ' ' + top.val.toLocaleString('en-US') + ' SPARKS' : ' LEVEL ' + top.val, c:DMD.GN}]];
     return [[{t:'!SPARKS', c:DMD.BRIGHT}, {t:' \u00b7 ', c:DMD.BASE}, {t:'!LEADERBOARD', c:DMD.BRIGHT}], [{t:S.cost + ' ' + CURU() + ' A SPIN', c:DMD.BASE}]];
   });
 }
@@ -3600,7 +3639,7 @@ let attractAnims = [];
 const aWait = (tok, ms) => new Promise(r => attractTimers.push(setTimeout(() => r(tok === attractTok), ms)));
 const aAnim = (el, kf, opt) => { const a = el.animate(kf, opt); attractAnims.push(a); return a.finished.catch(() => {}); };
 const setSym = (i, sym) => { const st = strips[i]; st.style.transition = 'none'; st.style.transform = 'translateY(0)'; st.innerHTML = ''; st.appendChild(symEl(sym)); };
-const SPECIAL = t => t === 'jackpot' || t === 'bonus' || t === 'badge' || t === 'minigame' || t === 'rush' || t === 'pushergame' || t === 'xpgame' || t === 'wordgame' || t === 'spamgame' || t === 'plinkogame' || t === 'saysgame' || t === 'clawgame' || t === 'vaultgame' || t === 'riftgame' || t === 'bossgame';
+const SPECIAL = t => t === 'jackpot' || t === 'bonus' || t === 'badge' || t === 'minigame' || t === 'rush' || t === 'pushergame' || t === 'xpgame' || t === 'wordgame' || t === 'spamgame' || t === 'plinkogame' || t === 'splkgame' || t === 'saysgame' || t === 'clawgame' || t === 'vaultgame' || t === 'riftgame' || t === 'bossgame';
 const nonJack = () => { let s; do { s = pick(); } while (SPECIAL(s.tier)); return s; };
 /* spin one reel's strip: dir 1 = symbols move up (normal), -1 = they fall down */
 function aRoll(tok, i, fin, {dur = 1500, spins = 10, dir = 1, ease = 'cubic-bezier(.2,.7,.2,1)', delay = 0} = {}){
@@ -3926,6 +3965,7 @@ function spinResult(job){
     if (live && dlcHas(MG_WORD)) pool.push(WORD_SYM);
     if (live && dlcHas(MG_SPAM) && rushPoolFor(job.plat).length) pool.push(SPAM_SYM);   // EMOTE SPAM! needs the channel's emotes
     if (live && dlcHas(MG_PLINKO)) pool.push(PLINKO_SYM);
+    if (live && dlcHas(MG_SPLK) && dlcHas(MG_PLINKO) && Math.random() >= SPLK_SKIP) pool.push(SPLK_SYM);   // SUPER PLINKO: only in the running about half the time, so it lands less often
     if (live && dlcHas(MG_SAYS)) pool.push(SAYS_SYM);
     if (live && dlcHas(MG_CLAW)) pool.push(CLAW_SYM);
     if (live && dlcHas(MG_BOSS)) pool.push(BOSS_SYM);
@@ -4000,7 +4040,7 @@ function evaluate(res){
   if (res.every(s => s.tier === 'devspin')) return {mult:0, kind:'devspin', label:'DEV SPIN TIME!'};
   if (res.every(s => s.tier === 'blank')) return {mult:0, kind:'troll', label:'NOTHING'};   // the glitch fake-out: a loss
   const [a, b, c] = res.map(s => s.name);
-  if (a === b && b === c){ const t = res[0].tier; if (t === 'bonus') return {mult:0, kind:'wheel', label:'BONUS WHEEL!'}; if (t === 'badge') return {mult:0, kind:'badge', label:'BADGE BONUS!'}; if (t === 'xpgame') return {mult:0, kind:'xpgame', label:'XP OVERLOAD!'}; if (t === 'wordgame') return {mult:0, kind:'wordgame', label:'SECRET WORD!'}; if (t === 'spamgame') return {mult:0, kind:'spamgame', label:'EMOTE SPAM!'}; if (t === 'plinkogame') return {mult:0, kind:'plinkogame', label:'PLINKO!'}; if (t === 'saysgame') return {mult:0, kind:'saysgame', label:'YHANDOR SAYS!'}; if (t === 'clawgame') return {mult:0, kind:'clawgame', label:'CLAW MACHINE!'}; if (t === 'vaultgame') return {mult:0, kind:'vaultgame', label:'THE GOLDEN VAULT!'}; if (t === 'riftgame') return {mult:0, kind:'riftgame', label:'THE RIFT!'}; if (t === 'bossgame') return {mult:0, kind:'bossgame', label:'BOSS RAID!'}; if (t === 'minigame') return {mult:0, kind:'minigame', label:'MINIGAME!'}; if (t === 'rush') return {mult:0, kind:'rush', label:'EMOTE RUSH!'}; if (t === 'pushergame') return {mult:0, kind:'pushergame', label:'COIN PUSHER!'}; return {mult:TIERS[t].x, kind: t === 'jackpot' ? 'jack' : 'win', label: t === 'jackpot' ? 'JACKPOT!' : t === 'mythic' ? '3 MYTHIC!!!' : t === 'legendary' ? '3 LEGENDARY!!' : '3 IN A ROW!', top: TOPT(t) ? t : ''}; }
+  if (a === b && b === c){ const t = res[0].tier; if (t === 'bonus') return {mult:0, kind:'wheel', label:'BONUS WHEEL!'}; if (t === 'badge') return {mult:0, kind:'badge', label:'BADGE BONUS!'}; if (t === 'xpgame') return {mult:0, kind:'xpgame', label:'XP OVERLOAD!'}; if (t === 'wordgame') return {mult:0, kind:'wordgame', label:'SECRET WORD!'}; if (t === 'spamgame') return {mult:0, kind:'spamgame', label:'EMOTE SPAM!'}; if (t === 'plinkogame') return {mult:0, kind:'plinkogame', label:'PLINKO!'}; if (t === 'splkgame') return {mult:0, kind:'splkgame', label:'SUPER PLINKO!'}; if (t === 'saysgame') return {mult:0, kind:'saysgame', label:'YHANDOR SAYS!'}; if (t === 'clawgame') return {mult:0, kind:'clawgame', label:'CLAW MACHINE!'}; if (t === 'vaultgame') return {mult:0, kind:'vaultgame', label:'THE GOLDEN VAULT!'}; if (t === 'riftgame') return {mult:0, kind:'riftgame', label:'THE RIFT!'}; if (t === 'bossgame') return {mult:0, kind:'bossgame', label:'BOSS RAID!'}; if (t === 'minigame') return {mult:0, kind:'minigame', label:'MINIGAME!'}; if (t === 'rush') return {mult:0, kind:'rush', label:'EMOTE RUSH!'}; if (t === 'pushergame') return {mult:0, kind:'pushergame', label:'COIN PUSHER!'}; return {mult:TIERS[t].x, kind: t === 'jackpot' ? 'jack' : 'win', label: t === 'jackpot' ? 'JACKPOT!' : t === 'mythic' ? '3 MYTHIC!!!' : t === 'legendary' ? '3 LEGENDARY!!' : '3 IN A ROW!', top: TOPT(t) ? t : ''}; }
   if (a === b || b === c || a === c){ const ps = a === b || a === c ? res[0] : res[1]; return {mult:PAIR_T[ps.tier] || PAIR_X, kind:'win', label:'PAIR!'}; }
   return {mult:0, kind:'lose', label:'NO LUCK'};
 }
@@ -4170,7 +4210,7 @@ function animate(result, mult, bet){
     const pat = SPIN_PATTERNS[pi], ord = pat.order, lastReel = ord[2];
     /* anticipation is about the first two reels to stop, whichever they are */
     const sbw = result.every(r => r.tier === 'superbonus'), mgw = sbw || result.every(r => r.tier === 'minigame') || result.every(r => r.tier === 'rush') || result.every(r => r.tier === 'pushergame');   // SUPER BONUS: wild too, and all three stop together   // the wild MINIGAME / EMOTE RUSH spin: long and crazy, no normal build-up
-    const isPush = result.every(r => r.tier === 'pushergame'), isWordOnly = result.every(r => r.tier === 'wordgame'), isSpam = result.every(r => r.tier === 'spamgame'), isPlk = result.every(r => r.tier === 'plinkogame'), isSays = result.every(r => r.tier === 'saysgame'), isClaw = result.every(r => r.tier === 'clawgame'), isVault = result.every(r => r.tier === 'vaultgame'), isRift = result.every(r => r.tier === 'riftgame'), isBoss = result.every(r => r.tier === 'bossgame'), isWord = isWordOnly || isSpam || isPlk || isSays || isClaw || isVault || isRift || isBoss;   // SECRET WORD / EMOTE SPAM!: their own slow landing, nothing else's
+    const isPush = result.every(r => r.tier === 'pushergame'), isWordOnly = result.every(r => r.tier === 'wordgame'), isSpam = result.every(r => r.tier === 'spamgame'), isPlk = result.every(r => r.tier === 'plinkogame'), isSplk = result.every(r => r.tier === 'splkgame'), isSays = result.every(r => r.tier === 'saysgame'), isClaw = result.every(r => r.tier === 'clawgame'), isVault = result.every(r => r.tier === 'vaultgame'), isRift = result.every(r => r.tier === 'riftgame'), isBoss = result.every(r => r.tier === 'bossgame'), isWord = isWordOnly || isSpam || isPlk || isSays || isClaw || isVault || isRift || isBoss;   // SECRET WORD / EMOTE SPAM!: their own slow landing, nothing else's
     const tease = !mgw && !isWord && result[ord[0]].name === result[ord[1]].name, jpTease = tease && result[ord[0]].tier === 'jackpot';
     /* a special symbol (SPIN TO WIN or JACKPOT) on the first reel to stop starts the build-up; the same one on the second reel cranks it up */
     const sp = result[ord[0]].tier, b1 = !mgw && (sp === 'bonus' || sp === 'jackpot' || sp === 'badge'), b2 = b1 && result[ord[1]].tier === sp, isJP = sp === 'jackpot';
@@ -4185,6 +4225,7 @@ function animate(result, mult, bet){
     let beat = 0, done = 0, stopped = 0;
     if (SPAM_FIRES.length) spamFiresOff(false);
     if (PLK_BOARDS.length) plinkoOff(false);
+    if (SPLK_REELS.length) splkReelsOff(false);
     if (CP_REELS.length) cpReelsOff(false);
     if (SAYS_REELS.length) saysOff(false);
     if (CLAW_REELS.length) clawOff(false);
@@ -4221,6 +4262,7 @@ function animate(result, mult, bet){
         if (isRift) riftAntic(n, i, ord, durs);   // THE RIFT: each landed reel cracks open onto deep space   // CLAW MACHINE: each landed reel becomes a tiny claw machine
         if (isSays) saysAntic(n, i, ord, durs);   // YHANDOR SAYS: each landed reel becomes a little four-pad machine
         if (isPush) cpAntic(n, i, ord, durs);   // COIN PUSHER: each landed reel becomes a little pusher cabinet
+        if (isSplk) splkAntic(n, i, ord, durs);   // SUPER PLINKO: each landed reel becomes a drop shaft falling forever
         if (isPlk) plinkoAntic(n, i, ord, durs);   // PLINKO: each landed reel becomes a glowing peg board   // EMOTE SPAM!: each landed reel goes pitch dark and catches fire
         if (n === 2) jpAlert(jpTease ? 2 : 0);
         if (n === 1 && b1 && isJP){ JPH.start(1, durs[ord[1]] - durs[ord[0]], [i]); }   /* the first JACKPOT symbol: the jackpot alert starts (its own show, not the bonus wheel's) */
@@ -4468,6 +4510,8 @@ function devCommand(cmd, arg, name, plat){
     const b = SYMS.find(x => x.tier === 'rush'); if (!b) return;
     rushLoad('twitch'); rushLoad('kick');
     devForce = () => [b, b, b]; ok('the next spin goes wild and starts an EMOTE RUSH');
+  } else if (cmd === 'superplinko' || cmd === 'splinko'){
+    devForce = () => [SPLK_SYM, SPLK_SYM, SPLK_SYM]; ok('the next spin lands SUPER PLINKO');
   } else if (cmd === 'pusher' || cmd === 'coinpusher'){
     devForce = () => [PUSH_SYM, PUSH_SYM, PUSH_SYM]; ok('the next spin goes wild and starts COIN PUSHER');
   } else if (cmd === 'word'){
@@ -5845,6 +5889,324 @@ async function plinkoCelebrate(){   /* all three: chips burst out of the reels i
 }
 
 /* ---------- 2. THE BOARD ---------- */
+/* ===================== SUPER PLINKO (DLC) =====================
+   Its own minigame symbol (a gold peg board with a flashing SUPER plate). It takes its turn in the minigame rotation
+   but only about half as often as the others, so it is harder to land than regular Plinko.
+   It takes over the WHOLE machine: a LONG 16-bit board that the camera scrolls down. 5 balls drop at once (one is GOLDEN and pays double).
+   On the way down: SPLITTER gems split a ball in two, SPINNING WHEELS bat balls around, and BASKETS catch balls for 1K-5K.
+   Bottom slots pay 10K-50K: YELLOW = Sparks, BLUE = XP. The middle BOSS GATE only opens for a split second: SUPER JACKPOT (50K Sparks AND 50K XP).
+   Every active player and the spinner win everything the balls land, times the multiplier. */
+const MG_SPLK = 'mg-super-plinko';
+const SPLK_SKIP = .5, SPLK_BALLS = 5, SPLK_JACK = 50000, SPLK_MAXB = 12;
+const SPLK_SLOTS = [50000, 25000, 15000, 10000, 0, 10000, 15000, 25000, 50000];   // 0 = the BOSS GATE in the middle
+const SPLK_KIND = ['s', 'x', 's', 'x', 'j', 'x', 's', 'x', 's'];                  // s = Sparks (yellow), x = XP (blue), j = jackpot (both)
+let splkForce = false, splkTestAuto = false, SPLK_REELS = [];
+const SPLK_SYM = {name:'SUPER PLINKO', url:'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges"><rect x="1" y="9" width="30" height="22" fill="#000000"/><rect x="2" y="10" width="28" height="20" fill="#ffd23a"/><rect x="3" y="11" width="26" height="18" fill="#8a5200"/><rect x="3" y="11" width="26" height="17" fill="#14062e"/><rect x="2" y="10" width="28" height="1" fill="#fff1a0"/><rect x="5" y="13" width="2" height="1" fill="#ffd23a"/><rect x="5" y="13" width="1" height="1" fill="#fff1a0"/><rect x="9" y="13" width="2" height="1" fill="#ffd23a"/><rect x="9" y="13" width="1" height="1" fill="#fff1a0"/><rect x="13" y="13" width="2" height="1" fill="#ffd23a"/><rect x="13" y="13" width="1" height="1" fill="#fff1a0"/><rect x="17" y="13" width="2" height="1" fill="#ffd23a"/><rect x="17" y="13" width="1" height="1" fill="#fff1a0"/><rect x="21" y="13" width="2" height="1" fill="#ffd23a"/><rect x="21" y="13" width="1" height="1" fill="#fff1a0"/><rect x="25" y="13" width="2" height="1" fill="#ffd23a"/><rect x="25" y="13" width="1" height="1" fill="#fff1a0"/><rect x="7" y="16" width="2" height="1" fill="#ffd23a"/><rect x="7" y="16" width="1" height="1" fill="#fff1a0"/><rect x="11" y="16" width="2" height="1" fill="#ffd23a"/><rect x="11" y="16" width="1" height="1" fill="#fff1a0"/><rect x="15" y="16" width="2" height="1" fill="#ffd23a"/><rect x="15" y="16" width="1" height="1" fill="#fff1a0"/><rect x="19" y="16" width="2" height="1" fill="#ffd23a"/><rect x="19" y="16" width="1" height="1" fill="#fff1a0"/><rect x="23" y="16" width="2" height="1" fill="#ffd23a"/><rect x="23" y="16" width="1" height="1" fill="#fff1a0"/><rect x="27" y="16" width="2" height="1" fill="#ffd23a"/><rect x="27" y="16" width="1" height="1" fill="#fff1a0"/><rect x="5" y="19" width="2" height="1" fill="#ffd23a"/><rect x="5" y="19" width="1" height="1" fill="#fff1a0"/><rect x="9" y="19" width="2" height="1" fill="#ffd23a"/><rect x="9" y="19" width="1" height="1" fill="#fff1a0"/><rect x="13" y="19" width="2" height="1" fill="#ffd23a"/><rect x="13" y="19" width="1" height="1" fill="#fff1a0"/><rect x="17" y="19" width="2" height="1" fill="#ffd23a"/><rect x="17" y="19" width="1" height="1" fill="#fff1a0"/><rect x="21" y="19" width="2" height="1" fill="#ffd23a"/><rect x="21" y="19" width="1" height="1" fill="#fff1a0"/><rect x="25" y="19" width="2" height="1" fill="#ffd23a"/><rect x="25" y="19" width="1" height="1" fill="#fff1a0"/><rect x="7" y="22" width="2" height="1" fill="#ffd23a"/><rect x="7" y="22" width="1" height="1" fill="#fff1a0"/><rect x="11" y="22" width="2" height="1" fill="#ffd23a"/><rect x="11" y="22" width="1" height="1" fill="#fff1a0"/><rect x="15" y="22" width="2" height="1" fill="#ffd23a"/><rect x="15" y="22" width="1" height="1" fill="#fff1a0"/><rect x="19" y="22" width="2" height="1" fill="#ffd23a"/><rect x="19" y="22" width="1" height="1" fill="#fff1a0"/><rect x="23" y="22" width="2" height="1" fill="#ffd23a"/><rect x="23" y="22" width="1" height="1" fill="#fff1a0"/><rect x="27" y="22" width="2" height="1" fill="#ffd23a"/><rect x="27" y="22" width="1" height="1" fill="#fff1a0"/><g fill="#ff3fd1"><rect x="9" y="16" width="2" height="1"/><rect x="21" y="19" width="2" height="1"/><rect x="13" y="22" width="2" height="1"/><animate attributeName="opacity" values="1;0;1;0;0" dur="1s" calcMode="discrete" repeatCount="indefinite"/></g><rect x="5" y="25" width="3" height="3" fill="#ffd23a"/><rect x="5" y="25" width="3" height="1" fill="#ffffff"/><rect x="5" y="25" width="1" height="3" fill="#14062e"/><rect x="8" y="25" width="3" height="3" fill="#3ab8ff"/><rect x="8" y="25" width="3" height="1" fill="#ffffff"/><rect x="8" y="25" width="1" height="3" fill="#14062e"/><rect x="11" y="25" width="3" height="3" fill="#ffd23a"/><rect x="11" y="25" width="3" height="1" fill="#ffffff"/><rect x="11" y="25" width="1" height="3" fill="#14062e"/><rect x="14" y="25" width="3" height="3" fill="#ff3fd1"/><rect x="14" y="25" width="3" height="1" fill="#ffffff"/><rect x="14" y="25" width="1" height="3" fill="#14062e"/><rect x="17" y="25" width="3" height="3" fill="#3ab8ff"/><rect x="17" y="25" width="3" height="1" fill="#ffffff"/><rect x="17" y="25" width="1" height="3" fill="#14062e"/><rect x="20" y="25" width="3" height="3" fill="#ffd23a"/><rect x="20" y="25" width="3" height="1" fill="#ffffff"/><rect x="20" y="25" width="1" height="3" fill="#14062e"/><rect x="23" y="25" width="3" height="3" fill="#3ab8ff"/><rect x="23" y="25" width="3" height="1" fill="#ffffff"/><rect x="23" y="25" width="1" height="3" fill="#14062e"/><rect x="26" y="25" width="1" height="3" fill="#14062e"/><rect x="3" y="28" width="26" height="1" fill="#8a5200"/><g><animateTransform attributeName="transform" type="translate" values="16,11;16,12;14,14;14,15;16,17;16,18;18,20;18,21;16,23;17,24;17,24;17,24" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/><rect x="0" y="-1" width="2" height="2" fill="#ffffff"/><rect x="-1" y="0" width="4" height="1" fill="#d0d8ff"/><rect x="0" y="1" width="2" height="1" fill="#5a6090"/></g><rect x="0" y="0" width="32" height="10" fill="#000000"/><rect x="1" y="1" width="30" height="8" fill="#ff3fd1"><animate attributeName="fill" values="#ff3fd1;#ff3fd1;#ff9a1a;#ff3fd1" dur=".8s" calcMode="discrete" repeatCount="indefinite"/></rect><rect x="2" y="2" width="28" height="6" fill="#2a0a3a"/><g fill="#ffffff"><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="15" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="22" y="2" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="24" y="2" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><animate attributeName="fill" values="#ffffff;#fff1a0;#ffffff;#ffffff" dur=".8s" calcMode="discrete" repeatCount="indefinite"/></g><g fill="#ffd23a"><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><animate attributeName="fill" values="#ffd23a;#ffd23a;#ffffff;#ffd23a" dur=".8s" calcMode="discrete" repeatCount="indefinite"/></g><g fill="#ffffff"><rect x="29" y="12" width="1" height="1"/><rect x="4" y="21" width="1" height="1"/><animate attributeName="opacity" values="1;0;0;1;0" dur="1.1s" calcMode="discrete" repeatCount="indefinite"/></g></svg>'), tier:'splkgame'};
+const SPLK_URL = SPLK_SYM.url;
+/* ---------- the build-up: each landed reel becomes a DROP SHAFT, falling forever past gold pegs ---------- */
+function splkShaft(reel){
+  const W = 24, H = 34, cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'spshaft'; reel.insertBefore(cv, reel.firstChild);
+  const g = cv.getContext('2d'); let alive = true, last = 0, rate = 1, off = 0, bx = 12, bv = .6, streak = [];
+  const step = t => {
+    if (!alive) return; requestAnimationFrame(step); if (t - last < 40) return; last = t;
+    off += 1.4 * rate; g.fillStyle = '#0a0318'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ffd23a'; g.fillRect(0, 0, 1, H); g.fillRect(W - 1, 0, 1, H); g.fillStyle = '#8a5200'; g.fillRect(1, 0, 1, H); g.fillRect(W - 2, 0, 1, H);
+    for (let r = -1; r < 9; r++){ const y = Math.round(r * 5 - (off % 10) + 10) - 5, sh = (Math.floor((off + r * 5) / 5) % 2) ? 3 : 0;   // the pegs rush up past the ball
+      for (let x = 4 + sh; x < W - 3; x += 6){ g.fillStyle = (r + Math.floor(off / 20)) % 4 === 0 && rate > 1.5 ? '#ff3fd1' : '#ffd23a'; g.fillRect(x, y, 2, 1); } }
+    if (Math.random() < .5 * rate) streak.push({x:3 + Math.random() * (W - 6), y:H, l:2 + Math.random() * 3 * rate});   // speed lines
+    g.fillStyle = 'rgba(255,241,160,.3)'; streak = streak.filter(s => { s.y -= 3 * rate; g.fillRect(Math.round(s.x), Math.round(s.y), 1, Math.round(s.l)); return s.y > -10; });
+    bx += bv * rate; if (bx < 5 || bx > W - 6){ bv = -bv; bx = Math.max(5, Math.min(W - 6, bx)); }
+    const y = 15 + Math.sin(t / 90) * 1.5;
+    g.fillStyle = '#8a5200'; g.fillRect(Math.round(bx) - 2, Math.round(y) - 1, 5, 3); g.fillRect(Math.round(bx) - 1, Math.round(y) - 2, 3, 5);
+    g.fillStyle = '#ffd23a'; g.fillRect(Math.round(bx) - 1, Math.round(y) - 1, 3, 3); g.fillStyle = '#ffffff'; g.fillRect(Math.round(bx) - 1, Math.round(y) - 1, 1, 1);
+    /* the SUPER plate stays on top */
+    g.fillStyle = '#000000'; g.fillRect(0, 0, W, 8); g.fillStyle = Math.floor(t / 200) % 2 ? '#ff9a1a' : '#ff3fd1'; g.fillRect(1, 0, W - 2, 7); g.fillStyle = '#2a0a3a'; g.fillRect(2, 1, W - 4, 5);
+    g.fillStyle = Math.floor(t / 200) % 2 ? '#ffffff' : '#ffd23a'; [[7, 4, 7, 1, 7], [5, 5, 5, 5, 7], [7, 5, 7, 4, 4], [7, 4, 6, 4, 7], [6, 5, 6, 5, 5]].forEach((L, k) => L.forEach((row, yy) => { for (let b = 0; b < 3; b++) if (row >> (2 - b) & 1) g.fillRect(3 + k * 4 + b, 1 + yy, 1, 1); }));
+  };
+  requestAnimationFrame(step);
+  return {reel, cv, set(r){ rate = r; }, stop(){ alive = false; cv.remove(); }};
+}
+function splkReelsOff(fade){
+  (splkAntic.T || []).forEach(clearTimeout); if (splkAntic.T) splkAntic.T.length = 0;
+  try { if (splkAntic.wh){ splkAntic.wh.stop(); splkAntic.wh = null; } } catch(e){}
+  const bs = SPLK_REELS; SPLK_REELS = [];
+  bs.forEach(b => { if (fade){ b.cv.style.opacity = '0'; setTimeout(() => { b.stop(); b.reel.classList.remove('spdark', 'spchase'); }, 450); } else { b.stop(); b.reel.classList.remove('spdark', 'spchase'); } });
+  if (!fade) reelEls.forEach(r => r.classList.remove('spdark', 'spchase'));
+}
+function splkWhistle(sec){   /* a falling-bomb whistle that sinks lower and lower */
+  try { const ac0 = ac(); if (!ac0 || muted || volume <= 0) return null; const ac1 = ac0; const o = ac1.createOscillator(), gn = ac1.createGain(), t = ac1.currentTime;
+    o.type = 'triangle'; o.frequency.setValueAtTime(2400, t); o.frequency.exponentialRampToValueAtTime(260, t + sec);
+    gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.05 * PK_GAIN, t + .2); gn.gain.setValueAtTime(.05 * PK_GAIN, t + sec - .05); gn.gain.linearRampToValueAtTime(0, t + sec);
+    o.connect(gn); gn.connect(master); o.start(t); o.stop(t + sec + .05);
+    return {stop(){ try { gn.gain.cancelScheduledValues(0); gn.gain.value = 0; o.stop(); } catch(e){} }}; } catch(e){ return null; }
+}
+function splkAntic(n, i, ord, durs){
+  const T = splkAntic.T || (splkAntic.T = []);
+  const shaft = (r, rate) => { let b = SPLK_REELS.find(x => x.reel === reelEls[r]); if (!b){ reelEls[r].classList.add('spdark'); b = splkShaft(reelEls[r]); SPLK_REELS.push(b); } b.set(rate); };
+  const drop = r => { if (VS.flash) reelEls[r].animate([{translate:'0 -16px'}, {translate:'0 6px'}, {translate:'0 -2px'}, {translate:'0 0'}], {duration:420, easing:'ease-in'}); };   // the reel DROPS into place
+  if (n === 1){
+    shaft(i, 1); drop(i);
+    try { tone(60, 0, .5, 'sine', .35, 35); noise(0, .2, .2, 900, 120); [24, 19, 12, 7, 0].forEach((v, k) => tone(hz(v + 12), k * .06, .12, 'square', .035)); } catch(e){}
+    let gap = 420; const tick = () => { try { tone(3000 + Math.random() * 600, 0, .03, 'square', .02); } catch(e){} gap = Math.max(150, gap * .95); T.push(setTimeout(tick, gap)); }; T.push(setTimeout(tick, 300));
+    DMD.show(el => ({hero:{top:[{t:'A GOLDEN BALL IS FALLING...', c:'#ffd23a'}], segs:[{t:'SUPER PLINKO?!', c:Math.floor(el / 120) % 2 ? '#ffd23a' : '#ff3fd1'}], sub:[{t:'TWO MORE SHAFTS...', c:'#ffffff'}], scale:Math.min(1, .45 + el / 300)}}), false);
+  } else if (n === 2){
+    T.forEach(clearTimeout); T.length = 0;
+    shaft(ord[0], 2); shaft(i, 2); drop(i);
+    try { tone(55, 0, .5, 'sine', .38, 32); noise(0, .2, .22, 900, 120); } catch(e){}
+    reelEls[ord[2]].classList.add('spchase');   // the last reel: gold and pink lights race around it
+    const len = Math.max(.8, (durs[ord[2]] - durs[ord[1]]) / 1000);
+    splkAntic.wh = splkWhistle(len);   // the whistle falls the whole time the last reel spins
+    let gap = 240; const tick = () => { try { tone(2600 + Math.random() * 900, 0, .025, 'square', .022); } catch(e){} gap = Math.max(70, gap * .92); T.push(setTimeout(tick, gap)); }; tick();
+    setTimeout(() => DMD.show(el => ({hero:{top:[{t:'IT IS STILL FALLING...', c:(el % 200) < 100 ? '#ffd23a' : '#ff3fd1'}], segs:[{t:'LET IT DROP?!', c:(el % 160) < 80 ? '#ffffff' : '#ffd23a'}], sub:[{t:'ONE MORE...', c:'#3ab8ff'}], scale:1}}), false), 30);
+  } else {
+    T.forEach(clearTimeout); T.length = 0; try { if (splkAntic.wh){ splkAntic.wh.stop(); splkAntic.wh = null; } } catch(e){}
+    ord.forEach(r => shaft(r, 3)); drop(i);
+    reelEls.forEach(r => r.classList.remove('spchase'));
+  }
+}
+async function splkCelebrate(){   /* all three: the shafts hit the bottom, BOOM, gold everywhere */
+  const mach = $('#machine'), sl = ms => new Promise(r => setTimeout(r, ms));
+  SPLK_REELS.forEach(b => b.set(5));
+  try { noise(0, .5, .35, 500, 60); tone(45, 0, .8, 'sine', .45, 28); [0, 4, 7, 12, 16, 19, 24].forEach((n, k) => tone(hz(n + 12), .25 + k * .07, .35, 'square', .05)); } catch(e){}
+  if (VS.flash){
+    mach.animate([{filter:'brightness(2.4) saturate(1.5)', translate:'0 8px'}, {filter:'brightness(1.4)', translate:'0 -4px'}, {filter:'brightness(1)', translate:'0 0'}], {duration:700, easing:'ease-out'});
+    reelEls.forEach((r, j) => r.animate([{scale:'1'}, {scale:'1.15'}, {scale:'1'}], {duration:500, delay:j * 100}));
+  }
+  try { burst(160, ['#ffd23a', '#fff1a0', '#ff3fd1', '#3ab8ff', '#ffffff']); } catch(e){}
+  DMD.show(el => ({hero:{top:[{t:'5 BALLS. ONE LONG DROP.', c:'#3ab8ff'}], segs:[{t:'SUPER PLINKO!', c:Math.floor(el / 100) % 2 ? '#ffd23a' : '#ffffff'}], sub:[{t:'HIT THE BOSS GATE!', c:'#ff3fd1'}], scale:Math.min(1, .5 + el / 260)}}), false);
+  await sl(1900);
+  splkReelsOff(true); await sl(400);
+}
+async function superPlinko(job, mult){
+  const plat = job.plat === 'kick' || job.plat === 'twitch' ? job.plat : (S.platform === 'kick' ? 'kick' : 'twitch');
+  return superPlinkoRun(job, plat, mult && mult.x > 1 ? mult.x : 1, [...new Set([plat].concat(['twitch', 'kick'].filter(p => S.socks[p])))]);
+}
+/* the board and its physics (no drawing), so the odds can be checked on their own. WH = the whole board's height (it is much taller than the screen) */
+function splkBoard(W, WH){
+  const NS = SPLK_SLOTS.length, SW = Math.floor((W - 16) / NS), BX = Math.floor((W - SW * NS) / 2), BR = BX + SW * NS;
+  const SLOTH = 26, SLOTY = WH - SLOTH - 3, PTOP = 22, PS = SW / 2, ROWH = 8, ROWS = Math.floor((SLOTY - 8 - PTOP) / ROWH) + 1;
+  const MIDI = (NS - 1) / 2, CX = BX + SW * NS / 2, span = BR - BX;
+  const at = (fx, fy) => ({x:Math.round(BX + span * fx), y:PTOP + Math.round((ROWS - 1) * fy) * ROWH});
+  /* baskets (1K-5K), spinners and splitters, spread down the long board */
+  const pockets = [[.2, .14, 1000, 's'], [.8, .14, 1000, 'x'], [.5, .26, 2000, 'x'], [.1, .36, 3000, 's'], [.9, .36, 3000, 'x'], [.35, .5, 2000, 's'], [.65, .5, 2000, 'x'],
+    [.18, .66, 5000, 'x'], [.82, .66, 5000, 's'], [.5, .78, 3000, 's'], [.3, .9, 1000, 'x'], [.7, .9, 1000, 's']].map(([fx, fy, v, k]) => { const p = at(fx, fy); return {x:p.x, y:p.y + 3, v, k, lit:0}; });
+  const wheels = [[.3, .2, .05], [.72, .3, -.06], [.25, .58, -.055], [.75, .72, .06], [.5, .42, .07]].map(([fx, fy, w]) => { const p = at(fx, fy); return {x:p.x, y:p.y + 4, L:9, a:Math.random() * 6.28, w}; });
+  const splits = [[.4, .07], [.62, .16], [.12, .5], [.88, .5]].map(([fx, fy]) => { const p = at(fx, fy); return {x:p.x, y:p.y + 4, lit:0}; });
+  const clear = (x, y, r) => pockets.some(p => Math.abs(p.x - x) < 9 && Math.abs(p.y - y) < 7) || wheels.some(w => Math.hypot(w.x - x, w.y - y) < w.L + 4) || splits.some(s => Math.hypot(s.x - x, s.y - y) < 6);
+  const rows = [];
+  for (let r = 0; r < ROWS; r++){ const off = r % 2 ? PS / 2 : 0, y = PTOP + r * ROWH, row = [];
+    for (let x = BX + off + PS / 2; x < BR - 2; x += PS){ if (clear(x, y)) continue; row.push({x, y, hit:0}); } rows.push(row); }
+  const rims = []; pockets.forEach(p => { rims.push({x:p.x - 5, y:p.y - 1, hit:0}); rims.push({x:p.x + 5, y:p.y - 1, hit:0}); });   // the basket rims bounce
+  const slotX = i => BX + i * SW + SW / 2;
+  const bump = (b, p) => { const dx = b.x - p.x, dy = b.y - p.y, d2 = dx * dx + dy * dy; if (d2 < 7.3 && d2 > .0001){ const dd = Math.sqrt(d2), nx = dx / dd, ny = dy / dd, dot = b.vx * nx + b.vy * ny;
+      if (dot < 0){ b.vx -= 1.55 * dot * nx; b.vy -= 1.55 * dot * ny; b.vx += (Math.random() - .5) * .7; b.vy *= .62; p.hit = 1; b.clink = 1; }
+      b.x = p.x + nx * 2.71; b.y = p.y + ny * 2.71; } };
+  const tick = dt => wheels.forEach(w => { w.a += w.w * dt; });
+  /* one step of one ball: returns null, {pocket:p}, {split:s} or {slot:i} */
+  const step = (b, d, gateOpen) => {
+    b.vy += .09 * d; if (b.y < SLOTY) b.vx += (CX - b.x) * .00045 * d;   // a light pull to the middle: the edges are hard to land
+    b.x += b.vx * d; b.y += b.vy * d; b.vx *= .995;
+    if (b.x < BX + 2){ b.x = BX + 2; b.vx = Math.abs(b.vx) * .6; } if (b.x > BR - 2){ b.x = BR - 2; b.vx = -Math.abs(b.vx) * .6; }
+    const r = Math.round((b.y - PTOP) / ROWH); for (let k = r - 1; k <= r + 1; k++) if (rows[k]) for (const p of rows[k]) bump(b, p);
+    for (const p of rims) if (Math.abs(p.y - b.y) < 4) bump(b, p);
+    for (const w of wheels){ if (Math.abs(w.y - b.y) > w.L + 3) continue;   // a spinning bar bats the ball
+      const ux = Math.cos(w.a), uy = Math.sin(w.a), dx = b.x - w.x, dy = b.y - w.y, t = Math.max(-w.L, Math.min(w.L, dx * ux + dy * uy)), qx = w.x + ux * t, qy = w.y + uy * t;
+      const ex = b.x - qx, ey = b.y - qy, dist = Math.hypot(ex, ey);
+      if (dist < 2.6 && dist > .0001){ const nx = ex / dist, ny = ey / dist, sx = -uy * w.w * t, sy = ux * w.w * t, rvx = b.vx - sx, rvy = b.vy - sy, dot = rvx * nx + rvy * ny;
+        b.x = qx + nx * 2.6; b.y = qy + ny * 2.6;
+        if (dot < 0){ b.vx = rvx - 1.7 * dot * nx + sx * .9; b.vy = rvy - 1.7 * dot * ny + sy * .9; const sp = Math.hypot(b.vx, b.vy); if (sp > 3.2){ b.vx *= 3.2 / sp; b.vy *= 3.2 / sp; } b.whack = 1; } } }
+    for (const s of splits) if (!b.used.has(s) && Math.abs(b.x - s.x) < 4 && Math.abs(b.y - s.y) < 4){ b.used.add(s); return {split:s}; }
+    for (const p of pockets) if (b.vy > 0 && Math.abs(b.x - p.x) < 3.3 && b.y > p.y - 2 && b.y < p.y + 2){ b.x = p.x; b.y = p.y + 1; return {pocket:p}; }
+    if (b.y >= SLOTY + 2){ const i = Math.max(0, Math.min(NS - 1, Math.floor((b.x - BX) / SW))), l = BX + i * SW + 3, rr = BX + (i + 1) * SW - 3;
+      if (b.x < l){ b.x = l; b.vx = Math.abs(b.vx) * .4; } if (b.x > rr){ b.x = rr; b.vx = -Math.abs(b.vx) * .4; }
+      if (i === MIDI && gateOpen <= .5 && b.y < SLOTY + 5){ b.x = slotX(MIDI + (Math.random() < .5 ? -1 : 1)); b.y = SLOTY + 4; b.vy = .5; b.vx = 0; b.clang = 1; }   // the gate is shut: it clangs into the slot next door
+      else if (b.y >= SLOTY + SLOTH - 5) return {slot:i}; }
+    return null; };
+  return {NS, SW, BX, BR, SLOTY, SLOTH, PTOP, ROWS, ROWH, MIDI, CX, rows, rims, pockets, wheels, splits, slotX, step, tick, WH};
+}
+const SPLK_GATE = t => { const cyc = t % 6000; return cyc > 5700 ? Math.min(1, (cyc - 5700) / 60) * (cyc > 5940 ? Math.max(0, (6000 - cyc) / 60) : 1) : 0; };   // the BOSS GATE: open about 0.3 s every 6 s
+function superPlinkoRun(job, plat, MX, plats){
+  const sayAll = m => plats.forEach(pl => sayResult(pl, 'always', m));
+  MX = MX > 1 ? MX : 1;
+  return new Promise(done => {
+    const mach = $('#machine');
+    const MW = mach.offsetWidth || 900, MH = mach.offsetHeight || 700;
+    const W = 240, H = Math.max(170, Math.min(400, Math.round(W * MH / MW))), HUD = 36, VH = H - HUD, WH = Math.max(700, Math.round(VH * 5));
+    const wrap = document.createElement('div'); wrap.id = 'spbox';
+    const DPR = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = Math.round(MW * DPR); cv.height = Math.round(MH * DPR);
+    wrap.appendChild(cv); mach.appendChild(wrap); void wrap.offsetWidth; wrap.classList.add('on');
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    const lo = document.createElement('canvas'); lo.width = W; lo.height = H; const c = lo.getContext('2d');
+    const T = [], later = (fn, ms) => T.push(setTimeout(() => { try { fn(); } catch(e){ console.error('SUPER PLINKO', e); } }, ms));
+    const fmt = n => Math.round(n).toLocaleString('en-US'), kf = n => n >= 1000 ? (n / 1000) + 'K' : String(n);
+    let cam = 0;   // the camera: the world y at the top of the view
+    const px = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+    const wpx = (x, y, w, h, col) => { const sy = y - cam + HUD; if (sy + h < HUD || sy > H) return; px(x, sy, w, h, col); };   // drawn in the world (scrolls)
+    const text = (s, x, y, sc, col, sh, P) => { P = P || px; s = String(s).toUpperCase(); let ox = Math.round(x); y = Math.round(y);
+      for (const ch of s){ const gl = CPF[ch] || CPF['?'];
+        if (ch !== ' '){ if (sh) for (let r = 0; r < 7; r++) for (let b = 0; b < 5; b++) if (gl[r] >> (4 - b) & 1) P(ox + b * sc + Math.max(1, sc / 2), y + r * sc + Math.max(1, sc / 2), sc, sc, sh);
+          for (let r = 0; r < 7; r++) for (let b = 0; b < 5; b++) if (gl[r] >> (4 - b) & 1) P(ox + b * sc, y + r * sc, sc, sc, typeof col === 'function' ? col(r) : col); }
+        ox += 6 * sc; } };
+    const tw = (s, sc) => String(s).length * 6 * sc - sc;
+    const ctext = (s, cx, y, sc, col, sh) => text(s, cx - tw(s, sc) / 2, y, sc, col, sh);
+    const wtext = (s, cx, y, sc, col, sh) => text(s, cx - tw(s, sc) / 2, y, sc, col, sh, wpx);
+    const GOLD = r => r < 2 ? '#fff1a0' : r < 4 ? '#ffd23a' : '#ff9a1a', HOT = r => r < 2 ? '#ffffff' : r < 4 ? '#ff7ae0' : '#ff3ad8', CYAN = r => r < 2 ? '#e8ffff' : r < 4 ? '#3af0ff' : '#1e8bff';
+    const YC = {hi:'#fff1a0', mid:'#ffd23a', lo:'#c07a00', dk:'#3a2400'}, BC = {hi:'#d8fbff', mid:'#3ab8ff', lo:'#1a5ac0', dk:'#06183a'};
+    const KC = k => k === 's' ? YC : BC;
+    const B = splkBoard(W, WH), {NS, SW, BX, BR, SLOTY, SLOTH, MIDI} = B;
+    /* ---------- state ---------- */
+    const balls = [], pops = [], sparks = [];
+    const tot = {s:0, x:0};
+    let phase = 'intro', count = 3, flash = 0, flashC = '255,240,180', shake = 0, banner = null, t0 = performance.now(), gateT = 0, gateOpen = 0, jack = 0, over = false, splitN = 0;
+    const slotLit = new Array(NS).fill(0);
+    const pop = (s, x, y, col, big) => pops.push({s, x, y, t:performance.now(), col, big});
+    const spray = (x, y, n, cols, f) => { for (let s = 0; s < n; s++) sparks.push({x, y, vx:(Math.random() - .5) * 2.4 * (f || 1), vy:-Math.random() * 2.6 * (f || 1) - .3, l:28 + Math.random() * 26, c:cols[s % cols.length]}); };
+    const settle = (b, r) => {
+      if (r.split){ if (balls.length >= SPLK_MAXB) return; const s = r.split; s.lit = 1; splitN++;
+        const twin = {x:b.x + 1, y:b.y, vx:1, vy:b.vy, gold:b.gold, done:false, trail:[], used:new Set(b.used)}; b.vx = -1; b.x -= 1; balls.push(twin);
+        pop('SPLIT!', s.x, s.y - 8, HOT, false); spray(s.x, s.y, 24, ['#ff3fd1', '#ffffff', '#3af0ff']); flash = .25; flashC = '255,120,230';
+        try { tone(1800, 0, .06, 'square', .05); tone(2700, .05, .08, 'square', .05); } catch(e){} return; }
+      b.done = true; const m = (b.gold ? 2 : 1) * MX;
+      if (r.pocket){ const p = r.pocket, v = p.v * m; tot[p.k] += v; p.lit = 1; b.inPocket = 1;
+        pop('+' + fmt(v) + (p.k === 's' ? '' : ' XP'), p.x, p.y - 8, p.k === 's' ? GOLD : CYAN, false); spray(p.x, p.y, 16, p.k === 's' ? ['#ffd23a', '#fff1a0'] : ['#3ab8ff', '#d8fbff']);
+        try { [0, 7, 12].forEach((n, k) => tone(hz(n + 24), k * .04, .12, 'square', .04)); } catch(e){} return; }
+      const i = r.slot; slotLit[i] = 1;
+      if (i === MIDI){ const v = SPLK_JACK * m; tot.s += v; tot.x += v; jack++;
+        pop('SUPER JACKPOT!', B.slotX(i), SLOTY - 16, HOT, true); pop('+' + fmt(v) + ' + ' + fmt(v) + ' XP', B.slotX(i), SLOTY - 4, GOLD, false);
+        flash = 1; flashC = '255,220,120'; shake = 8; spray(B.slotX(i), SLOTY, 100, ['#ffd23a', '#ff3ad8', '#3ab8ff', '#ffffff'], 1.8);
+        try { [0, 4, 7, 12, 16, 19, 24].forEach((n, k) => tone(hz(n + 14), k * .07, .4, 'square', .06)); noise(0, .6, .3, 3000, 400); burst(160, ['#ffd23a', '#ff3ad8', '#3af0ff', '#ffffff']); } catch(e){}
+        DMD.show(el => [[{t:'SUPER JACKPOT!!!', c:(el % 200) < 100 ? '#ffd23a' : '#ff3ad8'}], [{t:'THROUGH THE BOSS GATE!', c:DMD.GN}]], true); return; }
+      const k = SPLK_KIND[i], v = SPLK_SLOTS[i] * m, big = SPLK_SLOTS[i] >= 25000; tot[k] += v;
+      pop('+' + fmt(v) + (k === 's' ? '' : ' XP'), B.slotX(i), SLOTY - 6, k === 's' ? GOLD : CYAN, big);
+      spray(B.slotX(i), SLOTY, big ? 60 : 20, k === 's' ? ['#ffd23a', '#fff1a0', '#ffffff'] : ['#3ab8ff', '#d8fbff', '#ffffff'], big ? 1.6 : 1);
+      flash = big ? .7 : .25; shake = big ? 5 : 2;
+      try { if (big) [0, 4, 7, 12, 16].forEach((n, kk) => tone(hz(n + 19), kk * .05, .25, 'square', .05)); else [0, 7].forEach((n, kk) => tone(hz(n + 21), kk * .05, .12, 'square', .04)); } catch(e){}
+    };
+    /* the 5 balls wait in the chute at the top, then all drop at once */
+    const gi = Math.floor(Math.random() * SPLK_BALLS);
+    for (let k = 0; k < SPLK_BALLS; k++) balls.push({x:B.CX + (k - (SPLK_BALLS - 1) / 2) * 9, y:8, vx:0, vy:0, gold:k === gi, done:false, trail:[], used:new Set(), wait:true});
+    const release = () => { phase = 'drop'; balls.forEach(b => { b.wait = false; b.vx = (Math.random() - .5) * .6; });
+      flash = .5; shake = 3; try { noise(0, .3, .25, 1200, 200); [0, 4, 7, 12].forEach((n, k) => tone(hz(n + 16), k * .05, .2, 'square', .05)); } catch(e){}
+      DMD.show(el => [[{t:'SUPER PLINKO!', c:(el % 300) < 150 ? '#ffd23a' : DMD.WH}], [{t:'5 BALLS ARE DROPPING...', c:DMD.BASE}]], true); };
+    /* ---------- physics ---------- */
+    let lastClink = 0;
+    const physics = dt => {
+      B.tick(dt);
+      for (let bi = 0; bi < balls.length; bi++){ const b = balls[bi]; if (b.done || b.wait) continue;
+        for (let st = 0; st < 3; st++){ const r = B.step(b, dt / 3, gateOpen);
+          if (b.clink){ b.clink = 0; const nw = performance.now(); if (nw - lastClink > 45 && Math.random() < .4){ lastClink = nw; try { tone(2000 + Math.random() * 1200, 0, .02, 'square', .013); } catch(e){} } }
+          if (b.whack){ b.whack = 0; try { tone(420 + Math.random() * 200, 0, .05, 'sawtooth', .04); } catch(e){} }
+          if (b.clang){ b.clang = 0; slotLit[MIDI] = .7; try { tone(260, 0, .08, 'square', .05); } catch(e){} }
+          if (r){ settle(b, r); if (b.done) break; } }
+        b.trail.push([b.x, b.y]); if (b.trail.length > 6) b.trail.shift(); }
+    };
+    /* ---------- drawing ---------- */
+    const stars = []; for (let i = 0; i < 260; i++) stars.push({x:Math.floor(Math.random() * W), y:Math.floor(Math.random() * WH), c:['#2a1a5a', '#3a2a7a', '#6a4aa8'][i % 3]});
+    const ball = (x, y, gold) => { x = Math.round(x); y = Math.round(y); const o = gold ? ['#8a5200', '#ffc83a', '#fff1a0'] : ['#5a6090', '#d0d8ff', '#ffffff'];
+      wpx(x - 1, y - 2, 3, 1, o[0]); wpx(x - 2, y - 1, 5, 3, o[0]); wpx(x - 1, y + 2, 3, 1, o[0]); wpx(x - 1, y - 1, 3, 3, o[1]); wpx(x - 1, y - 1, 1, 1, o[2]); };
+    const bolt = (x, y, col, P) => { P = P || px; P(x + 2, y, 2, 1, col); P(x + 1, y + 1, 2, 1, col); P(x, y + 2, 5, 1, col); P(x + 2, y + 3, 2, 1, col); P(x + 1, y + 4, 2, 1, col); };   // a little lightning bolt = Sparks
+    const draw = now => {
+      const el = now - t0; c.clearRect(0, 0, W, H);
+      /* the world */
+      c.fillStyle = '#07021a'; c.fillRect(0, HUD, W, VH);
+      for (const s of stars) wpx(s.x, s.y, 1, 1, s.c);
+      wpx(BX - 3, 0, BR - BX + 6, WH, '#0a0418'); wpx(BX - 4, 0, 1, WH, '#ffd23a'); wpx(BR + 3, 0, 1, WH, '#ffd23a'); wpx(BX - 3, 0, 1, WH, '#3a2a7a'); wpx(BR + 2, 0, 1, WH, '#3a2a7a');
+      for (let y = 40; y < WH - 40; y += 60){ wpx(BX - 6, y, 2, 2, Math.floor(el / 200 + y / 60) % 2 ? '#ffd23a' : '#ff3fd1'); wpx(BR + 5, y, 2, 2, Math.floor(el / 200 + y / 60) % 2 ? '#ff3fd1' : '#ffd23a'); }   // rail lights
+      /* the chute at the top */
+      wpx(BX, 14, BR - BX, 2, '#6a4aa8'); wpx(BX, 14, BR - BX, 1, '#b0a0e0');
+      const lo0 = Math.floor((cam - 4) / B.ROWH) - 1, hi0 = Math.ceil((cam + VH) / B.ROWH) + 1;
+      for (let r = Math.max(0, lo0); r < Math.min(B.ROWS, hi0); r++) for (const p of B.rows[r]){ const hc = p.hit > .1; wpx(p.x - 1, p.y - 1, 2, 2, hc ? '#ffffff' : '#c08a20'); wpx(p.x - 1, p.y - 1, 1, 1, hc ? '#ffffff' : '#ffe680'); p.hit = Math.max(0, p.hit - .06); }
+      for (const p of B.pockets){ if (p.y < cam - 20 || p.y > cam + VH + 20) continue; const K = KC(p.k), on = p.lit > .1;   // baskets
+        wpx(p.x - 6, p.y - 2, 2, 6, K.lo); wpx(p.x + 5, p.y - 2, 2, 6, K.lo); wpx(p.x - 6, p.y + 3, 13, 2, K.lo);
+        wpx(p.x - 4, p.y - 1, 9, 4, on ? K.hi : K.dk); wpx(p.x - 6, p.y - 3, 2, 1, K.hi); wpx(p.x + 5, p.y - 3, 2, 1, K.hi);
+        wtext(kf(p.v), p.x + 1, p.y + 7, 1, on ? '#ffffff' : (p.k === 's' ? GOLD : CYAN)); p.lit = Math.max(0, p.lit - .02); }
+      for (const w of B.wheels){ if (w.y < cam - 20 || w.y > cam + VH + 20) continue;   // spinning wheels
+        for (let t = -w.L; t <= w.L; t += .5){ const x = w.x + Math.cos(w.a) * t, y = w.y + Math.sin(w.a) * t; wpx(x - .5, y - .5, 2, 2, Math.abs(t) > w.L - 2 ? '#ffffff' : '#ff3fd1'); }
+        for (let t = -w.L * .7; t <= w.L * .7; t += .7){ const x = w.x + Math.cos(w.a + 1.5708) * t, y = w.y + Math.sin(w.a + 1.5708) * t; wpx(x - .5, y - .5, 1, 1, 'rgba(255,63,209,.35)'); }
+        wpx(w.x - 2, w.y - 2, 4, 4, '#3af0ff'); wpx(w.x - 1, w.y - 1, 2, 2, '#ffffff'); }
+      for (const s of B.splits){ if (s.y < cam - 20 || s.y > cam + VH + 20) continue; const on = s.lit > .1, f = Math.floor(el / 140) % 2;   // splitter gems
+        const col = on ? '#ffffff' : f ? '#ff3fd1' : '#b05aff';
+        wpx(s.x, s.y - 3, 1, 1, col); wpx(s.x - 1, s.y - 2, 3, 1, col); wpx(s.x - 2, s.y - 1, 5, 2, col); wpx(s.x - 1, s.y + 1, 3, 1, col); wpx(s.x, s.y + 2, 1, 1, col); wpx(s.x - 1, s.y - 1, 1, 1, '#ffffff');
+        wtext('SPLIT', s.x + 1, s.y + 5, 1, on ? '#ffffff' : 'rgba(255,140,230,.75)'); s.lit = Math.max(0, s.lit - .02); }
+      /* the slots at the very bottom */
+      for (let i = 0; i < NS; i++){ const x = BX + i * SW, k = SPLK_KIND[i], lit = slotLit[i] > .1;
+        if (i === MIDI){ const open = gateOpen > .5, fl = Math.floor(el / 90) % 2;
+          wpx(x + 1, SLOTY, SW - 1, SLOTH, '#2a0630'); wpx(x + 2, SLOTY + 6, SW - 3, SLOTH - 8, lit ? '#ffffff' : open ? (fl ? '#ff3ad8' : '#ffd23a') : '#4a0a4a');
+          const o = Math.round((SW - 3) / 2 * gateOpen), half = (SW - 3) / 2 - o;
+          wpx(x + 2, SLOTY, half, 4, '#e0e6ff'); wpx(x + SW - 1 - half, SLOTY, half, 4, '#e0e6ff'); wpx(x + 2, SLOTY + 3, half, 1, '#7a80a8'); wpx(x + SW - 1 - half, SLOTY + 3, half, 1, '#7a80a8');
+          wtext('BOSS', x + SW / 2 + 1, SLOTY + 8, 1, open ? '#ffffff' : HOT); wtext(open ? 'OPEN' : 'GATE', x + SW / 2 + 1, SLOTY + 17, 1, open ? '#5dff8a' : '#ff9ad8');
+        } else { const K = KC(k);
+          wpx(x + 1, SLOTY, SW - 1, SLOTH, K.dk); wpx(x + 2, SLOTY + 2, SW - 3, SLOTH - 3, lit ? K.hi : K.lo); wpx(x + 2, SLOTY + 2, SW - 3, 2, lit ? '#ffffff' : K.mid); wpx(x + 2, SLOTY + SLOTH - 3, SW - 3, 2, K.dk);
+          wtext(kf(SPLK_SLOTS[i]), x + SW / 2 + 1, SLOTY + 6, 1, '#ffffff', K.dk);
+          if (k === 's') bolt(x + SW / 2 - 2, SLOTY + 16, lit ? '#ffffff' : YC.hi, wpx); else wtext('XP', x + SW / 2 + 1, SLOTY + 15, 1, lit ? '#ffffff' : BC.hi); }
+        slotLit[i] = Math.max(0, slotLit[i] - .02); }
+      for (let i = 0; i <= NS; i++){ const x = BX + i * SW; wpx(x, SLOTY - 3, 1, SLOTH + 3, '#c8d0f0'); wpx(x - 1, SLOTY - 4, 3, 2, '#ffffff'); }
+      wpx(BX - 3, WH - 3, BR - BX + 6, 3, '#ffd23a'); wpx(BX - 3, WH - 3, BR - BX + 6, 1, '#fff1a0');
+      /* balls */
+      for (const b of balls){ b.trail.forEach(([tx, ty], k) => wpx(tx, ty, 1, 1, b.gold ? 'rgba(255,210,58,' + (k / 10) + ')' : 'rgba(200,210,255,' + (k / 12) + ')')); ball(b.x, b.y, b.gold); }
+      for (const s of sparks) wpx(s.x, s.y, 1, 1, s.c);
+      for (let i = pops.length - 1; i >= 0; i--){ const p = pops[i], a = (now - p.t) / 1300; if (a > 1){ pops.splice(i, 1); continue; }
+        const sc = p.big ? 2 : 1, s = p.s, x = Math.max(2, Math.min(W - tw(s, sc) - 2, p.x - tw(s, sc) / 2)); text(s, x, p.y - a * 16 - 4, sc, p.col, '#1a0430', wpx); }
+      /* depth meter on the right: where every ball is on the long board */
+      const mx = W - 4, my = HUD + 4, mh = VH - 8; px(mx, my, 2, mh, '#1c0c3e'); px(mx, my + Math.round(cam / WH * mh), 2, Math.max(2, Math.round(VH / WH * mh)), '#3a2a7a');
+      for (const b of balls) px(mx - 1, my + Math.round(Math.min(1, b.y / WH) * mh), 4, 1, b.gold ? '#ffd23a' : '#ffffff');
+      /* the HUD (does not scroll) */
+      px(0, 0, W, HUD, '#0c0420'); px(0, HUD - 1, W, 1, '#ffd23a');
+      for (let i = 0; i < W / 4; i++){ const on = (i + Math.floor(el / 90)) % 3 === 0; px(2 + i * 4, 1, 2, 1, on ? '#ffe86a' : '#7a3a00'); }
+      ctext('SUPER PLINKO', W / 2, 4, 2, Math.floor(el / 300) % 2 ? GOLD : HOT, '#3a0a5a');
+      const iy = 24, live = balls.filter(b => !b.done).length;
+      text(phase === 'intro' ? 'BALLS ' + balls.length : live ? 'BALLS ' + live + '/' + balls.length : 'ALL IN!', BX, iy, 1, splitN ? HOT : '#ffffff');
+      const sx = W / 2 - 4; bolt(sx - 8, iy + 1, '#ffd23a'); text(fmt(tot.s), sx, iy, 1, GOLD);
+      const xs = fmt(tot.x) + ' XP'; text(xs, BR - tw(xs, 1), iy, 1, CYAN);
+      if (MX > 1) text('X' + MX, sx + tw(fmt(tot.s), 1) + 6, iy, 1, '#ff3ad8');
+      if (phase === 'intro'){ const s = count > 0 ? String(count) : 'DROP!'; ctext(s, W / 2, HUD + 26, 3, count > 0 ? '#ffffff' : GOLD, '#3a0a5a'); ctext('1 GOLDEN BALL PAYS X2', W / 2, HUD + 52, 1, GOLD); }
+      if (banner){ const a = Math.min(1, (now - banner.t) / 220), y0 = Math.round(HUD + VH / 2 - banner.h / 2);
+        c.globalAlpha = a; px(0, y0, W, banner.h, 'rgba(8,2,24,.92)'); px(0, y0, W, 2, '#ffd23a'); px(0, y0 + banner.h - 2, W, 2, '#ff3ad8');
+        banner.lines.forEach(l => ctext(l.s, W / 2, y0 + l.y, l.sc, l.col, l.sh || '#3a0a5a')); c.globalAlpha = 1; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      const sk = shake > .1 ? (Math.random() - .5) * shake * DPR : 0;
+      g.drawImage(lo, 0, 0, W, H, sk, sk, cv.width, cv.height);
+      if (flash > .01){ g.fillStyle = 'rgba(' + flashC + ',' + (flash * .5) + ')'; g.fillRect(0, 0, cv.width, cv.height); }
+    };
+    let last = performance.now(), alive = true;
+    const loop = now => {
+      if (!alive) return; const dt = Math.min(3, (now - last) / 16.7); last = now;
+      gateT += dt * 16.7; gateOpen = SPLK_GATE(gateT);
+      physics(dt);
+      /* the camera follows the lowest ball that is still falling (it ends on the slots) */
+      const fall = balls.filter(b => !b.done && !b.wait), lead = fall.length ? Math.max(...fall.map(b => b.y)) : (phase === 'intro' ? 0 : WH);
+      const want = Math.max(0, Math.min(WH - VH, lead - VH * .55)); cam += (want - cam) * Math.min(1, .06 * dt);
+      for (let i = sparks.length - 1; i >= 0; i--){ const s = sparks[i]; s.vy += .08 * dt; s.x += s.vx * dt; s.y += s.vy * dt; if ((s.l -= dt) <= 0) sparks.splice(i, 1); }
+      flash = Math.max(0, flash - .035 * dt); shake = Math.max(0, shake - .1 * dt);
+      draw(now); requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    const cleanup = () => { alive = false; T.forEach(clearTimeout); splkTestAuto = false; wrap.classList.remove('on'); wrap.classList.add('off'); setTimeout(() => wrap.remove(), 450); };
+    /* ---------- the show ---------- */
+    sayAll('SUPER PLINKO!!! 5 balls drop at once down a LONG board (one is GOLDEN and pays double). Split gems split balls in two, spinning wheels knock them around, baskets pay 1K-5K, and the bottom pays 10K-50K (yellow ' + CUR() + ', blue XP). The BOSS GATE in the middle pays the SUPER JACKPOT: ' + fmt(SPLK_JACK * MX) + ' ' + CUR() + ' AND ' + fmt(SPLK_JACK * MX) + ' XP! Every active player wins it all.');
+    DMD.show(el => [[{t:'SUPER PLINKO!', c:(el % 300) < 150 ? '#ffd23a' : DMD.WH}], [{t:'5 BALLS. GET READY...', c:DMD.BASE}]], true);
+    [1200, 2000, 2800].forEach((ms, k) => later(() => { count = 2 - k; try { tone(k === 2 ? 1320 : 660, 0, .12, 'square', .05); } catch(e){} if (count === 0) release(); }, ms));
+    const finish = () => {
+      if (over) return; over = true;
+      const win = new Map(); const su = user(job.name, plat); if (su) win.set(su, 1);
+      activePlayers().forEach(u => win.set(u, 1));
+      win.forEach((v, u) => { if (tot.s > 0){ spAdd(u, tot.s); spkTouch(u); } if (tot.x > 0) xpTo(u, tot.x); });
+      saveUsers(); renderLeaders();
+      const n = win.size, lines = [{s:jack ? 'SUPER JACKPOT!' : 'SUPER PLINKO!', col:jack ? HOT : GOLD, sc:3, y:6}];
+      lines.push({s:'+' + fmt(tot.s) + ' ' + CURU() + '   +' + fmt(tot.x) + ' XP', col:'#ffffff', sc:1, y:32});
+      lines.push({s:'FOR ' + n + ' PLAYER' + (n === 1 ? '' : 'S') + (MX > 1 ? ' (X' + MX + ')' : ''), col:CYAN, sc:1, y:43});
+      banner = {t:performance.now(), lines, h:56}; flash = .4; flashC = '255,240,180';
+      try { [0, 4, 7, 12, 16].forEach((nn, k) => tone(hz(nn + 14), k * .08, .3, 'square', .05)); burst(80, ['#ffd23a', '#ff3ad8', '#3af0ff', '#ffffff']); } catch(e){}
+      DMD.show(el => [[{t:'+' + fmt(tot.s) + ' ' + CURU() + ' +' + fmt(tot.x) + ' XP', c:(el % 400) < 200 ? '#ffd23a' : DMD.WH}], [{t:'FOR EVERY ACTIVE PLAYER (' + n + ')', c:DMD.GN}]], true);
+      sayAll('SUPER PLINKO results' + (jack ? ' (SUPER JACKPOT!)' : '') + ': every active player (' + n + ') wins ' + fmt(tot.s) + ' ' + CUR() + ' and ' + fmt(tot.x) + ' XP!' + (MX > 1 ? ' (x' + MX + ' boost)' : ''));
+      later(() => { cleanup(); done({xp:0, spam:true}); }, 6500);
+    };
+    const waitDone = () => { if (over) return; if (phase === 'drop' && balls.every(b => b.done)) return later(finish, 1500); later(waitDone, 300); };
+    later(waitDone, 4000);
+    later(finish, 75000);   // never more than 75 s
+  });
+}
+
 async function plinko(job, mult){
   const plat = job.plat === 'kick' || job.plat === 'twitch' ? job.plat : (S.platform === 'kick' ? 'kick' : 'twitch');
   return plinkoRun(job, plat, mult && mult.x > 1 ? mult.x : 1, [...new Set([plat].concat(['twitch', 'kick'].filter(p => S.socks[p])))]);   // votes come from BOTH chats
@@ -6244,7 +6606,7 @@ function saysRun(job, plat, plats, MX){
     }
     function sideL(lines, t){ const cx = SIDE / 2; lines.forEach(([s, c, sc, y]) => { if (SIDE >= tw(s, sc) + 4) text(s, cx, y, c, sc); }); }
     function sideR(lines, t){ const cx = W - SIDE / 2; lines.forEach(([s, c, sc, y]) => { if (SIDE >= tw(s, sc) + 4) text(s, cx, y, c, sc); }); }
-    function ansT(){ return 14 + seq.length * 2; }
+    function ansT(){ return 15; }   // 15 seconds to answer every round
     function drawSide(t){
       if (scene === 'roll'){ return; }
       const n = players.size, got = [...answers.values()].filter(a => a.ok).length;
@@ -6302,7 +6664,7 @@ function saysRun(job, plat, plats, MX){
     const press = (i, d, quiet) => { lit = i; litT = performance.now(); ringT = litT; ringC = SAYS_PADS[i].on; const [x, y] = padXY(i); sparks(x + PAD / 2, y + PAD / 2, 10, [SAYS_PADS[i].on, '#ffffff'], 1.1); if (!quiet) saysBeep(i, 0, d || .4, .07); shake = Math.max(shake, .8); };
     const showBanner = (o, d) => { banner = {...o, t:performance.now(), d:d || 1800}; };
     function cleanup(){ alive = false; cancelAnimationFrame(raf); T.forEach(clearTimeout); SAYS_ACTIVE = null; saysTestAuto = false; bb.classList.add('out'); setTimeout(() => bb.remove(), 500); }
-    const norm = s => String(s).toUpperCase().replace(/[\s,.\-_/|>]+/g, '');
+    const norm = s => String(s).toUpperCase().replace(/\b(RED)\b/g, 'R').replace(/\b(BLUE)\b/g, 'B').replace(/\b(YELLOW)\b/g, 'Y').replace(/\b(GREEN)\b/g, 'G').replace(/[^A-Z]+/g, '');   // spaces, punctuation, emoji and invisible characters don't matter; RED BLUE YELLOW works too
     const ansOf = msg => { const m = norm(msg); return /^[RBYG]{1,12}$/.test(m) ? m : null; };
     (async () => {
       try {
@@ -6317,7 +6679,8 @@ function saysRun(job, plat, plats, MX){
         sayAll('YHANDOR SAYS! Watch the machine, then type the colours back in order using the first letters: R B Y G (like RBY). Your first answer counts. 4 rounds, starting at 3 colours and one longer each time. Jump in on any round: every round you get right pays, and get all 4 for a PERFECT BONUS! Up to ' + (SAYS_PRIZE.reduce((a, b) => a + b, 0) + SAYS_PERFECT).toLocaleString('en-US') + ' ' + (kind === 'sparks' ? CUR() : 'XP') + '!');
         SAYS_ACTIVE = {chat(name, msg, p){
           if (over || scene !== 'answer' || !plats.includes(p) || machineSaid(p, msg)) return false;
-          const a = ansOf(wordClean(msg));   // wordClean: chat apps add invisible characters if (!a) return false;
+          const a = ansOf(wordClean(msg));   // wordClean: chat apps add invisible characters
+          if (!a) return false;   /* not an answer (a normal chat message): ignore it. This line had slipped into the comment above, so ANY message counted as a wrong answer and their real answer after it was ignored */
           const u = user(name, p); if (p && !u.plat) u.plat = p;
           if (answers.has(u)) return true;   // first answer counts
           const ok = a === seq.map(i => SAYS_PADS[i].k).join('');
@@ -6328,6 +6691,7 @@ function saysRun(job, plat, plats, MX){
         /* ---------- 2. THE ROUNDS ---------- */
         for (round = 1; round <= SAYS_ROUNDS && !over; round++){
           const len = SAYS_LEN0 + round - 1;
+          seq = [];   // a brand new random pattern every round (it used to keep the last one and add a colour, which was too easy to guess)
           while (seq.length < len){ let n; do { n = Math.floor(Math.random() * 4); } while (seq.length >= 2 && n === seq[seq.length - 1] && n === seq[seq.length - 2]); seq.push(n); }   // never the same colour three times running
           answers = new Map();
           scene = 'banner'; showBanner({top:'ROUND ' + round + ' OF ' + SAYS_ROUNDS, big:len + ' COLOURS', sub:'WORTH ' + SAYS_PRIZE[round - 1].toLocaleString('en-US') + ' ' + LAB, tc:'#b06aff'}, 1800);
@@ -6852,7 +7216,7 @@ function clawRun(job, plat, pool, MX, plats){
      badges one by one until one is left, then it bursts out as a supernova.
    Both are far rarer than a Rare badge and roll on their own, apart from the other minigames. */
 const MG_VAULTS = 'mg-vault-and-rift';
-const VAULT_ODDS = 40000, RIFT_ODDS = 75000;   // about 1 in 40,000 spins for the vault, 1 in 75,000 for the rift
+const VAULT_ODDS = 15000, RIFT_ODDS = 60000;   // about 1 in 15,000 spins for the vault (Legendary), 1 in 60,000 for the rift (Mythic)
 const VAULT_FULL = 100000, RIFT_FULL = 250000;   // if they already own every badge of that tier, the vault / rift pays Sparks instead
 let VAULT_REELS = [], RIFT_REELS = [], vaultTestOn = false;
 const vlSleep = ms => new Promise(r => setTimeout(r, ms));
@@ -8164,7 +8528,7 @@ function mgPrize(name, taken, plat){   // taken: badges already on the board, so
   if (my.length && r < MY_BOX) return {type:'badge', x:0, badge:my[Math.floor(Math.random() * my.length)]};   // mythic first
   const lg = LG_BADGE_IDS.filter(id => BADGES[id] && !own.includes(id) && !taken.includes(id));
   if (lg.length && r >= MY_BOX && r < LG_BOX + MY_BOX) return {type:'badge', x:0, badge:lg[Math.floor(Math.random() * lg.length)]};   // legendary first
-  if (ok.length && r >= LG_BOX + MY_BOX && r < .06 + LG_BOX + MY_BOX) return {type:'badge', x:0, badge:ok[Math.floor(Math.random() * ok.length)]};   // the badge is the whole prize   // rare: 6% per box (was 2.5%), so about 1 minigame in 17
+  if (ok.length && r >= LG_BOX + MY_BOX && r < .12 + LG_BOX + MY_BOX) return {type:'badge', x:0, badge:ok[Math.floor(Math.random() * ok.length)]};   // the badge is the whole prize   // rare: 6% per box (was 2.5%), so about 1 minigame in 17
   return r < .4 ? {type:'xp', x} : {type:'pts', x};
 }
 const mgLabel = p => p.type === 'xp' ? p.x + 'X<small>XP</small>' : p.type === 'badge' ? '<img class="pzb" alt="" src="data:image/svg+xml;utf8,' + encodeURIComponent(BADGES[p.badge].svg) + '">' + BADGES[p.badge].name.toUpperCase() + '<small>' + tierWord(p.badge) + ' BADGE</small>' : p.x + 'X<small><img class="spkI" alt="Sparks" src="' + SPARK_SYM + '"></small>';   // always says what the prize is
@@ -8199,7 +8563,7 @@ function miniGame(job, mult){
     sayResult(job.plat, 'always', '@' + job.name + ' unlocked a MINIGAME: ' + G.name + '! Type ' + G.keys.join(', ') + ' in chat to pick your prize. You have ' + MG_TIME + ' seconds!');
     const rareHype = (id, amount) => {   /* the full takeover for a rare badge, then the minigame closes */
       const B = BADGES[id], ov = document.createElement('div'); ov.className = 'rare';
-      ov.innerHTML = '<i class="rbeams"></i><i class="rring"></i><div class="rbig">' + tierWord(id) + ' BADGE!</div><img class="rimg" alt=""><div class="rname"></div><div class="rtag">' + (isMyBadge(id) ? 'MYTHIC - ABOUT 1 IN 400 MINIGAMES' : isLgBadge(id) ? 'LEGENDARY - ABOUT 1 IN 100 MINIGAMES' : 'SUPER RARE - ABOUT 1 IN 40 MINIGAMES') + '</div>';
+      ov.innerHTML = '<i class="rbeams"></i><i class="rring"></i><div class="rbig">' + tierWord(id) + ' BADGE!</div><img class="rimg" alt=""><div class="rname"></div><div class="rtag">' + (isMyBadge(id) ? 'MYTHIC - ABOUT 1 IN 60,000 SPINS' : isLgBadge(id) ? 'LEGENDARY - ABOUT 1 IN 15,000 SPINS' : 'SUPER RARE - ABOUT 1 IN 20 MINIGAMES') + '</div>';
       ov.querySelector('.rimg').src = 'data:image/svg+xml;utf8,' + encodeURIComponent(B.svg); ov.querySelector('.rname').textContent = B.name.toUpperCase();
       ov.style.setProperty('--rh', Math.round(box.clientHeight * .28) + 'px'); mb.appendChild(ov); flashGo(); mach.classList.add('mgrare'); sndRareBadge();
       for (let k = 0; k < 12; k++) T.push(setTimeout(() => burst(k ? 30 : 90, RAINBOW), k * 420));
@@ -10854,6 +11218,12 @@ async function processQueue(){
     reelEls.forEach(r => r.classList.remove('held')); mach.classList.remove('win');
     wres = await plinko(job, mult);   // pays the spinner and every voter by itself
   }
+  if (ev.kind === 'splkgame'){   /* three SUPER PLINKO (DLC): the drop shafts hit bottom, then the long board takes over the machine */
+    reelEls.forEach(r => r.classList.add('held')); mach.classList.add('win'); document.documentElement.style.setProperty('--glow', '#ffd23a');
+    await splkCelebrate();
+    reelEls.forEach(r => r.classList.remove('held')); mach.classList.remove('win');
+    wres = await superPlinko(job, mult);   // pays the spinner and every active player by itself
+  }
   if (ev.kind === 'saysgame'){   /* three YHANDOR SAYS (DLC): the button machines light up, then 4 rounds of Simon Says with chat */
     reelEls.forEach(r => r.classList.add('held')); mach.classList.add('win'); document.documentElement.style.setProperty('--glow', '#b06aff');
     await saysCelebrate();
@@ -11667,7 +12037,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.47';
+const GAME_VERSION = '1.48';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -12309,6 +12679,7 @@ const EXTRA_MG = [
   {id:MG_VAULTS, name:'THE RIFT', short:'Solo: reality cracks open and the void picks a MYTHIC badge for the spinner.', art:() => RIFT_SYM.url, what:() => 'Three RIFT EYES land and reality shatters. Mythic badges orbit a rainbow portal that swallows them one by one until one is left for the spinner. About 1 in ' + RIFT_ODDS.toLocaleString('en-US') + ' spins. Comes with THE GOLDEN VAULT.', where:() => 'Lands by itself, about 1 in ' + RIFT_ODDS.toLocaleString('en-US') + ' spins. Part of THE VAULT AND THE RIFT.'},
   {id:MG_SAYS, name:'YHANDOR SAYS', short:'Simon Says with chat: watch the colours, type them back. 4 rounds, up to 15,000.', art:() => SAYS_SYM.url, what:() => 'Three BUTTON GRIDS land and the reels turn into little beeping machines. A four-pad machine plays a colour sequence and chat types it back with the first letters (R B Y G). 4 rounds, from 3 colours up to 6. Jump in on any round: every round you get right pays, and getting all 4 adds a PERFECT BONUS. Up to ' + (SAYS_PRIZE.reduce((a, b) => a + b, 0) + SAYS_PERFECT).toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:MG_LANDS},
   {id:MG_PLINKO, name:'PLINKO', short:'Chat votes where the chip drops, and it bounces down to a prize. Every active player wins.', art:() => PLINKO_SYM.url, what:() => 'Three NEON PYRAMIDS land and the reels light up like peg boards. Chat votes where the chip drops (type 1-9), then it bounces peg by peg down to a prize slot. Every active player wins ' + (PLINKO_BASE).toLocaleString('en-US') + '-' + (PLINKO_BASE * PLINKO_MULT[0]).toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:MG_LANDS},
+  {id:MG_SPLK, name:'SUPER PLINKO', short:'A giant board takes over the machine and 5 balls drop at once down a LONG scrolling board. Rarer than Plinko.', art:() => SPLK_SYM.url, what:() => 'Three SUPER PLINKO boards land (rarer than the other minigames) and the reels turn into drop shafts. Then a giant board takes over the whole machine and 5 balls drop at once down a long scrolling board (one is GOLDEN and pays double). Split gems split balls in two, spinning wheels knock them around, baskets pay 1K-5K, and the bottom pays ' + SPLK_SLOTS[3].toLocaleString('en-US') + '-' + SPLK_SLOTS[0].toLocaleString('en-US') + ' (yellow ' + CUR() + ', blue XP). The BOSS GATE in the middle pays the SUPER JACKPOT: ' + SPLK_JACK.toLocaleString('en-US') + ' ' + CUR() + ' AND ' + SPLK_JACK.toLocaleString('en-US') + ' XP. Every active player wins it all.', where:MG_LANDS},
   {id:MG_SPAM, name:'EMOTE SPAM!', short:'Chat spams an emote to burn the fuse and launch a firework show. Every spammer wins.', art:() => SPAM_SYM.url, what:() => 'Three DYNAMITE land and a spark races through the Fuse Maze to pick one of the channel\'s emotes. Then chat spams that emote to burn a long fuse in ' + SPAM_TIME + ' seconds. Light the firework and everyone who spammed wins ' + SPAM_PRIZE_MIN.toLocaleString('en-US') + '-' + SPAM_PRIZE_MAX.toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:() => 'Lands by itself one of the minigames that can land on any spin (about every ' + MG_MIN + ' to ' + MG_MAX + ' spins, taking turns so the same one never lands twice in a row).'}
 ];
 function dlcCard(o){   // {name, art (html), what, where, own, btn:{t, f}}
