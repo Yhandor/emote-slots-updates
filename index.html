@@ -11506,7 +11506,7 @@ async function processQueue(){
   const mach = $('#machine'), reelsBox = $('#reels');
   mach.classList.remove('idle', 'win', 'jackpot'); reelsBox.classList.remove('win'); reelEls.forEach(r => r.classList.remove('hit'));
   mach.classList.add('spinning');
-  const job = S.queue.shift(); renderQueue(); DMD.owner(job);
+  const job = S.queue.shift(); renderQueue(); DMD.owner(job); try { __crumb('spin ' + job.name + ' ' + job.bet + (job.free ? ' free' : '')); } catch(e){}
   { const su = findUser(job.name, job.plat); SPIN_OVR = su && su.snd && SPIN_PACKS[su.snd] ? su.snd : null; }   // their own spin sound, for this whole spin   // their name and badges hold the top line until the spin is over
   DMD.show(el => [[...who(job.name, job.plat, DMD.BRIGHT), {t:job.free ? ' FREE SPIN' : '', c:'#ffcc33'}, {t:S.queue.length ? '  +' + S.queue.length + ' WAITING' : '', c:DMD.BASE}], [{t:'SPINNING FOR ' + job.bet + ' ' + CURU() + '.'.repeat(1 + Math.floor(el / 300) % 3), c:DMD.BASE}]]);
   const result = devForce ? devForce() : spinResult(job), hotXp = hotOn(), evX = hvOn() ? 2 : 1, mult = evX > 1 ? {...multOf(boostX()), x:boostX() * evX, hot:true, bx:boostX(), ev:'HIGH VOLTAGE (DOUBLE ' + CURU() + ')'} : multOf(boostX());   // HOT MACHINE doubles XP (below); HIGH VOLTAGE doubles wins
@@ -11542,7 +11542,7 @@ async function processQueue(){
   if (wild){ clearInterval(wildIv); clearInterval(wildSp); mach.classList.remove('mgwild', 'sbwild', 'dvwild'); }
   mach.classList.remove('spinning');
   if (troll) await trollEnd(job);   // the fake-out: the reels' lights die and the machine has a word with the player
-  const ev = evaluate(result);
+  const ev = evaluate(result); try { __crumb('result ' + ev.kind + ' ' + result.map(r => r.tier).join('/')); } catch(e){}
   const feat = isFeatKind(ev.kind); if (feat){ boostPause(); FEAT_HELD = true; }   // the multiplier clock stops while the feature plays
   let wheel = null;
   if (ev.kind === 'wheel'){   /* three SPIN TO WIN: the reels light up, then the bonus wheel takes over the reels box */
@@ -11695,7 +11695,7 @@ async function processQueue(){
     cont();
   }, ev.kind === 'jack' || (wheel && wheel.jp) ? 9500 : wheel || bres || mres || xres || wres || sres || ev.kind === 'troll' ? 600 : ev.mult ? 2800 : 2000);
   function cont(){
-    S.spinning = false; trollClear();   // the reels' lights come back on
+    S.spinning = false; trollClear(); try { __crumb('spin done'); } catch(e){}   // the reels' lights come back on
     if (FEAT_HELD){ FEAT_HELD = false; boostResume(); }   // the feature and its win are all over: the multiplier clock runs again
     reelsBox.classList.remove('win'); mach.classList.remove('win', 'jackpot'); reelEls.forEach(r => r.classList.remove('hit'));
     bump();
@@ -12424,7 +12424,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.50';
+const GAME_VERSION = '1.51';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -12597,6 +12597,43 @@ const LICENSE_REQUIRED = true;   // the release build script switches this on
    Every 10 minutes the main window sends the players whose level, badges, spins or biggest win changed. Only players with a real
    Twitch/Kick ID are sent (the same person is the same player in every channel). Sparks are kept separately (see SHARED SPARKS). The server checks every
    number (see yhandor-site/worker.js). Only the real app sends: test copies and files opened in a browser never do. */
+/* FREEZE WATCH: finds out WHY a machine freezes (no refreshes, nothing changes for the streamer).
+   Every 15 s the page notes how it is doing: frames drawn, memory, page size, animations, the longest stall, the last things the
+   machine did and any errors. The OBS source shares its note with the app window. If the OBS source goes silent for 2 minutes
+   (its page is stuck) the app window sends the OBS source's last note to yhandor.com; if the OBS page is alive but stops drawing,
+   it sends its own. At most one report every 6 hours per machine. */
+(() => {
+  const ROLE = window.__ES && window.__ES.on ? window.__ES.role : (OVERLAY ? 'obs-link' : 'page');
+  if (ROLE === 'view') return;
+  const CRUMBS = [], errs = [];
+  window.__crumb = s => { try { CRUMBS.push(Math.round(performance.now() / 1000) + 's ' + String(s).slice(0, 80)); if (CRUMBS.length > 40) CRUMBS.shift(); } catch(e){} };
+  addEventListener('error', e => { errs.push(String(e.message || e).slice(0, 160)); if (errs.length > 10) errs.shift(); });
+  addEventListener('unhandledrejection', e => { errs.push('promise: ' + String(e.reason && e.reason.message || e.reason).slice(0, 150)); if (errs.length > 10) errs.shift(); });
+  let frames = 0, longest = 0; const fr = () => { frames++; requestAnimationFrame(fr); }; requestAnimationFrame(fr);
+  try { new PerformanceObserver(l => l.getEntries().forEach(x => { if (x.duration > longest) longest = x.duration; })).observe({entryTypes:['longtask']}); } catch(e){}
+  const snap = () => { const m = performance.memory; return {at:Date.now(), up:Math.round(performance.now() / 1000), v:GAME_VERSION, role:ROLE, fps:Math.round(frames / 15), hidden:document.hidden,
+    mem:m ? Math.round(m.usedJSHeapSize / 1048576) : -1, memMax:m ? Math.round(m.jsHeapSizeLimit / 1048576) : -1, nodes:document.getElementsByTagName('*').length,
+    anims:document.getAnimations ? document.getAnimations().length : -1, longest:Math.round(longest), spinning:!!(S && S.spinning), queue:S && S.queue ? S.queue.length : 0,
+    crumbs:CRUMBS.slice(-25), errs:errs.slice()}; };
+  let lowFps = 0, sent = 0, startedAt = Date.now();
+  try { sent = +localStorage.getItem('emoteslots:fwsent-' + ROLE) || 0; } catch(e){}
+  const report = async (kind, obs, app) => {
+    if (Date.now() - sent < 6 * 3600e3 || typeof GLB_LIVE === 'undefined' || !GLB_LIVE) return; sent = Date.now(); try { localStorage.setItem('emoteslots:fwsent-' + ROLE, String(sent)); } catch(e){}
+    let ch = ''; try { ch = chatTargets().map(t => t.plat + ':' + t.ch).join(' '); } catch(e){}
+    try { await fetch(GLB_URL + '/api/freeze', {method:'POST', headers:{'Content-Type':'application/json', 'X-ES-Key':GLB_KEY}, body:JSON.stringify({ch, kind, obs, app})}); } catch(e){}
+  };
+  setInterval(() => {
+    const s = snap(); frames = 0; longest = 0;
+    if (ROLE === 'obs'){
+      try { localStorage.setItem('emoteslots:hb-obs', JSON.stringify(s)); } catch(e){}   // shared with the app window
+      lowFps = s.fps < 2 && !s.hidden ? lowFps + 1 : 0;
+      if (lowFps === 4) report('obs-not-drawing', s, null);   // its code still runs, but nothing has been drawn for a minute
+    } else if (ROLE === 'app' && Date.now() - startedAt > 180000){
+      let h = null; try { h = JSON.parse(localStorage.getItem('emoteslots:hb-obs') || 'null'); } catch(e){}
+      if (h && h.at && Date.now() - h.at > 120000 && Date.now() - h.at < 1800000) report('obs-stuck', h, s);   // the OBS page stopped checking in: send its last note
+    }
+  }, 15000);
+})();
 const GLB_URL = 'https://yhandor.com', GLB_KEY = 'es_Qu_bvhmxPnxo5UoQ1nc5jne8Wh-gGtdI', GLB_EVERY = 10 * 60000;
 const GLB_LIVE = location.hostname === '127.0.0.1' && P.get('dev') !== '1';
 let glbLast = 0, glbBusy = false;

@@ -1,7 +1,7 @@
 {
-  "version": "1.50",
-  "sha256": "a57100e93b40c9222c0f331281d17a006780efdb98c5e1e70211b27b87ba773f",
-  "notes": "NEW DLC: HOLD OR FOLD: 16 briefcases hide 1,000 to 100,000, chat picks cases and decides HOLD or FOLD on the banker's offers. SUPER PLINKO now has its own reel symbol: a long scrolling board, 5 balls at once, split gems, spinning wheels and baskets. The MINIGAME (rare badges inside) now comes up more often and lands on normal spins too. FIX: lighting pattern previews in the app now match. NEW: the pureretroMAX Kick emote spins 500. Machines send fewer updates to yhandor.com.",
+  "version": "1.51",
+  "sha256": "8fb9eb767bd54a71a50cde8621b011111ad3cbf31310bee843241d1610a766cf",
+  "notes": "Freeze watch: if the OBS source ever gets stuck, the machine sends what it was doing to yhandor.com so it can be fixed. Nothing changes on screen. Includes everything from 1.50: HOLD OR FOLD, the new SUPER PLINKO, the MINIGAME on normal spins, the lighting preview fix and the pureretroMAX emote.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }
