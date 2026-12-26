@@ -1,7 +1,7 @@
 {
-  "version": "1.51",
-  "sha256": "8fb9eb767bd54a71a50cde8621b011111ad3cbf31310bee843241d1610a766cf",
-  "notes": "Freeze watch: if the OBS source ever gets stuck, the machine sends what it was doing to yhandor.com so it can be fixed. Nothing changes on screen. Includes everything from 1.50: HOLD OR FOLD, the new SUPER PLINKO, the MINIGAME on normal spins, the lighting preview fix and the pureretroMAX emote.",
+  "version": "1.52",
+  "sha256": "6ad267e2b6bf118e0bebd14023ddf06a1bb4b53108defe4e60b44e699aac1605",
+  "notes": "FIX: if the OBS source ever hangs, the machine now reloads itself within about a minute (nothing to set up). FIX: a freeze, crash or reload never eats multiplier time any more, it comes back with the time it had left. Better freeze reports.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }

@@ -2,6 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* OBS GUARD: the OBS Browser Source can hang (its page stops dead after a day or more). So in OBS the game runs inside a tiny guard
+   page: the game sends the guard a heartbeat every 5 s, and if it stops for 45 s the guard reloads only the game (a quick blink).
+   The game runs from "localhost" while the guard is on "127.0.0.1", so the browser keeps them in separate processes and the guard
+   stays alive when the game's page hangs. Nothing to set up: the streamer's OBS link stays the same. (?nowrap=1 turns it off.) */
+(function(){ try {
+  var Q = new URLSearchParams(location.search);
+  if (location.protocol !== 'http:' || location.hostname !== '127.0.0.1' || Q.get('overlay') !== '1' || Q.get('inner') === '1' || Q.get('nowrap') === '1' || window.parent !== window) return;
+  window.__ESWRAP = true;   // the rest of this file still loads, but nothing of the game runs or shows here
+  var guard = function(first, fallback){
+    var last = 0, loads = 0, got = false, useFb = false;
+    var load = function(){ loads++; if (!got && loads >= 2) useFb = true;   // the localhost names didn't answer: same address as the guard (still reloads when stuck)
+      var base = useFb ? fallback : first.replace('//localhost:', '//g' + (loads % 1000) + '.localhost:');   // a new name every time: a stuck page's process is never reused
+      last = Date.now() + (got ? 60000 : -10000);   // a fresh game gets 105 s to start; the very first one 35 s (then the plain address is used)
+      var old = document.getElementById('g'), f = document.createElement('iframe');   // a brand new frame (a stuck page can't be reused), then the stuck one goes
+      f.setAttribute('allow', 'autoplay; fullscreen'); f.setAttribute('allowtransparency', 'true');
+      if (old){ old.id = 'gold'; old.parentNode.removeChild(old); }
+      f.id = 'g'; f.src = base + (loads > 1 ? '&r=' + Date.now() : ''); document.body.appendChild(f); };
+    addEventListener('message', function(e){ if (e.data && e.data.es === 'hb'){ last = Date.now(); got = true; } });
+    setInterval(function(){ if (Date.now() - last > 45000) load(); }, 5000);
+    load();
+  };
+  var qs = location.search + (location.search ? '&' : '?') + 'inner=1';
+  var a = 'http://localhost:' + location.port + '/' + qs, b = 'http://127.0.0.1:' + location.port + '/' + qs;
+  var st = document.createElement('style'); st.textContent = 'html,body{margin:0!important;height:100%!important;overflow:hidden!important;background:transparent!important}body>:not(#g){display:none!important}#g{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;color-scheme:normal;z-index:2147483647}';
+  document.head.appendChild(st);
+  document.addEventListener('DOMContentLoaded', function(){ guard(a, b); });
+} catch(e){} })();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Emote Slots Deluxe</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
@@ -1824,7 +1854,7 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
    one save through the app, and only ONE of them runs the game on chat at a time: the OBS source when it is on, otherwise the app window. */
 (function(){
   window.__ES = {on:false, lead:true};
-  if (location.protocol !== 'http:' || location.hostname !== '127.0.0.1') return;
+  if (location.protocol !== 'http:' || (location.hostname !== '127.0.0.1' && !/(^|\.)localhost$/.test(location.hostname)) || window.__ESWRAP) return;   // localhost: the game inside the OBS guard page
   const Q = new URLSearchParams(location.search), PRE = 'emoteslots:';
   const role = Q.get('preview') === '1' || Q.get('tourboard') === '1' ? 'view' : Q.get('overlay') === '1' ? 'obs' : 'app';   // the tournament board only reads
   let id = ''; try { id = sessionStorage.getItem('es:id') || ''; } catch(e){}
@@ -1875,6 +1905,7 @@ body.no-flash #machine.antic .reel.tense{animation:none!important}
 </script>
 <script>
 (function(){
+if (window.__ESWRAP) return;   // the OBS guard page: the game runs inside it, not here
 const $ = s => document.querySelector(s);
 const P = new URLSearchParams(location.search);
 const OVERLAY = P.get('overlay') === '1';
@@ -3566,6 +3597,7 @@ const PICON = {
    then each player for a moment. It takes turns between the Sparks board and the Level board (a new one every 5 minutes). */
 let GTOP = {by:'sparks', list:[], at:0}, gtopN = 0;
 async function gtopFetch(){   /* the RANKED top 10 only: the Tower of Power on yhandor.com, highest floor first */
+  try { __crumb('top10 fetch'); } catch(e){}
   const by = 'ranked';
   try {
     const r = await (await fetch('https://yhandor.com/api/tower', {cache:'no-store'})).json();
@@ -3707,6 +3739,7 @@ function attractRoll(tok){
 }
 let multCycle = 0;
 function startAttract(){
+  try { __crumb('attract on'); } catch(e){}
   if (attracting || !window.__ES.lead || OVERLAY && $('#stack').classList.contains('away')) return;
   attracting = true; const tok = ++attractTok;
   $('#machine').classList.add('attract');
@@ -3720,6 +3753,7 @@ function startAttract(){
   }, 1600);
 }
 function stopAttract(){
+  try { __crumb('attract off'); } catch(e){}
   if (!attracting) return;
   attracting = false; attractTok++;
   attractTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); attractTimers = []; clearInterval(multCycle);
@@ -4731,6 +4765,7 @@ function botHere(u, name, plat, code){
   say(plat, 'always', '@' + name + ' thanks! Spin away.'); notice([...who(name, plat, DMD.BRIGHT)], [{t:'THANKS! SPIN AWAY', c:DMD.GN}]);
 }
 function handleChat(name, msg, plat, uid, emo){
+  try { __crumb('chat ' + plat + ' ' + name + ': ' + String(msg).slice(0, 40)); } catch(e){}   // the freeze watch: the last chat lines too
   if (window.__esLocked || window.__esUpdGate) return;   // no valid license (or an update is installing): the machine ignores chat
   noteId(name, plat, uid);
   if (window.__ES.gone || (window.__ES.on && !window.__ES.lead)) return;
@@ -4825,8 +4860,15 @@ const saveSup = () => { try { localStorage.setItem('emoteslots:support', JSON.st
 const BOOST_KEY = 'emoteslots:boost';
 let devForce = null;   // testing only (?dev=1)
 let BOOST = {x:1, until:0};
-try { const b = JSON.parse(localStorage.getItem(BOOST_KEY) || 'null'); if (b && b.until > Date.now() && multOf(+b.x).x > 1) BOOST = {x:+b.x, until:+b.until}; } catch(e){}
-const saveBoost = () => { try { localStorage.setItem(BOOST_KEY, JSON.stringify(BOOST)); } catch(e){} };
+/* A freeze, a crash or a reload never eats paid multiplier time: if it was paused for a feature, all the paused time comes back; otherwise
+   the time the machine was not running (since its last "alive" stamp, every 5 s while a multiplier is on) is added back. */
+try { const b = JSON.parse(localStorage.getItem(BOOST_KEY) || 'null'), now = Date.now();
+  if (b && +b.until && multOf(+b.x).x > 1){ let until = +b.until;
+    if (b.pausedAt) until += Math.min(now - b.pausedAt, 7 * 864e5);
+    else if (b.alive && now - b.alive > 15000) until += Math.min(now - b.alive, 7 * 864e5);
+    if (until > now) BOOST = {x:+b.x, until, ms:b.ms}; } } catch(e){}
+const saveBoost = () => { try { if (BOOST.until > Date.now()) BOOST.alive = Date.now(); localStorage.setItem(BOOST_KEY, JSON.stringify(BOOST)); } catch(e){} };
+setInterval(() => { if (BOOST.until > Date.now() && !(window.__ES && window.__ES.on && !window.__ES.lead)) saveBoost(); }, 5000);   // the "alive" stamp (only the page running the game)
 /* PAUSE: while a feature (bonus wheel, badge bonus, minigame, emote rush) is playing, the multiplier clock stands still, so the
    feature doesn't eat paid boost time. pausedAt is when it stopped; resuming pushes the end back by the time it was paused. */
 const boostNow = () => BOOST.pausedAt || Date.now();
@@ -12424,13 +12466,13 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.51';
+const GAME_VERSION = '1.52';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
   $('#verTxt').textContent = 'Version ' + nice(GAME_VERSION);
   // the OBS source (and any other copy) reloads itself onto a new version as soon as the app has installed it
-  if (location.protocol === 'http:' && location.hostname === '127.0.0.1') setInterval(() => {
+  if (location.protocol === 'http:' && (location.hostname === '127.0.0.1' || /(^|\.)localhost$/.test(location.hostname))) setInterval(() => {
     fetch('/es-version', {cache:'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = (v || '').trim();
       if (/^\d+(\.\d+){0,3}$/.test(v) && v !== GAME_VERSION && !S.spinning && !S.queue.length) location.reload(); }).catch(() => {});
   }, 30000);
@@ -12606,7 +12648,7 @@ const LICENSE_REQUIRED = true;   // the release build script switches this on
   const ROLE = window.__ES && window.__ES.on ? window.__ES.role : (OVERLAY ? 'obs-link' : 'page');
   if (ROLE === 'view') return;
   const CRUMBS = [], errs = [];
-  window.__crumb = s => { try { CRUMBS.push(Math.round(performance.now() / 1000) + 's ' + String(s).slice(0, 80)); if (CRUMBS.length > 40) CRUMBS.shift(); } catch(e){} };
+  window.__crumb = s => { try { CRUMBS.push(new Date().toISOString().slice(11, 19) + ' ' + String(s).slice(0, 80)); if (CRUMBS.length > 40) CRUMBS.shift(); } catch(e){} };
   addEventListener('error', e => { errs.push(String(e.message || e).slice(0, 160)); if (errs.length > 10) errs.shift(); });
   addEventListener('unhandledrejection', e => { errs.push('promise: ' + String(e.reason && e.reason.message || e.reason).slice(0, 150)); if (errs.length > 10) errs.shift(); });
   let frames = 0, longest = 0; const fr = () => { frames++; requestAnimationFrame(fr); }; requestAnimationFrame(fr);
@@ -12626,16 +12668,20 @@ const LICENSE_REQUIRED = true;   // the release build script switches this on
     const s = snap(); frames = 0; longest = 0;
     if (ROLE === 'obs'){
       try { localStorage.setItem('emoteslots:hb-obs', JSON.stringify(s)); } catch(e){}   // shared with the app window
+      if (!window.__fwBye){ window.__fwBye = 1; addEventListener('pagehide', () => { try { const v = JSON.stringify(Object.assign(snap(), {bye:true})); localStorage.setItem('emoteslots:hb-obs', v);
+        navigator.sendBeacon('/es-sync?id=' + encodeURIComponent(sessionStorage.getItem('es:id') || '') + '&role=obs', new Blob([JSON.stringify({set:{'emoteslots:hb-obs':v}})], {type:'application/json'})); } catch(e){} }, true); }   // OBS closed the page on purpose: not a freeze
       lowFps = s.fps < 2 && !s.hidden ? lowFps + 1 : 0;
       if (lowFps === 4) report('obs-not-drawing', s, null);   // its code still runs, but nothing has been drawn for a minute
     } else if (ROLE === 'app' && Date.now() - startedAt > 180000){
       let h = null; try { h = JSON.parse(localStorage.getItem('emoteslots:hb-obs') || 'null'); } catch(e){}
-      if (h && h.at && Date.now() - h.at > 120000 && Date.now() - h.at < 1800000) report('obs-stuck', h, s);   // the OBS page stopped checking in: send its last note
+      if (h && h.at && !h.bye && Date.now() - h.at > 120000 && Date.now() - h.at < 1800000) report('obs-stuck', h, s);   // the OBS page stopped checking in: send its last note
     }
   }, 15000);
 })();
 const GLB_URL = 'https://yhandor.com', GLB_KEY = 'es_Qu_bvhmxPnxo5UoQ1nc5jne8Wh-gGtdI', GLB_EVERY = 10 * 60000;
-const GLB_LIVE = location.hostname === '127.0.0.1' && P.get('dev') !== '1';
+/* OBS GUARD heartbeat: tell the guard page (see the top of the file) this page is alive */
+if (P.get('inner') === '1' && window.parent !== window) setInterval(() => { try { window.parent.postMessage({es:'hb'}, '*'); } catch(e){} }, 5000);
+const GLB_LIVE = (location.hostname === '127.0.0.1' || /(^|\.)localhost$/.test(location.hostname)) && P.get('dev') !== '1';
 let glbLast = 0, glbBusy = false;
 const glbMid = () => { let m = ''; try { m = localStorage.getItem('emoteslots:mid') || ''; if (!/^[a-z0-9]{16,40}$/.test(m)){ m = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('emoteslots:mid', m); } } catch(e){} return m; };
 const glbSig = u => [u.name, u.xp || 0, u.cspins || 0, u.bigX || 0, (u.badges || []).length, JSON.stringify(u.nm || {}), JSON.stringify(botStats(u))].join('|');
@@ -13234,6 +13280,7 @@ if (window.__ES.on){
     if (other && OVERLAY && window.__ES.role === 'obs') reloadWhenIdle();   // new settings from the app window: restart the source with them
   };
   window.__esGone = () => {   // the desktop app was closed: stop taking spins, finish what's queued, then power the machine off
+    try { __crumb('app gone'); } catch(e){}
     S.wantChat = false; Object.values(S.socks).forEach(ws => { try { ws.onclose = null; ws.close(); } catch(e){} }); S.socks = {};
     try { if (attracting) stopAttract(); } catch(e){}
     S.queue.splice(0).forEach(j => { const u = findUser(j.name || '', j.plat); if (u && j.bet && !j.free) spAdd(u, j.bet); }); try { saveUsers(); renderQueue(); } catch(e){} spkSend({}).catch(() => {});
