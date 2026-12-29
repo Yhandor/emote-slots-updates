@@ -1,7 +1,7 @@
 {
-  "version": "1.52",
-  "sha256": "6ad267e2b6bf118e0bebd14023ddf06a1bb4b53108defe4e60b44e699aac1605",
-  "notes": "FIX: if the OBS source ever hangs, the machine now reloads itself within about a minute (nothing to set up). FIX: a freeze, crash or reload never eats multiplier time any more, it comes back with the time it had left. Better freeze reports.",
+  "version": "1.53",
+  "sha256": "8b392587f0482e4c7a5385bbdac6871eba728ed758642f76d754ec026fba34ba",
+  "notes": "Name Fonts! Players can now get 55 fonts for their name (26 of them animated) in the Viewer Shop on yhandor.com, and they show on your machine by themselves. The bonus wheel spins differently every time, and its ALL spaces pay at least 10X. Emote Rush pays 5,000-15,000 each, the Super Bonus starts at 20,000, and Hot Machine and High Voltage last 5 minutes.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }
