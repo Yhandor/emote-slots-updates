@@ -1,7 +1,7 @@
 {
-  "version": "1.53",
-  "sha256": "8b392587f0482e4c7a5385bbdac6871eba728ed758642f76d754ec026fba34ba",
-  "notes": "Name Fonts! Players can now get 55 fonts for their name (26 of them animated) in the Viewer Shop on yhandor.com, and they show on your machine by themselves. The bonus wheel spins differently every time, and its ALL spaces pay at least 10X. Emote Rush pays 5,000-15,000 each, the Super Bonus starts at 20,000, and Hot Machine and High Voltage last 5 minutes.",
+  "version": "1.54",
+  "sha256": "8cee56ae02032b9925f37a9f70a0592e4bda56c6cab0e79f0c2c79e17bf3c6c1",
+  "notes": "Linked Twitch and Kick accounts now count as one player everywhere: one vote, one prize and one waiting spin, even if they were linked on yhandor.com or on another channel. Badges are now picked on yhandor.com/player (the badge chat commands are gone). Fixed worn badges sometimes going back to older ones, and Hold or Fold prizes not reaching players who voted from the other chat.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }

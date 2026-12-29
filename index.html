@@ -3470,7 +3470,7 @@ function lvGlyph(l){   // a filled pixel tag with the level number cut out of it
   return {g:rows.join(''), w};
 }
 /* EQUIPPABLE BADGES: two slots between the SUB and level badges (normal, then rare). Players earn badges (from the badge bonus spin, coming next),
-   keep them in u.badges, and choose which one shows with !equip. BADGES is the catalogue: id -> {name, svg}. */
+   keep them in u.badges, and choose which ones show on yhandor.com (Player Area). BADGES is the catalogue: id -> {name, svg}. */
 const BADGES = {
   inferno:{name:"Inferno", svg:"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" shape-rendering=\"crispEdges\"><rect x=\"7\" y=\"1\" width=\"3\" height=\"1\" fill=\"#000000\"/><rect x=\"7\" y=\"2\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"8\" y=\"2\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"9\" y=\"2\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"6\" y=\"3\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"8\" y=\"3\" width=\"2\" height=\"1\" fill=\"#e00000\"/><rect x=\"10\" y=\"3\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"5\" y=\"4\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"7\" y=\"4\" width=\"2\" height=\"1\" fill=\"#e00000\"/><rect x=\"9\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff8000\"/><rect x=\"10\" y=\"4\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"4\" y=\"5\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"6\" y=\"5\" width=\"2\" height=\"1\" fill=\"#e00000\"/><rect x=\"8\" y=\"5\" width=\"2\" height=\"1\" fill=\"#ff8000\"/><rect x=\"10\" y=\"5\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"11\" y=\"5\" width=\"3\" height=\"1\" fill=\"#000000\"/><rect x=\"4\" y=\"6\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"5\" y=\"6\" width=\"2\" height=\"1\" fill=\"#e00000\"/><rect x=\"7\" y=\"6\" width=\"3\" height=\"1\" fill=\"#ff8000\"/><rect x=\"10\" y=\"6\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"11\" y=\"6\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"12\" y=\"6\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"13\" y=\"6\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"3\" y=\"7\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"5\" y=\"7\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"6\" y=\"7\" width=\"2\" height=\"1\" fill=\"#ff8000\"/><rect x=\"8\" y=\"7\" width=\"1\" height=\"1\" fill=\"#ffff60\"/><rect x=\"9\" y=\"7\" width=\"2\" height=\"1\" fill=\"#ff8000\"/><rect x=\"11\" y=\"7\" width=\"2\" height=\"1\" fill=\"#e00000\"/><rect x=\"13\" y=\"7\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"3\" y=\"8\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"4\" y=\"8\" width=\"2\" height=\"1\" fill=\"#e00000\"/><rect x=\"6\" y=\"8\" width=\"1\" height=\"1\" fill=\"#ff8000\"/><rect x=\"7\" y=\"8\" width=\"3\" height=\"1\" fill=\"#ffff60\"/><rect x=\"10\" y=\"8\" width=\"2\" height=\"1\" fill=\"#ff8000\"/><rect x=\"12\" y=\"8\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"13\" y=\"8\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"3\" y=\"9\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"4\" y=\"9\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"5\" y=\"9\" width=\"2\" height=\"1\" fill=\"#ff8000\"/><rect x=\"7\" y=\"9\" width=\"4\" height=\"1\" fill=\"#ffff60\"/><rect x=\"11\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff8000\"/><rect x=\"12\" y=\"9\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"13\" y=\"9\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"3\" y=\"10\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"4\" y=\"10\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"5\" y=\"10\" width=\"1\" height=\"1\" fill=\"#ff8000\"/><rect x=\"6\" y=\"10\" width=\"2\" height=\"1\" fill=\"#ffff60\"/><rect x=\"8\" y=\"10\" width=\"2\" height=\"1\" fill=\"#ffffff\"/><rect x=\"10\" y=\"10\" width=\"1\" height=\"1\" fill=\"#ffff60\"/><rect x=\"11\" y=\"10\" width=\"1\" height=\"1\" fill=\"#ff8000\"/><rect x=\"12\" y=\"10\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"13\" y=\"10\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"3\" y=\"11\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"4\" y=\"11\" width=\"2\" height=\"1\" fill=\"#e00000\"/><rect x=\"6\" y=\"11\" width=\"1\" height=\"1\" fill=\"#ff8000\"/><rect x=\"7\" y=\"11\" width=\"1\" height=\"1\" fill=\"#ffff60\"/><rect x=\"8\" y=\"11\" width=\"2\" height=\"1\" fill=\"#ffffff\"/><rect x=\"10\" y=\"11\" width=\"1\" height=\"1\" fill=\"#ffff60\"/><rect x=\"11\" y=\"11\" width=\"1\" height=\"1\" fill=\"#ff8000\"/><rect x=\"12\" y=\"11\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"13\" y=\"11\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"3\" y=\"12\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"5\" y=\"12\" width=\"2\" height=\"1\" fill=\"#e00000\"/><rect x=\"7\" y=\"12\" width=\"1\" height=\"1\" fill=\"#ff8000\"/><rect x=\"8\" y=\"12\" width=\"2\" height=\"1\" fill=\"#ffff60\"/><rect x=\"10\" y=\"12\" width=\"1\" height=\"1\" fill=\"#ff8000\"/><rect x=\"11\" y=\"12\" width=\"2\" height=\"1\" fill=\"#e00000\"/><rect x=\"13\" y=\"12\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"4\" y=\"13\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"6\" y=\"13\" width=\"6\" height=\"1\" fill=\"#e00000\"/><rect x=\"12\" y=\"13\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"5\" y=\"14\" width=\"8\" height=\"1\" fill=\"#000000\"/></svg>"},
   king:{name:"King", svg:"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" shape-rendering=\"crispEdges\"><rect x=\"1\" y=\"3\" width=\"3\" height=\"1\" fill=\"#000000\"/><rect x=\"6\" y=\"3\" width=\"3\" height=\"1\" fill=\"#000000\"/><rect x=\"11\" y=\"3\" width=\"3\" height=\"1\" fill=\"#000000\"/><rect x=\"1\" y=\"4\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"2\" y=\"4\" width=\"1\" height=\"1\" fill=\"#e0a000\"/><rect x=\"3\" y=\"4\" width=\"4\" height=\"1\" fill=\"#000000\"/><rect x=\"7\" y=\"4\" width=\"1\" height=\"1\" fill=\"#e0a000\"/><rect x=\"8\" y=\"4\" width=\"4\" height=\"1\" fill=\"#000000\"/><rect x=\"12\" y=\"4\" width=\"1\" height=\"1\" fill=\"#e0a000\"/><rect x=\"13\" y=\"4\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"1\" y=\"5\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"2\" y=\"5\" width=\"2\" height=\"1\" fill=\"#e0a000\"/><rect x=\"4\" y=\"5\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"6\" y=\"5\" width=\"3\" height=\"1\" fill=\"#e0a000\"/><rect x=\"9\" y=\"5\" width=\"2\" height=\"1\" fill=\"#000000\"/><rect x=\"11\" y=\"5\" width=\"2\" height=\"1\" fill=\"#e0a000\"/><rect x=\"13\" y=\"5\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"1\" y=\"6\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"2\" y=\"6\" width=\"3\" height=\"1\" fill=\"#e0a000\"/><rect x=\"5\" y=\"6\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"6\" y=\"6\" width=\"3\" height=\"1\" fill=\"#e0a000\"/><rect x=\"9\" y=\"6\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"10\" y=\"6\" width=\"3\" height=\"1\" fill=\"#e0a000\"/><rect x=\"13\" y=\"6\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"1\" y=\"7\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"2\" y=\"7\" width=\"11\" height=\"1\" fill=\"#e0a000\"/><rect x=\"13\" y=\"7\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"1\" y=\"8\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"2\" y=\"8\" width=\"11\" height=\"1\" fill=\"#e0a000\"/><rect x=\"13\" y=\"8\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"1\" y=\"9\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"2\" y=\"9\" width=\"1\" height=\"1\" fill=\"#e0a000\"/><rect x=\"3\" y=\"9\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"4\" y=\"9\" width=\"3\" height=\"1\" fill=\"#e0a000\"/><rect x=\"7\" y=\"9\" width=\"1\" height=\"1\" fill=\"#6060e0\"/><rect x=\"8\" y=\"9\" width=\"3\" height=\"1\" fill=\"#e0a000\"/><rect x=\"11\" y=\"9\" width=\"1\" height=\"1\" fill=\"#e00000\"/><rect x=\"12\" y=\"9\" width=\"1\" height=\"1\" fill=\"#e0a000\"/><rect x=\"13\" y=\"9\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"1\" y=\"10\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"2\" y=\"10\" width=\"11\" height=\"1\" fill=\"#e0a000\"/><rect x=\"13\" y=\"10\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"1\" y=\"11\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"2\" y=\"11\" width=\"11\" height=\"1\" fill=\"#a06040\"/><rect x=\"13\" y=\"11\" width=\"1\" height=\"1\" fill=\"#000000\"/><rect x=\"1\" y=\"12\" width=\"13\" height=\"1\" fill=\"#000000\"/></svg>"},
@@ -3661,7 +3661,7 @@ function autoWear(u, id){
   if (isTourBadge(id)) return;   // the exclusive slot shows their best one by itself unless they picked one
   const b = u.pfb, first = (u.badges || []).length === 1 && SLOTS.every(f => !u[f]);
   const siteNew = !SPK_ON || !!(b && !(b.b || []).length && !b.eb && !b.er && !b.e3);
-  if (first && siteNew){ wear(u, id, SLOTS[0]); u.eqc = 1; }
+  if (first && siteNew){ wear(u, id, SLOTS[0]); u.eqc = Date.now(); }
 }
 function grantBadge(name, id, plat){   // gives a player a badge, and wears it if they have an empty slot. Returns true if it was new.
   if (!BADGES[id]) return false;
@@ -3670,31 +3670,9 @@ function grantBadge(name, id, plat){   // gives a player a badge, and wears it i
   u.badges.push(id);
   autoWear(u, id); saveUsers(); return true;
 }
-function badgeCmd(cmd, arg, name, plat){   // !badges, !equip <badge> [slot 1-3], !unequip [slot 1-3, a badge, or all]
-  const u = user(name, plat), own = (u.badges || []).filter(id => BADGES[id]), nm = id => BADGES[id].name;
-  const tag = id => isTourBadge(id) ? ' (exclusive)' : isMyBadge(id) ? ' (mythic)' : isLgBadge(id) ? ' (legendary)' : isMgBadge(id) ? ' (rare)' : '', worn = () => SLOTS.map((f, i) => (i + 1) + ': ' + (u[f] && BADGES[u[f]] ? nm(u[f]) : 'empty')).join(', ') + (tourOf(u) ? ', exclusive: ' + nm(tourOf(u)) : '');
-  if (cmd === 'badges'){
-    if (!own.length) return say(plat, 'always', '@' + name + ' you have no badges yet. Land 3 BADGE symbols for the badge bonus!');
-    return say(plat, 'always', '@' + name + ' your badges (' + own.length + '): ' + own.map((id, i) => (i + 1) + '. ' + nm(id) + tag(id) + (wornSlot(u, id) ? ' [slot ' + (SLOTS.indexOf(wornSlot(u, id)) + 1) + ']' : '')).join(', ') + ' | Wearing: ' + worn() + ' | !equip <name or number> [1-3] to wear one, !unequip <1-3> or !unequip all');
-  }
-  const a = String(arg || '').trim().toLowerCase();
-  if (cmd === 'unequip'){
-    if (!a || a === 'all'){ SLOTS.forEach(f => u[f] = null); u.eqc = 1; saveUsers(); return say(plat, 'always', '@' + name + ' all badges unequipped (your exclusive badge stays)'); }
-    if (/^(e|ex|exclusive|t|tour|tournament)$/.test(a)){ u.tb = null; saveUsers(); return say(plat, 'always', '@' + name + ' exclusive badge slot will show your best exclusive badge'); }
-    let f = /^[123]$/.test(a) ? SLOTS[+a - 1] : null;
-    if (!f){ const id = own.find(x => nm(x).toLowerCase() === a) || own.find(x => nm(x).toLowerCase().includes(a)); f = id ? wornSlot(u, id) : null; }
-    if (!f || !u[f]) return say(plat, 'always', '@' + name + ' nothing to take off there. Wearing: ' + worn());
-    const was = nm(u[f]); u[f] = null; u.eqc = 1; saveUsers(); return say(plat, 'always', '@' + name + ' took off ' + was + ' (slot ' + (SLOTS.indexOf(f) + 1) + ')');
-  }
-  if (!a) return say(plat, 'always', '@' + name + ' type !equip <badge name or number> [1-3] (see !badges)');
-  const m = a.match(/^(.*?)(?:\s+(?:slot\s*)?([123]))?$/), what = (m ? m[1] : a).trim(), want = m && m[2] ? SLOTS[+m[2] - 1] : null;
-  const id = /^\d+$/.test(what) ? own[+what - 1] : own.find(x => nm(x).toLowerCase() === what) || own.find(x => nm(x).toLowerCase().includes(what));
-  if (!id) return say(plat, 'always', '@' + name + " you don't have that badge (see !badges)");
-  if (isTourBadge(id)){ u.tb = id; saveUsers(); return say(plat, 'always', '@' + name + ' now showing ' + nm(id) + ' in your exclusive badge slot'); }   // tournament badges only go there
-  const f = want || wornSlot(u, id) || SLOTS.find(x => !u[x] || !BADGES[u[x]]);
-  if (!f) return say(plat, 'always', '@' + name + ' all 3 badge slots are full (' + worn() + '). Type !equip ' + what + ' 1, 2 or 3 to swap one out');
-  wear(u, id, f); u.eqc = 1; saveUsers(); say(plat, 'always', '@' + name + ' equipped ' + nm(id) + ' in slot ' + (SLOTS.indexOf(f) + 1) + '. Wearing: ' + worn());
-}
+/* BADGES ARE CHOSEN ON THE WEBSITE ONLY (Player Area). The old chat commands (!badges, !badge, !equip, !unequip) don't do anything any more, they just say where to go */
+const BADGE_AT = 'yhandor.com/player';
+const badgeCmd = (name, plat) => say(plat, 'always', '@' + name + ' badges are on the website now: sign in at ' + BADGE_AT + ' to see yours and pick what you wear. It shows here within about a minute.');
 const userLv = (name, plat) => { const u = findUser(name, plat); return u ? lvOf(u.xp) : 0; };
 /* DEV: hard-coded developer accounts (Twitch and Kick) get the Gielinor Casino DEV badge after the platform symbol */
 const DEV_NAMES = ['yhandor', 'pureretro'];
@@ -4601,8 +4579,48 @@ function key(){ return 'emoteslots:' + (S.channel ? S.platform + ':' + S.channel
    Old records saved under a plain name move to the player's ID the first time they chat after the update. */
 let ID = {map:{}, links:{}};
 const idKey = () => key() + ':ids';
-function loadIds(){ try { const j = JSON.parse(localStorage.getItem(idKey()) || '{}'); ID = {map:j.map || {}, links:j.links || {}}; } catch(e){ ID = {map:{}, links:{}}; } }
+function loadIds(){ try { const j = JSON.parse(localStorage.getItem(idKey()) || '{}'); ID = {map:j.map || {}, links:j.links || {}, lat:+j.lat || 0}; } catch(e){ ID = {map:{}, links:{}}; } }
 function saveIds(){ try { localStorage.setItem(idKey(), JSON.stringify(ID)); } catch(e){} }
+/* ONE PERSON, ONE PLAYER: accounts linked on yhandor.com (or on another machine) are joined here too, not only the ones linked with !link on this machine.
+   The site sends every link with the badge picks each minute, and with each player's balance. Until this, someone linked on the site counted as TWO players in every
+   minigame when they typed in Twitch and Kick chat at once. Two records are only joined between spins: a running minigame may still be holding them. */
+let linkAsk = 0, LINKQ = [];   // [account, main account] waiting for a quiet moment
+const linkIdle = () => !(S.spinning || RUSH || SPAM_ACTIVE || PLINKO_ACTIVE || HOF_ACTIVE || SAYS_ACTIVE || CLAW_ACTIVE || BOSS_ACTIVE || MG_ACTIVE || WORD_ACTIVE);
+function linkNote(k, main){ if (!/^(tw|kk):\d+$/.test(k) || !/^(tw|kk):\d+$/.test(main) || resolveLink(k) === resolveLink(main)) return; if (!LINKQ.some(x => x[0] === k && x[1] === main)) LINKQ.push([k, main]); }
+function linkRun(){
+  if (!LINKQ.length || !linkIdle()) return;
+  const q = LINKQ; LINKQ = []; let ch = false, moved = false;
+  q.forEach(([k, main]) => {
+    const from = resolveLink(k), to = resolveLink(main); if (from === to) return;
+    const A = S.users[to], B = S.users[from];
+    if (B && !A){ ID.links[to] = from; ch = true; return; }   // only one record here: both accounts use that one
+    if (A && B){
+      if (!A.pfb || !B.pfb || SPK.pleg[from] || SPK.pleg[to]){ LINKQ.push([k, main]);   // one of them hasn't been matched with the site yet: ask for it, then try again
+        if (Date.now() - linkAsk > 30000){ linkAsk = Date.now(); spkSend({peek:[from, to]}).catch(() => {}); } return; }
+      linkJoin(A, B, from, to); moved = true;
+    }
+    ID.links[from] = to; ch = true;
+  });
+  if (ch) saveIds(); if (moved){ spkSave(); saveUsers(); try { renderLeaders(); } catch(e){} }
+}
+function linkJoin(A, B, from, to){   // B goes into A. Both already show the same shared totals, so only what B hasn't sent yet is added
+  const qa = SPK.q[to] || 0, qb = SPK.q[from] || 0, base = (B.spAt || 0) > (A.spAt || 0) ? (B.points || 0) - qb : (A.points || 0) - qa;
+  A.points = Math.max(0, base + qa + qb); if (qa + qb) SPK.q[to] = qa + qb; delete SPK.q[from];
+  if (SPK.touched[from]){ SPK.touched[to] = 1; delete SPK.touched[from]; }
+  PF_ADD.forEach(([f]) => { const d = Math.max(0, Math.round(B[f] || 0) - (B.pfb[f] || 0)); if (d) A[f] = (A[f] || 0) + d; });
+  PF_MAX.forEach(([f]) => { const v = Math.max(A[f] || 0, B[f] || 0); if (v) A[f] = v; });
+  A.badges = [...new Set([...(A.badges || []), ...(B.badges || [])])];
+  if (B.eqc && !(A.eqc >= B.eqc)){ SLOTS.forEach(x => A[x] = B[x] || null); A.eqc = B.eqc; }
+  if (B.first && (!A.first || B.first < A.first)) A.first = B.first;
+  try { const g = JSON.parse(localStorage.getItem('emoteslots:gsent') || '{}')[from], sent = g ? +String(g).split('|')[2] || 0 : 0; A.cspins = (A.cspins || 0) + Math.max(0, (B.cspins || 0) - sent); } catch(e){}   // spins on this channel: the site already has the ones that were sent
+  A.nm = Object.assign({}, B.nm, A.nm);
+  const ap = A.dailyP || {}, bp = B.dailyP || {}; A.dailyP = {twitch:Math.max(ap.twitch || 0, bp.twitch || 0), kick:Math.max(ap.kick || 0, bp.kick || 0)};
+  if ((B.last || 0) > (A.last || 0)){ A.last = B.last; A.name = B.name; if (B.plat) A.plat = B.plat; } A.played = A.played || B.played;
+  A.spHeld = 0;   // a fresh balance from the site before their next bet
+  const ta = TOUR.scores && TOUR.scores[to], tb = TOUR.scores && TOUR.scores[from];
+  if (tb){ if (ta){ ta.pts += tb.pts; ta.spins += tb.spins; } else TOUR.scores[to] = tb; delete TOUR.scores[from]; saveTour(); }
+  delete S.users[from];
+}
 const resolveLink = k => { for (let i = 0; i < 5 && ID.links[k]; i++) k = ID.links[k]; return k; };
 function recKey(name, plat){
   const ln = String(name).toLowerCase();
@@ -4813,7 +4831,7 @@ function commandsReply(name, plat){   // every viewer command in one chat messag
 }
 function cmdsText(){
   const cc = '!' + (CUR().toLowerCase().replace(/[^a-z0-9]/g, '') || 'points');
-  return ('COMMANDS: !spin (or !spin ' + Math.max(S.cost, MAX_BET) + ' to bet more) | ' + (cc !== '!points' ? cc + ' or ' : '') + '!points | !daily | !stats | !level | !leaderboard | !badges | !equip <badge> | !unequip | !link (join Twitch + Kick) | !boost | !tournament | !global | !myid | !version');
+  return ('COMMANDS: !spin (or !spin ' + Math.max(S.cost, MAX_BET) + ' to bet more) | ' + (cc !== '!points' ? cc + ' or ' : '') + '!points | !daily | !stats | !level | !leaderboard | !link (join Twitch + Kick) | !boost | !tournament | !global | !myid | !version');
 }
 const MAX_BET = 500;   // biggest bet allowed (unless the spin cost itself is set higher)
 /* SPIN EMOTES: a message that starts with the channel's spin emote (yhandoSpin on Twitch, yhandorSpin on Kick) counts as !spin.
@@ -4945,7 +4963,7 @@ function handleChat(name, msg, plat, uid, emo){
   if (/^!(daily|claim)\b/i.test(msg.trim())){ dailyCmd(name, plat); return; }
   if (/^!(commands|cmds|help)\b/i.test(msg.trim())){ commandsReply(name, plat); return; }
   if (/^!(global|globallb|glb)\b/i.test(msg.trim())){ const k = plat + '|' + name.toLowerCase(), now = Date.now(); if (now - (cmdsAt['g' + k] || 0) > 15000){ cmdsAt['g' + k] = now; say(plat, 'always', '@' + name + ' the global leaderboard: ' + LB_LINK + ' (every channel that plays Emote Slots Deluxe)'); } return; }
-  { const bm = msg.trim().match(/^!(badges|badge|equip|unequip)\b\s*(.*)$/i); if (bm){ badgeCmd(bm[1].toLowerCase() === 'badge' ? 'badges' : bm[1].toLowerCase(), bm[2], name, plat); return; } }
+  if (/^!(badges|badge|equip|unequip)\b/i.test(msg.trim())){ badgeCmd(name, plat); return; }
   { const hm = msg.trim().match(/^!here\b\s*(\d{4})?/i); if (hm){ botHere(user(name, plat), name, plat, hm[1] || ''); return; } }   // the answer to the "still there?" check
   const m = msg.trim().match(/^!(spin|slots|points|bal|balance|leaderboard|lb|top|level|lvl|xp)\b\s*(\d+)?/i);
   if (!m) return;
@@ -4960,7 +4978,7 @@ function handleChat(name, msg, plat, uid, emo){
   if (cmd !== 'spin' && cmd !== 'slots'){ say(plat, 'points', '@' + name + ' you have ' + u.points.toLocaleString('en-US') + ' ' + CUR() + ' (level ' + lvOf(u.xp) + ')'); notice([...who(name, plat, DMD.BRIGHT)], [{t:u.points.toLocaleString('en-US') + ' ' + CURU(), c:DMD.GN}]); return; }
   const bet = Math.min(Math.max(S.cost, MAX_BET), Math.max(S.cost, parseInt(m[2] || S.cost, 10)));   // bets over the max are cut down to it
   const now = Date.now();
-  if (S.queue.some(j => j.key === name.toLowerCase())) return;
+  if (S.queue.some(j => j.key === name.toLowerCase() || (!j.free && recKey(j.name, j.plat) === recKey(name, plat)))) return;   // one spin waiting per person, whichever chat they type in
   if (now - u.last < S.cooldown * 1000){ say(plat, 'warn', '@' + name + ' slow down! You can spin again in ' + Math.ceil((S.cooldown * 1000 - (now - u.last)) / 1000) + 's'); notice([...who(name, plat, DMD.BRIGHT)], [{t:'COOLDOWN ' + Math.ceil((S.cooldown * 1000 - (now - u.last)) / 1000) + 'S', c:DMD.RED}]); return; }
   if (spkNeeds(u, 15000)){   // shared Sparks: lock them to this machine (and get their real balance) before the bet
     const rk = name.toLowerCase() + '|' + plat; if (spkRetry[rk]) return; spkRetry[rk] = 1;
@@ -6552,13 +6570,13 @@ function hofRun(job, plat, MX, plats){
     const CW = 27, GAP = 5, CH = Math.min(22, Math.floor((BH - 3 * 5) / 4)), GW = 4 * CW + 3 * GAP, GX = Math.round(W / 2 - GW / 2), GH = 4 * CH + 3 * 5, GY = Math.round(BT + (BH - GH) / 2);
     const casePos = k => { const i = k.n - 1; return {x:GX + (i % 4) * (CW + GAP), y:GY + Math.floor(i / 4) * (CH + 5)}; };
     /* ---------- chat ---------- */
-    const vote = (name, v) => { votes.set(String(name).toLowerCase(), v); const u = user(name, plat); if (u) voters.set(u, 1); };
+    const vote = (name, v, p) => { const u = user(name, p); if (p && !u.plat) u.plat = p; votes.set(u, v); voters.set(u, 1); };   // one vote per person, paid to the account they typed from
     HOF_ACTIVE = {chat(name, msg, p){
       const t = String(msg || '').trim().toLowerCase();
       if (scene === 'pick' || scene === 'openvote'){ const m = t.match(/^#?(\d{1,2})\b/); if (!m) return false; const n = +m[1], k = cases[n - 1];
-        if (!k || k.open || k === mine) return false; vote(name, n); return true; }
-      if (scene === 'offer'){ const m = t.match(/^!?(hold|fold)\b/); if (!m) return false; vote(name, m[1]); return true; }
-      if (scene === 'final'){ const m = t.match(/^!?(keep|swap)\b/); if (!m) return false; vote(name, m[1]); return true; }
+        if (!k || k.open || k === mine) return false; vote(name, n, p); return true; }
+      if (scene === 'offer'){ const m = t.match(/^!?(hold|fold)\b/); if (!m) return false; vote(name, m[1], p); return true; }
+      if (scene === 'final'){ const m = t.match(/^!?(keep|swap)\b/); if (!m) return false; vote(name, m[1], p); return true; }
       return false; }};
     const tally = () => { const m = new Map(); votes.forEach(v => m.set(v, (m.get(v) || 0) + 1)); return m; };
     const bots = kindOf => {   // the test button: bots vote
@@ -8183,7 +8201,7 @@ async function goldenVault(job, mult){
     fountain(); setTimeout(fountain, 1100); setTimeout(fountain, 2300); vaultCoins(40, 0, 1);
     for (let k = 0; k < 9; k++) setTimeout(() => { try { burst(k ? 45 : 140, ['#ffd23a', '#fff6c8', '#ffb020', '#ffffff']); } catch(e){} }, k * 420);
     DMD.show(el => [[{t:'LEGENDARY BADGE UNLOCKED!', c:['#ffd23a', '#fff6c8', '#ffb020'][Math.floor(el / 120) % 3]}], [...who(job.name, plat, DMD.BASE), {t:' ' + BADGES[pick].name.toUpperCase(), c:'#ffd23a'}]], true);
-    sayResult(plat, 'always', '*** LEGENDARY BADGE *** @' + job.name + ' cracked THE GOLDEN VAULT and won the LEGENDARY ' + BADGES[pick].name + ' badge!' + (res.equipped ? ' It is now showing next to your name.' : ' Type !badges to see yours.'));
+    sayResult(plat, 'always', '*** LEGENDARY BADGE *** @' + job.name + ' cracked THE GOLDEN VAULT and won the LEGENDARY ' + BADGES[pick].name + ' badge!' + (res.equipped ? ' It is now showing next to your name.' : ' Wear it from ' + BADGE_AT));
     await vlSleep(8000);
   } catch(e){ console.error('GOLDEN VAULT', e); }
   finally { mach.classList.remove('vgold'); vb.classList.add('out'); await vlSleep(450); vb.remove(); box.classList.remove('wheeling'); }
@@ -8334,7 +8352,7 @@ async function theRift(job, mult){
     rBoom(0); try { sndRareBadge(); } catch(e){} rShimmer(.4, true); rShimmer(1.2, true);
     for (let k = 0; k < 10; k++) setTimeout(() => { try { burst(k ? 50 : 160, RAINBOW); } catch(e){} }, k * 420);
     DMD.show(el => [[{t:'MYTHIC BADGE UNLOCKED!', c:RAINBOW[Math.floor(el / 70) % RAINBOW.length]}], [...who(job.name, plat, DMD.BASE), {t:' ' + BADGES[pick].name.toUpperCase(), c:RAINBOW[(Math.floor(el / 70) + 3) % RAINBOW.length]}]], true);
-    sayResult(plat, 'always', '*** MYTHIC BADGE *** @' + job.name + ' went through THE RIFT and came back with the MYTHIC ' + BADGES[pick].name + ' badge! The rarest badges in the game!' + (res.equipped ? ' It is now showing next to your name.' : ' Type !badges to see yours.'));
+    sayResult(plat, 'always', '*** MYTHIC BADGE *** @' + job.name + ' went through THE RIFT and came back with the MYTHIC ' + BADGES[pick].name + ' badge! The rarest badges in the game!' + (res.equipped ? ' It is now showing next to your name.' : ' Wear it from ' + BADGE_AT));
     await vlSleep(7500);
   } catch(e){ console.error('THE RIFT', e); }
   finally { alive = false; mach.classList.remove('rhue'); rb.classList.add('out'); await vlSleep(450); rb.remove(); box.classList.remove('wheeling'); }
@@ -8898,7 +8916,7 @@ function bossRun(job, plat, plats, MX){
     const board = () => { const top = [...dmg.values()].sort((a, b) => b.d - a.d).slice(0, 3); topEl.innerHTML = top.map((v, k) => (k ? '' : '★ ') + v.name + ' ' + v.d).join('<br>'); };
     const koShow = () => { const tn = Date.now(); [...KO.entries()].forEach(([k, v]) => { if (tn >= v.until) KO.delete(k); }); const ks = [...KO.values()].map(v => v.name); koEl.textContent = ks.length ? 'KO: ' + ks.slice(0, 5).join(', ') + (ks.length > 5 ? ' +' + (ks.length - 5) : '') : ''; };
     function hit(name, p){
-      const key = p + ':' + name.toLowerCase(), now = Date.now();
+      const key = recKey(name, p), now = Date.now();   // one raider per person (linked Twitch + Kick count as one)
       if (KO.has(key)){ if (now < KO.get(key).until) return; KO.delete(key); koShow(); }   // a knockout only lasts BOSS_KO ms
       if (now - (last.get(key) || 0) < BOSS_CD) return; last.set(key, now);
       const u = user(name, p); if (p && !u.plat) u.plat = p;
@@ -9606,7 +9624,7 @@ function superBonus(job, mult){
         else { burst(90, SB_BARS); at(600, () => burst(40, SB_BARS)); }
         try { sndRareBadge(); } catch(e){}
         DMD.show(el => [[{t:rare ? tierWord(res.badge) + ' BADGE UNLOCKED!' : 'NEW BADGE!', c:SB_BARS[Math.floor(el / 80) % 8]}], [...who(job.name, job.plat, DMD.WH), {t:' ' + B.name.toUpperCase(), c:'#ffd24a'}]], true);
-        finish(rare ? 8000 : 6200, (rare ? (isMyBadge(res.badge) ? '*** MYTHIC *** @' + job.name + ' won the MYTHIC ' : isLgBadge(res.badge) ? '*** LEGENDARY *** @' + job.name + ' won the LEGENDARY ' : '*** SUPER RARE *** @' + job.name + ' won the RARE ') + B.name + ' badge from the SUPER BONUS!' : '*** NEW BADGE *** @' + job.name + ' won the ' + B.name + ' badge from the SUPER BONUS!') + (res.equipped ? ' It is now showing next to your name.' : ' Type !equip ' + B.name.toLowerCase() + ' 1, 2 or 3 to wear it.') + ' (!badges to see yours)');
+        finish(rare ? 8000 : 6200, (rare ? (isMyBadge(res.badge) ? '*** MYTHIC *** @' + job.name + ' won the MYTHIC ' : isLgBadge(res.badge) ? '*** LEGENDARY *** @' + job.name + ' won the LEGENDARY ' : '*** SUPER RARE *** @' + job.name + ' won the RARE ') + B.name + ' badge from the SUPER BONUS!' : '*** NEW BADGE *** @' + job.name + ' won the ' + B.name + ' badge from the SUPER BONUS!') + (res.equipped ? ' It is now showing next to your name.' : ' Wear it from ' + BADGE_AT));
         return;
       }
       /* SPARKS or XP: the number rolls up with a ticker, then slams */
@@ -9837,7 +9855,7 @@ function wordGame(job, mult){
         if (!/^[A-Z]$/.test(m) || picks.length >= WORD_PICKS) return false;
         if (!isActivePlayer(name, plat)){ nudge(name, plat, 'only players who have spun in the last ' + ACTIVE_MIN + ' minutes can pick a letter. Type !spin to join in!'); return true; }
         if (picks.includes(m)){ nudge(name, plat, m + ' is already picked, try another letter!'); return true; }
-        const k = name.toLowerCase(), wait = WORD_LETTER_CD - (Date.now() - (lastPick[k] || 0));
+        const k = recKey(name, plat), wait = WORD_LETTER_CD - (Date.now() - (lastPick[k] || 0));
         if (wait > 0){ nudge(name, plat, 'wait ' + Math.ceil(wait / 1000) + 's before picking another letter!'); return true; }
         lastPick[k] = Date.now(); picks.push(m); pickBy.push(name); const b = slots[picks.length - 1]; b.textContent = m; b.classList.add('got');
         try { tone(660 + picks.length * 110, 0, .08, 'square', .05); } catch(e){}
@@ -9997,7 +10015,7 @@ function badgeBonus(job, mult){
       } else {
         grantBadge(job.name, winId, job.plat); renderLeaders();
         res = {id:winId, name, dup:false, amount:0, equipped:!!wornSlot(user(job.name, job.plat), winId)};
-        const hadNone = res.equipped;   // it went straight into an empty slot (shown as WEARING IT); otherwise they !equip it
+        const hadNone = res.equipped;   // it went straight into an empty slot (shown as WEARING IT); otherwise they put it on from the website
         /* every new badge gets the rare-badge treatment: the tile shakes harder and harder, then the full takeover */
         bb.classList.add('tense'); t.classList.add('rumble'); sndRareRumble();
         DMD.show(el => [[{t:'WAIT FOR IT...', c:(el % 160) < 80 ? '#7ff4ff' : DMD.WH}], [...who(job.name, job.plat, DMD.BASE), {t:' WON A BADGE!', c:DMD.BRIGHT}]], true);
@@ -11224,7 +11242,9 @@ function endTournament(){
 }
 function tScore(job, win){
   if (!TOUR.running) return;
-  const k = job.name.toLowerCase(), sc = TOUR.scores[k] || (TOUR.scores[k] = {name:job.name, plat:job.plat || '', pts:0, spins:0});
+  const k = recKey(job.name, job.plat), old = job.name.toLowerCase();   // one line per person, whichever chat they spin in
+  if (k !== old && TOUR.scores[old] && !TOUR.scores[k]){ TOUR.scores[k] = TOUR.scores[old]; delete TOUR.scores[old]; }   // a tournament that started before this
+  const sc = TOUR.scores[k] || (TOUR.scores[k] = {name:job.name, plat:job.plat || '', pts:0, spins:0});
   sc.name = job.name; if (job.plat) sc.plat = job.plat; sc.spins++; sc.pts += win; saveTour();
 }
 let tBoardLast = {twitch:0, kick:0};
@@ -11233,7 +11253,7 @@ function showTourBoard(name, plat){
   if (!TOUR.running) return;   // !tournament / !tlb only answer while a tournament is live
   if (Date.now() - (tBoardLast[plat] || 0) < 8000) return;
   tBoardLast[plat] = Date.now();
-  const r = tRank(), k = String(name || '').toLowerCase(), idx = r.findIndex(x => x.name.toLowerCase() === k);
+  const r = tRank(), k = String(name || '').toLowerCase(), mine = name ? TOUR.scores[recKey(name, plat)] : null, idx = r.findIndex(x => mine ? x === mine : x.name.toLowerCase() === k);
   const head = tTitle() + ' tournament' + (TOUR.endsAt ? ' (' + Math.max(1, Math.ceil((TOUR.endsAt - Date.now()) / 60000)) + ' min left)' : '');
   if (!r.length){ say(plat, 'always', head + ': no one has scored yet. Type !spin to take the lead!'); return; }
   const top = r.slice(0, 10).map((x, i) => (i + 1) + '. ' + x.name + ' ' + x.pts.toLocaleString('en-US') + ' ' + CUR()).join(' \u2022 ');
@@ -11844,9 +11864,9 @@ async function processQueue(){
     else if (xres) sayResult(job.plat, 'always', '@' + job.name + (xres.bust ? ' pushed XP OVERLOAD too far and it SHORTED OUT at ' + XP_STEPS[xres.step] + 'X! Still got ' + xres.x + 'X = +' : xres.max ? ' hit MAX POWER in XP OVERLOAD! ' + xres.x + 'X = +' : (xres.auto ? ' ran out of time, so XP OVERLOAD claimed ' : ' claimed XP OVERLOAD at ') + xres.x + 'X' + pxTxt(mult) + ' = +') + xres.xp.toLocaleString('en-US') + ' XP!');
     else if (wheel && wheel.jp) sayResult(job.plat, 'always', '@' + job.name + ' spun the BONUS WHEEL and it landed on the JACKPOT! +' + win.toLocaleString('en-US') + ' ' + CUR() + '!');
     else if (mres && mres.custom){}   // SECRET WORD posts its own result
-    else if (mres && mres.badge) sayResult(job.plat, 'always', isMyBadge(mres.badge) ? '*** MYTHIC BADGE *** @' + job.name + ' just unlocked the MYTHIC ' + BADGES[mres.badge].name + ' badge in ' + mres.game + '! The rarest badges in the game: about 1 in 400 minigames. (!badges to see yours)' : isLgBadge(mres.badge) ? '*** LEGENDARY BADGE *** @' + job.name + ' just unlocked the LEGENDARY ' + BADGES[mres.badge].name + ' badge in ' + mres.game + '! Only about 1 in 100 minigames drop one. (!badges to see yours)' : '*** RARE BADGE *** @' + job.name + ' just unlocked the SUPER RARE ' + BADGES[mres.badge].name + ' badge in ' + mres.game + (mres.equipped ? '! It is now in your rare badge slot.' : '!') + ' Only about 1 in 40 minigames drop one. (!badge to see yours)');
+    else if (mres && mres.badge) sayResult(job.plat, 'always', isMyBadge(mres.badge) ? '*** MYTHIC BADGE *** @' + job.name + ' just unlocked the MYTHIC ' + BADGES[mres.badge].name + ' badge in ' + mres.game + '! The rarest badges in the game: about 1 in 400 minigames. Wear it from ' + BADGE_AT : isLgBadge(mres.badge) ? '*** LEGENDARY BADGE *** @' + job.name + ' just unlocked the LEGENDARY ' + BADGES[mres.badge].name + ' badge in ' + mres.game + '! Only about 1 in 100 minigames drop one. Wear it from ' + BADGE_AT : '*** RARE BADGE *** @' + job.name + ' just unlocked the SUPER RARE ' + BADGES[mres.badge].name + ' badge in ' + mres.game + (mres.equipped ? '! It is now showing next to your name.' : '!') + ' Only about 1 in 40 minigames drop one.' + (mres.equipped ? '' : ' Wear it from ' + BADGE_AT));
     else if (mres) sayResult(job.plat, 'always', '@' + job.name + (mres.auto ? ' ran out of time, so ' + mres.key + ' was picked:' : ' picked ' + mres.key + ' in ' + mres.game + ' and won') + ' ' + mres.prize.x + 'X' + (mres.prize.type === 'xp' ? ' XP' + pxTxt(mult) + ' = +' + mres.xp.toLocaleString('en-US') + ' XP!' : ' = +' + mres.amount.toLocaleString('en-US') + ' ' + CUR() + (mres.badge ? ' AND the ' + BADGES[mres.badge].name + ' badge!' : '!') + ' | +' + xpGain.toLocaleString('en-US') + ' XP' + (hotXp ? ' (HOT MACHINE: DOUBLE XP)' : '')));
-    else if (bres) sayResult(job.plat, 'always', (bres.dup ? '' : '*** NEW BADGE *** ') + '@' + job.name + (bres.dup ? ' hit the BADGE BONUS but already has every badge, so they get +' + bres.amount.toLocaleString('en-US') + ' ' + CUR() + ' instead!' : ' hit the BADGE BONUS and won the ' + bres.name + ' badge!' + (bres.equipped ? ' It is now showing next to your name.' : ' Type !equip ' + bres.name.toLowerCase() + ' 1, 2 or 3 to wear it.') + ' (!badge to see yours)') + ' | +' + xpGain.toLocaleString('en-US') + ' XP' + (hotXp ? ' (HOT MACHINE: DOUBLE XP)' : ''));
+    else if (bres) sayResult(job.plat, 'always', (bres.dup ? '' : '*** NEW BADGE *** ') + '@' + job.name + (bres.dup ? ' hit the BADGE BONUS but already has every badge, so they get +' + bres.amount.toLocaleString('en-US') + ' ' + CUR() + ' instead!' : ' hit the BADGE BONUS and won the ' + bres.name + ' badge!' + (bres.equipped ? ' It is now showing next to your name.' : ' Wear it from ' + BADGE_AT)) + ' | +' + xpGain.toLocaleString('en-US') + ' XP' + (hotXp ? ' (HOT MACHINE: DOUBLE XP)' : ''));
     else if (wheel && wheel.xp) sayResult(job.plat, 'wins', '@' + job.name + ' spun the BONUS WHEEL and won ' + wheel.xp.toLocaleString('en-US') + ' XP' + pxTxt(mult) + '!');
     else if (wheel && wheel.all){   // announced in every chat that got paid
       const where = (wheel.plats || [job.plat]).length > 1 ? 'Twitch and Kick' : (wheel.plats || [job.plat])[0] === 'kick' ? 'Kick' : 'Twitch';
@@ -11888,6 +11908,7 @@ async function processQueue(){
 }
 function afterSpin(){
   const mach = $('#machine');
+  try { linkRun(); } catch(e){}   // linked accounts waiting to become one player
   DMD.owner(null);
   { if (S.queue.length) processQueue(); else { SPIN_OVR = null; armHide(); mach.classList.add('idle'); idleDMD(); if (!boostBusy) showBoostReel(); mdmdIdle(); } }
 }
@@ -12607,7 +12628,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.53';
+const GAME_VERSION = '1.54';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -12862,7 +12883,7 @@ function glbOrders(list){
       autoWear(u, o.badge);
       saveUsers(); ok = true; }   // straight onto their record (a name lookup could miss a linked player)   // straight onto their record (a name lookup could miss a linked player)
     seen[o.id] = Date.now(); done.push({id:o.id, ok});
-    if (ok) say(u.plat || 'twitch', 'always', '@' + u.name + (+o.cost === 0 ? ' Yhandor gave you the ' + BADGES[o.badge].name + ' badge! Type !badges to see it.' : ' your ' + BADGES[o.badge].name + ' badge from the Sparks Shop is here! Type !badges to wear it.'));   // cost 0 = a gift from yhandor.com/admin
+    if (ok) say(u.plat || 'twitch', 'always', '@' + u.name + (+o.cost === 0 ? ' Yhandor gave you the ' + BADGES[o.badge].name + ' badge! Wear it from ' + BADGE_AT : ' your ' + BADGES[o.badge].name + ' badge from the Sparks Shop is here! Wear it from ' + BADGE_AT));   // cost 0 = a gift from yhandor.com/admin
   });
   Object.keys(seen).forEach(id => { if (Date.now() - seen[id] > 30 * 864e5) delete seen[id]; });
   try { localStorage.setItem('emoteslots:odone', JSON.stringify(done)); localStorage.setItem('emoteslots:oseen', JSON.stringify(seen)); } catch(e){}
@@ -12921,6 +12942,7 @@ const spkId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b
 function spkApply(r){   // fresh balances, locks and daily timers from yhandor.com
   const now = Date.now();
   Object.entries(r.wallets || {}).forEach(([k, w]) => {
+    if (w.main) linkNote(k, w.main);
     const u = S.users[resolveLink(k)] || S.users[k]; if (!u) return;
     u.points = Math.max(0, w.sparks + (SPK.q[k] || 0));
     u.spHeld = w.held ? now + w.held : w.ch ? 0 : Math.min(u.spHeld || 0, now); u.spBusy = w.ch ? {ch:w.ch, until:now + w.left} : null; u.spAt = now;
@@ -12932,6 +12954,7 @@ function spkApply(r){   // fresh balances, locks and daily timers from yhandor.c
     if (typeof w.fx === 'string'){ const nf = w.fx && (NFX.has(w.fx) || /^random:/.test(w.fx)) ? w.fx : null; if ((u.nfx || null) !== nf){ u.nfx = nf; u.nfxR = null; } }   // their NAME EFFECT travels with their profile, like their badges
   });
   saveUsers(); try { renderLeaders(); } catch(e){}
+  linkRun();
 }
 async function spkPost(body){
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
@@ -12966,7 +12989,7 @@ function spkSend(extra){   // one request at a time; everything waiting goes in 
         PF_MAX.forEach(([f, sk]) => { if (c[f] > b[f]){ e[sk] = c[f]; any = true; } });
         const nb = c.b.filter(id => !b.b.includes(id)); if (nb.length){ e.badges = nb; any = true; }
         if (c.first && (!b.first || c.first < b.first)){ e.first = c.first; any = true; }
-        if (u.eqc){ delete u.eqc; e.eb = c.eb; e.er = c.er; e.e3 = c.e3; e.eat = Date.now(); any = true; }   /* only a layout the player chose is ever sent */
+        if (u.eqc){ e.eb = c.eb; e.er = c.er; e.e3 = c.e3; e.eat = u.eqc > 1 ? u.eqc : 2; delete u.eqc; any = true; }   /* WHEN they chose it, not when it's sent: an old change that was stuck here can't beat a newer one */   /* only a layout the player chose is ever sent */
         if (c.et !== (b.et || '')){ e.et = c.et; any = true; }   // the exclusive badge it shows changed (sent once, then remembered below)
         if (any){ list.push(e); PF_ADD.concat(PF_MAX).forEach(([f]) => b[f] = Math.max(b[f], c[f])); b.b = [...new Set([...b.b, ...nb])]; if (e.first) b.first = e.first; if ('eb' in e){ b.eb = e.eb; b.er = e.er; b.e3 = e.e3; } if ('et' in e) b.et = e.et; }
         if (list.length >= 300) break; }
@@ -13033,9 +13056,10 @@ async function glbPicks(){
   if (!SPK_ON || !window.__ES.lead || window.__ES.gone) return;
   let since = 0; try { since = +localStorage.getItem('emoteslots:picksAt') || 0; } catch(e){}
   try {
-    const r = await fetch(SPK_URL + '/api/picks?since=' + since, {headers:{'X-ES-Key':GLB_KEY}, cache:'no-store'});
+    const r = await fetch(SPK_URL + '/api/picks?since=' + since + '&ls=' + (ID.lat || 0), {headers:{'X-ES-Key':GLB_KEY}, cache:'no-store'});
     const j = await r.json().catch(() => null); if (!r.ok || !j || !j.ok) return;
     if (Array.isArray(j.bans)) banSet(j.bans);
+    if (Array.isArray(j.links)){ j.links.forEach(l => linkNote(l[0], l[1])); linkRun(); if (j.lat && j.lat !== ID.lat){ if (LINKQ.length === 0){ ID.lat = j.lat; saveIds(); } } }   /* accounts linked on the site */
     let changed = false;
     (j.picks || []).forEach(pk => {
       const seen = new Set();
@@ -13043,8 +13067,8 @@ async function glbPicks(){
         const u = S.users[resolveLink(pid)]; if (!u || seen.has(u)) return; seen.add(u);
         [['badge', pk.badge], ['rbadge', pk.rbadge], ['b3', pk.b3]].forEach(([slot, id]) => {
           if (id === null || id === undefined) return;   // not changed on the site
-          if (id === ''){ if (u[slot]){ u[slot] = null; u.eqc = 1; changed = true; } return; }
-          if (BADGES[id] && !isTourBadge(id) && (u.badges || []).includes(id) && u[slot] !== id){ wear(u, id, slot); u.eqc = 1; changed = true; }
+          if (id === ''){ if (u[slot]){ u[slot] = null; u.eqc = pk.bat || Date.now(); changed = true; } return; }
+          if (BADGES[id] && !isTourBadge(id) && (u.badges || []).includes(id) && u[slot] !== id){ wear(u, id, slot); u.eqc = pk.bat || Date.now(); changed = true; }
         });
         if (typeof pk.snd === 'string'){ const ns = pk.snd && pk.snd !== 'off' && SPIN_PACKS[pk.snd] ? pk.snd : null; if ((u.snd || null) !== ns){ u.snd = ns; changed = true; } }   /* their CUSTOM SPIN SOUND */
         if (typeof pk.nf === 'string' && (u.nf || null) !== nfOk(pk.nf)){ u.nf = nfOk(pk.nf); u.nfR = null; changed = true; }   /* the NAME FONT they picked on yhandor.com */
@@ -13137,9 +13161,7 @@ function renderCmds(){
     ['!stats', 'Your points, level, XP, first spin, total spins and total won / lost.'],
     ['!level', 'Your level and how much XP to the next one. <b>!lvl</b> and <b>!xp</b> work too.'],
     ['!leaderboard', 'The top players. <b>!lb</b> and <b>!top</b> work too.'],
-    ['!badges', 'Lists the badges you own and how to wear one. <b>!badge</b> works too.'],
-    ['!equip <i>name</i> <i>1-3</i>', 'Wear one of your badges next to your name, like <b>!equip holo star 2</b>. You have 3 badge slots and any badge can go in any slot. Leave the number off to use your first empty slot.'],
-    ['!unequip <i>1-3</i>', 'Take a badge off, like <b>!unequip 2</b>. <b>!unequip all</b> takes them all off.'],
+    ['<i>yhandor.com/player</i>', 'Not a command: the website where players sign in to pick the badges, name effect, name font and spin sound they use.'],
     ['!link', 'Joins your Twitch and Kick into one: points, XP, badges and stats add up. Type <b>!link</b> in one chat, then <b>!link 1234</b> (the code it gives you) in the other within 5 minutes.'],
     ['!global', 'Posts the link to the global leaderboard (<b>yhandor.com/leaderboard</b>), where players from every channel that plays Emote Slots Deluxe are ranked by level, badges, biggest win and spins.'],
     ['!commands', 'Posts every viewer command in chat. <b>!cmds</b> and <b>!help</b> work too.'],
