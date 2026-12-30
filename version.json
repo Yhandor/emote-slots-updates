@@ -1,7 +1,7 @@
 {
-  "version": "1.57",
-  "sha256": "36369191ad237a2202478b5eaaa10ab8b025506808c0645ac08ec88e54233867",
-  "notes": "Updates now try again by themselves if a download fails, and the update screen is simpler and easier to read.",
+  "version": "1.58",
+  "sha256": "b6d6fa48b48c654943e5de37febc9d396fd89e7e2916918b3fe8ae0e645a9914",
+  "notes": "Badges now have their own row above your name, so names and badges stay big. Room for up to 10 extra badge slots and a second tournament badge.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }
