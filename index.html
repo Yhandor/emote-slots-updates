@@ -13287,7 +13287,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.56';
+const GAME_VERSION = '1.57';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -13301,6 +13301,9 @@ const GAME_VERSION = '1.56';
   btn.hidden = false;
   if (!U){ btn.onclick = () => say2('Updates install through the Emote Slots Deluxe desktop app. If you are in the app, reinstall it with the newest installer (1.0.7 or later) once to turn updates on.', '#ffe34d'); return; }
   let mode = 'check', busy = false;
+  /* a download can fail once and be fine a moment later: the app gives it 15 seconds, and right after a release GitHub can send the new version file with the old game file (it keeps copies for 5 minutes). So it tries again by itself */
+  const RETRY = {offline:1, checksum:1, 'version-mismatch':1, 'bad-manifest':1}, napU = ms => new Promise(res => setTimeout(res, ms));
+  const upInstall = async say => { let x = null; for (const ms of [1500, 4000, 10000, 0]){ try { x = await U.install(); } catch(e){ x = null; } if (x && (x.ok || !RETRY[x.error])) return x; if (ms){ say(); await napU(ms); } } return x; };
   const ERR = {'no-url':'No update address is set.', 'bad-url':'The update address must start with https://', 'offline':"Couldn't reach the update server. Check your internet connection.", 'bad-manifest':"The update server didn't return a valid version file.",
     'no-checksum':'The update is missing its checksum, so it was not installed.', 'checksum':"The download didn't match its checksum, so it was not installed.", 'version-mismatch':"The downloaded game didn't match the version it said, so it was not installed.",
     'app-too-old':'This update needs a newer version of the Emote Slots Deluxe app. Download the new installer from where you bought the game, then run it (your points and settings stay).'};
@@ -13311,7 +13314,7 @@ const GAME_VERSION = '1.56';
     if (r.newer && r.appTooOld) return needApp(r);
     if (appNote(r) && !r.newer){ mode = 'check'; btn.textContent = 'CHECK FOR UPDATES'; say2("You're up to date (" + nice(r.current) + ').' + appNote(r), '#ffe34d'); return; }
     if (r.newer){ mode = 'install'; btn.textContent = 'UPDATE NOW'; say2('A new version is ready: ' + nice(r.latest) + ' (you have ' + nice(r.current) + ').' + (r.notes ? ' ' + r.notes : '') + appNote(r), '#ffe34d'); }
-    else { mode = 'check'; btn.textContent = 'CHECK FOR UPDATES'; say2("You're up to date (" + nice(r.current) + ').', '#7be07b'); }
+    else { mode = 'check'; btn.textContent = 'CHECK FOR UPDATES'; say2("You're up to date (" + nice(r.current) + '). A brand new update can take 5 to 10 minutes to show up here.', '#7be07b'); }
   };
   btn.onclick = async () => {
     if (busy) return; busy = true; btn.disabled = true;
@@ -13319,7 +13322,7 @@ const GAME_VERSION = '1.56';
       if (mode === 'store'){ try { N.license && N.license.openStore(); } catch(e){} }
       else if (mode === 'check'){ say2('Checking...'); const r = await U.check(); if (!r.ok) say2(ERR[r.error] || 'Update check failed.', '#ff6b6b'); else found(r); }
       else {
-        say2('Downloading the update...'); const r = await U.install();
+        say2('Downloading the update...'); const r = await upInstall(() => say2('Still downloading the update, trying again...')) || {ok:false};
         if (!r.ok && r.error === 'app-too-old') needApp(r);
         else if (!r.ok) say2(ERR[r.error] || 'Update failed.', '#ff6b6b');
         else if (r.installed){
@@ -13351,10 +13354,14 @@ const GAME_VERSION = '1.56';
   const open = () => { gate.classList.add('bye'); setTimeout(() => gate.remove(), 400); window.__esUpdGate = false; };
   const button = (txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = fn; gb.appendChild(b); return b; };
   window.__esUpdGate = true;
+  let again = 0;
   async function run(){
-    gb.innerHTML = ''; gs.textContent = ''; gsp.hidden = false; gm.textContent = 'Checking for updates...';
+    clearTimeout(again);
+    gb.innerHTML = ''; gs.textContent = ''; gsp.hidden = false; gm.textContent = 'Checking for updates...'; const t0 = Date.now(), hold = (since, ms) => napU(Math.max(0, ms - (Date.now() - since)));   // every step stays up long enough to read
     let r = null; try { r = await Promise.race([U.check(), new Promise(res => setTimeout(() => res({timeout:true}), 10000))]); } catch(e){}
-    if (!r || r.timeout || !r.ok || !r.newer) return open();   // up to date, or the update server can't be reached: carry on
+    await hold(t0, 2000);
+    if (r && r.ok && !r.newer){ gsp.hidden = true; gm.textContent = "You're up to date!"; gs.textContent = 'Version ' + nice(r.current); await napU(1500); return open(); }
+    if (!r || r.timeout || !r.ok) return open();   // up to date, or the update server can't be reached: carry on
     if (r.appTooOld){
       gsp.hidden = true; gm.textContent = 'Update required: ' + nice(r.latest);
       gs.textContent = 'This update needs the newest Emote Slots Deluxe app (you have app ' + (r.appVersion || '?') + ', it needs ' + r.minApp + '). Download the new installer from where you bought the game and run it. Your points and settings stay.';
@@ -13362,11 +13369,15 @@ const GAME_VERSION = '1.56';
       button('CHECK AGAIN', run);
       return;
     }
-    gm.textContent = 'Updating to ' + nice(r.latest) + '...'; gs.textContent = 'You have ' + nice(r.current) + '. This only takes a moment.' + (r.notes ? ' What\'s new: ' + r.notes : '');
-    let x = null; try { x = await U.install(); } catch(e){}
-    if (x && x.ok && x.installed){ gm.textContent = 'Updated to ' + nice(r.latest) + '! Starting the game...'; gsp.hidden = true; setTimeout(() => location.reload(), 1200); return; }
+    gm.textContent = 'Update found: ' + nice(r.latest); gs.textContent = 'You have ' + nice(r.current) + '.'; await napU(2500);
+    const t1 = Date.now(); gm.textContent = 'Updating to ' + nice(r.latest) + '...'; gs.textContent = 'Downloading and installing. Your points and settings stay.';
+    const x = await upInstall(() => { gm.textContent = 'Still updating to ' + nice(r.latest) + '...'; gs.textContent = 'The download is slow, trying again...'; });
+    if (x && x.ok) await hold(t1, 3000);
+    if (x && x.ok && !x.installed) return open();
+    if (x && x.ok && x.installed){ gm.textContent = 'Updated to ' + nice(r.latest) + '!'; gs.textContent = 'Starting the game...'; gsp.hidden = true; setTimeout(() => location.reload(), 2500); return; }
     if (x && !x.ok && x.error === 'app-too-old') return run();
     gsp.hidden = true; gm.textContent = "The update didn't install"; gs.textContent = (x && ERR[x.error]) || 'Something went wrong while updating.';
+    gs.textContent += ' Trying again by itself in 20 seconds.'; again = setTimeout(run, 20000);
     button('TRY AGAIN', run);
   }
   run();

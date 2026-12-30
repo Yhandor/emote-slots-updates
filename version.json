@@ -1,7 +1,7 @@
 {
-  "version": "1.56",
-  "sha256": "6643d01d60e5522992edeef7212b4b36ad16340ea89af1a8c7224a3fc3124e7d",
-  "notes": "New mood bar set into the machine: it shows an Emote Slots Deluxe scene, and players can use one of 40 animated themes from the viewer shop that react to their spins. The machine is taller with more room around everything, and its light strips are on the sides. New animated Mega Diamond jackpot symbol, and the big jackpot badge now shows properly on a win. No more wait between spins when nobody else is in line.",
+  "version": "1.57",
+  "sha256": "36369191ad237a2202478b5eaaa10ab8b025506808c0645ac08ec88e54233867",
+  "notes": "Updates now try again by themselves if a download fails, and the update screen is simpler and easier to read.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }
