@@ -5533,9 +5533,9 @@ function spinEmoteMsg(msg, plat, emo, name){
    That makes a score from 0 to 100 that goes to yhandor.com with the normal check-ins (Admin > Suspicious).
    A person who spams !spin also lands right on the cooldown, so a score of BOT_ASK or more gets the "still there?" check:
    the machine asks them to type !here and a 4-digit number. A person answers; a script doesn't, and its spins wait until it does.
-   Only flagged accounts are ever asked; normal players never see it. A long nonstop run adds to the score and shows on the admin page.
+   Only flagged accounts are ever asked; normal players never see it. A long nonstop run only shows on the admin page: nobody is asked for playing long.
    Passing clears them for BOT_OK. Nothing here bans anyone: staff decide on the website. */
-const BOT_ASK = 75, BOT_OK = 2 * 3600000, BOT_WAIT = 120000, BOT_RUN = 90 * 60000, BOTW = new WeakMap();
+const BOT_ASK = 85, BOT_OK = 2 * 3600000, BOT_CLK = 30 * 60000, BOT_WAIT = 120000, BOT_RUN = 90 * 60000, BOTW = new WeakMap();
 function botOf(u){ let b = BOTW.get(u); if (!b){ b = {t:[], ask:null, pass:0, fail:0, block:0, okUntil:0, runStart:0, lastT:0, longest:0}; BOTW.set(u, b); } return b; }
 function botNote(u, now, prev){
   const b = botOf(u); b.h = b.h || []; b.t.push(now); if (b.t.length > 40) b.t.shift();
@@ -5543,17 +5543,38 @@ function botNote(u, now, prev){
   b.h.push((now >= cd && now - cd <= 1500) || (fr < cd && now - fr <= 700)); if (b.h.length > 40) b.h.shift();   // a person watching the reels is quick too, so right after a spin only a really instant one counts
   if (!b.lastT || now - b.lastT > 180000) b.runStart = now; b.lastT = now; b.longest = Math.max(b.longest, now - b.runStart);
 }
+/* EVERY !spin THEY TYPE counts here, also the ones the machine ignores (already in line, cooldown): in a busy chat the line hides an auto-typer's steady beat, but not from this.
+   A CLOCK = 10+ minutes of typing where at least 9 of 10 gaps are the same length (or 2-4 beats, when chat dropped one). People wander far more than that, however long or fast they play. */
+function botTyped(u, now, txt){
+  const b = botOf(u), r = b.r = b.r || [], l = r[r.length - 1];
+  if (l && now - l < 1000) return;   // the same message coming back after the Sparks check
+  if (l && now - l > 180000){ r.length = 0; b.same = 0; }   // a break: start over
+  r.push(now); if (r.length > 240) r.shift(); b.same = txt === b.txt ? (b.same || 0) + 1 : 0; b.txt = txt;
+}
+function botClock(b){
+  const r = b.r || []; if (r.length < 25 || r[r.length - 1] - r[0] < 600000) return false;
+  const g = []; for (let i = 1; i < r.length; i++) g.push(r[i] - r[i - 1]);
+  const m = g.slice().sort((x, y) => x - y)[g.length >> 1], tol = Math.max(350, m * .025); let one = 0, all = 0;
+  g.forEach(x => { const k = Math.round(x / m); if (k >= 1 && k <= 4 && Math.abs(x - k * m) <= tol){ all++; if (k === 1) one++; } });
+  return all >= g.length * .9 && one >= g.length * .7;
+}
 function botStats(u){
   const b = BOTW.get(u); if (!b) return null;
   const gaps = []; let hits = 0; for (let i = 1; i < b.t.length; i++){ const g = b.t[i] - b.t[i - 1]; if (g < 180000){ gaps.push(g); if (b.h && b.h[i]) hits++; } }
-  if (gaps.length < 15 && !b.fail && !b.block) return null;   // not enough spins to tell yet
+  const clock = botClock(b);
+  if (gaps.length < 15 && !b.fail && !b.block && !clock) return null;   // not enough spins to tell yet
   let hit = 0, cv = 1;
   if (gaps.length >= 15){
     hit = hits / gaps.length;
     const avg = gaps.reduce((a, g) => a + g, 0) / gaps.length, sd = Math.sqrt(gaps.reduce((a, g) => a + (g - avg) * (g - avg), 0) / gaps.length); cv = sd / avg;
   }
-  const s = Math.round(Math.min(100, hit * 60 + (gaps.length >= 15 ? (cv < .03 ? 80 : cv < .08 ? 30 : cv < .15 ? 20 : cv < .3 ? 8 : 0) : 0) + (b.longest > 7200000 ? 10 : b.longest > 3600000 ? 5 : 0) + Math.min(30, b.fail * 15 + b.block) - Math.min(30, b.pass * 15)));
-  return {s:Math.max(0, s), hit:Math.round(hit * 100), cv:Math.round(cv * 100) / 100, run:Math.round(b.longest / 60000), n:b.t.length, pass:b.pass, fail:b.fail, block:b.block};
+  if (clock) cv = Math.min(cv, .01);
+  const long = b.longest > 7200000 ? 10 : b.longest > 3600000 ? 5 : 0;
+  const base = Math.max(0, Math.min(100, hit * 60 + (gaps.length >= 15 || clock ? (cv < .03 ? 80 : cv < .08 ? 30 : cv < .15 ? 20 : cv < .3 ? 8 : 0) : 0) + Math.min(30, b.fail * 15 + b.block) - (clock ? 0 : Math.min(30, b.pass * 15))));
+  /* QUIET: 3+ hours without a 3 minute break, always the exact same message. Only listed on the admin page (an auto-typer with random timing looks like this, but so can a real fan): the player is never asked because of it */
+  const quiet = b.longest > 10800000 && (b.same || 0) >= 200 ? 45 : 0;
+  const s = Math.max(Math.round(Math.min(100, base + long)), quiet);
+  return {s, ask:Math.round(base), clock, hit:Math.round(hit * 100), cv:Math.round(cv * 100) / 100, run:Math.round(b.longest / 60000), n:b.t.length, pass:b.pass, fail:b.fail, block:b.block};
 }
 function botAsk(u, name, plat, now){
   const b = botOf(u), code = String(1000 + Math.floor(Math.random() * 9000));
@@ -5562,24 +5583,41 @@ function botAsk(u, name, plat, now){
   notice([...who(name, plat, DMD.BRIGHT)], [{t:'TYPE !HERE ' + code, c:DMD.GN}]);
 }
 /* !spin from a player: false = go ahead, true = held by the "still there?" check */
-function botGate(u, name, plat, now){
-  const b = botOf(u);
+/* ASKED BY STAFF: a button on yhandor.com's admin page. HERE: account -> {m: their main account, at}. They type !here before their next spin, on whichever machine they play first */
+let HERE = new Map(); const HERE_DONE = [];
+const hereOf = (plat, uid) => uid ? HERE.get((plat === 'kick' ? 'kk:' : 'tw:') + uid) : null;
+/* HELD: they have been asked to type !here and haven't. Until they do they don't count as active: no "everyone wins" prizes and no joining minigames.
+   A check the machine started is dropped once they stop trying to spin for 30 minutes, so coming back later starts clean. One staff asked for stays until it's answered or taken back */
+function botHeld(u, k){
+  const H = k && HERE.get(k); if (H && (u.hereAt || 0) < H.at) return true;
+  const b = BOTW.get(u); if (!b || !b.ask) return false;
+  if (!b.ask.staff && Date.now() - (b.ask.last || b.ask.at) > 1800000){ b.ask = null; b.t = []; b.h = []; b.r = []; b.fail = 0; b.block = 0; return false; }
+  return !(b.ask.staff && k && !H);   // a staff check that was answered on another machine or taken back
+}
+const notPlaying = (u, k) => botHeld(u, k) || (BANS.size > 0 && !!k && (BANS.has(k) || BANS.has(resolveLink(k))));
+function botGate(u, name, plat, now, uid){
+  botHeld(u, uid ? (plat === 'kick' ? 'kk:' : 'tw:') + uid : null);   // drops an old check first
+  const b = botOf(u), H = hereOf(plat, uid);
+  if (b.ask && b.ask.staff && !H) b.ask = null;   // answered on another machine, or staff took it back
+  if (H && !b.ask && (u.hereAt || 0) < H.at){ b.clk = false; botAsk(u, name, plat, now); b.ask.staff = 1; return true; }
   if (b.ask){
-    b.block++;   // still trying to spin without answering
-    if (now - b.ask.at > BOT_WAIT){ b.fail++; botAsk(u, name, plat, now); }   // no answer in time: a fresh number
-    else if (now - b.ask.said > 30000){ b.ask.said = now; say(plat, 'always', '@' + name + ' type !here ' + b.ask.code + ' to keep spinning.'); }
+    b.block++; b.ask.last = now;   // still trying to spin without answering
+    if (now - b.ask.at > (b.fail > 2 ? 600000 : BOT_WAIT)){ b.fail++; const sf = b.ask.staff; botAsk(u, name, plat, now); b.ask.staff = sf; b.ask.last = now; }   // no answer in time: a fresh number
+    else if (b.fail <= 2 && now - b.ask.said > 30000){   // ignored 3 times: only every 10 minutes from then on, so chat isn't flooded
+      b.ask.said = now; say(plat, 'always', '@' + name + ' type !here ' + b.ask.code + ' to keep spinning.'); }
     return true;
   }
   if (now < b.okUntil) return false;
   const st = botStats(u);
-  if (st && st.s >= BOT_ASK && st.n >= 25){ botAsk(u, name, plat, now); return true; }   // only a FLAGGED account is asked, and only after plenty of spins to judge by
+  if (st && (st.clock || (st.ask >= BOT_ASK && st.n >= 25))){ b.clk = st.clock; botAsk(u, name, plat, now); return true; }   // only machine-like TIMING is ever asked. How long somebody plays never counts here
   return false;
 }
 /* !here 1234: the answer */
-function botHere(u, name, plat, code){
+function botHere(u, name, plat, code, uid){
   const b = BOTW.get(u); if (!b || !b.ask) return;
   if (String(code) !== b.ask.code) return;
-  b.ask = null; b.pass++; b.okUntil = Date.now() + BOT_OK; b.t = []; b.h = [];
+  const H = hereOf(plat, uid); if (H){ u.hereAt = H.at; HERE_DONE.push(H.m + ':' + H.at); saveUsers(); setTimeout(glbPicks, 300); }   // tell yhandor.com they answered
+  b.ask = null; b.pass++; b.okUntil = Date.now() + (b.clk ? BOT_CLK : BOT_OK); b.t = []; b.h = []; b.r = [];   // typing like a clock: asked again after 30 minutes if it still does
   say(plat, 'always', '@' + name + ' thanks! Spin away.'); notice([...who(name, plat, DMD.BRIGHT)], [{t:'THANKS! SPIN AWAY', c:DMD.GN}]);
 }
 function handleChat(name, msg, plat, uid, emo){
@@ -5589,19 +5627,20 @@ function handleChat(name, msg, plat, uid, emo){
   if (window.__ES.gone || (window.__ES.on && !window.__ES.lead)) return;
   if (String(name).toLowerCase() === BOT_NAME) return;   // the machine's own replies (posted by EmoteSlotsDeluxe) are never a player   // only the window running the game plays chat (never both: that doubled every sound)   // desktop app closed: the OBS source takes no more spins
   noteChatter(name, plat); timedActivity();
-  if (RUSH) RUSH.chat(name, msg, plat, emo);   // emote rush: is this one of the first five to use the emote?
+  const HK = recKey(name, plat), HU = S.users[HK], inGames = !(HU && notPlaying(HU, HK));   // held by the !here check: their chat doesn't count in minigames
+  if (RUSH && inGames) RUSH.chat(name, msg, plat, emo);   // emote rush: is this one of the first five to use the emote?
   { const sp = spinEmoteMsg(msg, plat, emo, name); if (sp) msg = sp; }   // the channel's spin emote works like !spin
   if (FIRE_ON && /^!(spin|slots)\b/i.test(msg.trim())){   // fireplace mode: the machine is switched off
     const k = name.toLowerCase(); if (Date.now() - (fireSaid[k] || 0) > 30000){ fireSaid[k] = Date.now(); say(plat, 'always', '@' + name + ' the machine is off while the fireplace is lit. Pull up a chair and try again soon!'); }
     return;
   }
-  if (WORD_ACTIVE && WORD_ACTIVE.take(name, msg, plat)) return;
-  if (SPAM_ACTIVE) SPAM_ACTIVE.chat(name, msg, plat, emo);
-  if (CLAW_ACTIVE && CLAW_ACTIVE.chat(name, msg, plat)) return;   // CLAW MACHINE: L or R steers the claw
-  if (BOSS_ACTIVE && BOSS_ACTIVE.chat(name, msg, plat)) return;   // BOSS RAID: HIT attacks the boss
-  if (SAYS_ACTIVE && SAYS_ACTIVE.chat(name, msg, plat)) return;   // YHANDOR SAYS: an answer like RBYG
-  if (PLINKO_ACTIVE && PLINKO_ACTIVE.chat(name, msg, plat)) return;
-  if (HOF_ACTIVE && HOF_ACTIVE.chat(name, msg, plat)) return;   // HOLD OR FOLD: a case number, HOLD / FOLD or KEEP / SWAP   // PLINKO: a vote 1-9   // EMOTE SPAM!: every real use of the emote burns the fuse   // SECRET WORD: a letter or the answer from an active player
+  if (inGames && WORD_ACTIVE && WORD_ACTIVE.take(name, msg, plat)) return;
+  if (inGames && SPAM_ACTIVE) SPAM_ACTIVE.chat(name, msg, plat, emo);
+  if (inGames && CLAW_ACTIVE && CLAW_ACTIVE.chat(name, msg, plat)) return;   // CLAW MACHINE: L or R steers the claw
+  if (inGames && BOSS_ACTIVE && BOSS_ACTIVE.chat(name, msg, plat)) return;   // BOSS RAID: HIT attacks the boss
+  if (inGames && SAYS_ACTIVE && SAYS_ACTIVE.chat(name, msg, plat)) return;   // YHANDOR SAYS: an answer like RBYG
+  if (inGames && PLINKO_ACTIVE && PLINKO_ACTIVE.chat(name, msg, plat)) return;
+  if (inGames && HOF_ACTIVE && HOF_ACTIVE.chat(name, msg, plat)) return;   // HOLD OR FOLD: a case number, HOLD / FOLD or KEEP / SWAP   // PLINKO: a vote 1-9   // EMOTE SPAM!: every real use of the emote burns the fuse   // SECRET WORD: a letter or the answer from an active player
   if (MG_ACTIVE && name.toLowerCase() === MG_ACTIVE.name && plat === MG_ACTIVE.plat){   // their minigame pick: "B", "2" or "!pick B"
     const k = msg.trim().toUpperCase().replace(/^!(PICK|CHOOSE)\s+/, '');
     if (MG_ACTIVE.keys.includes(k)){ MG_ACTIVE.choose(k); return; }
@@ -5635,14 +5674,15 @@ function handleChat(name, msg, plat, uid, emo){
   if (/^!(commands|cmds|help)\b/i.test(msg.trim())){ commandsReply(name, plat); return; }
   if (/^!(global|globallb|glb)\b/i.test(msg.trim())){ const k = plat + '|' + name.toLowerCase(), now = Date.now(); if (now - (cmdsAt['g' + k] || 0) > 15000){ cmdsAt['g' + k] = now; say(plat, 'always', '@' + name + ' the global leaderboard: ' + LB_LINK + ' (every channel that plays Emote Slots Deluxe)'); } return; }
   if (/^!(badges|badge|equip|unequip)\b/i.test(msg.trim())){ badgeCmd(name, plat); return; }
-  { const hm = msg.trim().match(/^!here\b\s*(\d{4})?/i); if (hm){ botHere(user(name, plat), name, plat, hm[1] || ''); return; } }   // the answer to the "still there?" check
+  { const hm = msg.trim().match(/^!here\b\s*(\d{4})?/i); if (hm){ botHere(user(name, plat), name, plat, hm[1] || '', uid); return; } }   // the answer to the "still there?" check
   const m = msg.trim().match(/^!(spin|slots|points|bal|balance|leaderboard|lb|top|level|lvl|xp)\b\s*(\d+)?/i);
   if (!m) return;
   const cmd = m[1].toLowerCase(), u = user(name, plat);
   if ((cmd === 'spin' || cmd === 'slots') && isBannedChat(name, plat, uid, u)){   // banned on yhandor.com: no spins
     const k = plat + '|' + name.toLowerCase(); if (Date.now() - (banSaid[k] || 0) > 20000){ banSaid[k] = Date.now(); notice([...who(name, plat, DMD.BRIGHT), {t:' IS', c:DMD.BRIGHT}], [{t:'CURRENTLY BANNED', c:DMD.RED}]); }
     return; }
-  if ((cmd === 'spin' || cmd === 'slots') && botGate(u, name, plat, Date.now())) return;   // held by the "still there?" check
+  if (cmd === 'spin' || cmd === 'slots') botTyped(u, Date.now(), msg.trim().toLowerCase());
+  if ((cmd === 'spin' || cmd === 'slots') && botGate(u, name, plat, Date.now(), uid)) return;   // held by the "still there?" check
   if (cmd === 'leaderboard' || cmd === 'lb' || cmd === 'top'){ showBoard(name, plat); return; }
   if (cmd === 'level' || cmd === 'lvl' || cmd === 'xp'){ const l = lvOf(u.xp), xp = u.xp || 0; say(plat, 'points', '@' + name + ' you are level ' + l + (l < 99 ? ' (' + (LV_XP[l + 1] - xp).toLocaleString('en-US') + ' XP to level ' + (l + 1) + ')' : ' - MAX LEVEL!')); notice([...who(name, plat, DMD.BRIGHT)], [{t:'LEVEL ' + l, c:lvColor(l)}, {t:l < 99 ? '  ' + Math.floor((xp - LV_XP[l]) / (LV_XP[l + 1] - LV_XP[l]) * 100) + '% TO ' + (l + 1) : '  MAX', c:DMD.BASE}]); return; }
   if (cmd !== 'spin' && cmd !== 'slots' && spkNeeds(u, 15000) && !spkRetry[name.toLowerCase() + 'p']){ spkRetry[name.toLowerCase() + 'p'] = 1; spkSend({peek:[spkKey(u)]}).catch(() => {}).finally(() => { handleChat(name, '!points', plat, uid, ''); delete spkRetry[name.toLowerCase() + 'p']; }); return; }   // fresh balance first
@@ -6258,7 +6298,7 @@ const CHATTERS = new Map();
 const noteChatter = (name, plat) => { if (name) CHATTERS.set(plat + ':' + String(name).toLowerCase(), {name, plat, t:Date.now()}); };
 /* everyone who has SPUN in the last 15 minutes (Twitch and Kick together): who an "everyone" prize goes to. Chatting alone doesn't count */
 const ACTIVE_MIN = 15;
-const activePlayers = () => { const cut = Date.now() - ACTIVE_MIN * 60000; return Object.values(S.users).filter(u => u && u.last >= cut); };
+const activePlayers = () => { const cut = Date.now() - ACTIVE_MIN * 60000; return Object.entries(S.users).filter(([k, u]) => u && u.last >= cut && !notPlaying(u, k)).map(e => e[1]); };
 const recentChatters = plat => { const cut = Date.now() - 10 * 60000; return [...CHATTERS.values()].filter(c => c.t >= cut && (!plat || c.plat === plat)); };   // no plat: Twitch and Kick together
 /* ================= EMOTE SPAM! (DLC: mg-emote-spam) =================
    Three DYNAMITE land straight from a spin (about 1 in SPAM_ODDS, for streamers who own it, while chat is connected).
@@ -10429,7 +10469,7 @@ const wordClean = msg => String(msg).replace(/^\u0001ACTION |\u0001/g, '').repla
   .replace(/^([A-Z])[\s.!?,~*]{0,3}$/, '$1');   // also /me messages, and a letter with a bit of punctuation ("e!", "a?")
 let WORD_ACTIVE = null;   // {take(name, msg, plat)} while a word game is listening to chat
 let wordTestAuto = false;   // test button only: a pretend player picks letters and solves it
-const isActivePlayer = (name, plat) => { const u = S.users[recKey(name, plat)]; return !!u && u.last >= Date.now() - ACTIVE_MIN * 60000; };
+const isActivePlayer = (name, plat) => { const u = S.users[recKey(name, plat)]; return !!u && u.last >= Date.now() - ACTIVE_MIN * 60000 && !notPlaying(u, recKey(name, plat)); };
 function wordPick(){
   let recent = []; try { recent = JSON.parse(localStorage.getItem(WORD_RECENT_KEY) || '[]'); } catch(e){}
   const all = []; Object.keys(WORDS).forEach(c => WORDS[c].forEach(w => all.push([w, c])));
@@ -13301,7 +13341,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.58';
+const GAME_VERSION = '1.59';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -13742,10 +13782,12 @@ function isBannedChat(name, plat, uid, u){
 async function glbPicks(){
   if (!SPK_ON || !window.__ES.lead || window.__ES.gone) return;
   let since = 0; try { since = +localStorage.getItem('emoteslots:picksAt') || 0; } catch(e){}
+  const hd = HERE_DONE.slice(0, 20);
   try {
-    const r = await fetch(SPK_URL + '/api/picks?since=' + since + '&ls=' + (ID.lat || 0), {headers:{'X-ES-Key':GLB_KEY}, cache:'no-store'});
+    const r = await fetch(SPK_URL + '/api/picks?since=' + since + '&ls=' + (ID.lat || 0) + (hd.length ? '&hd=' + encodeURIComponent(hd.join(',')) : ''), {headers:{'X-ES-Key':GLB_KEY}, cache:'no-store'});
     const j = await r.json().catch(() => null); if (!r.ok || !j || !j.ok) return;
     if (Array.isArray(j.bans)) banSet(j.bans);
+    HERE_DONE.splice(0, hd.length); if (Array.isArray(j.here)){ HERE = new Map(); j.here.forEach(h => (h.pids || []).forEach(p => HERE.set(p, {m:h.pid, at:h.at}))); }
     if (Array.isArray(j.links)){ j.links.forEach(l => linkNote(l[0], l[1])); linkRun(); if (j.lat && j.lat !== ID.lat){ if (LINKQ.length === 0){ ID.lat = j.lat; saveIds(); } } }   /* accounts linked on the site */
     let changed = false;
     (j.picks || []).forEach(pk => {
