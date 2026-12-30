@@ -1,7 +1,7 @@
 {
-  "version": "1.54",
-  "sha256": "8cee56ae02032b9925f37a9f70a0592e4bda56c6cab0e79f0c2c79e17bf3c6c1",
-  "notes": "Linked Twitch and Kick accounts now count as one player everywhere: one vote, one prize and one waiting spin, even if they were linked on yhandor.com or on another channel. Badges are now picked on yhandor.com/player (the badge chat commands are gone). Fixed worn badges sometimes going back to older ones, and Hold or Fold prizes not reaching players who voted from the other chat.",
+  "version": "1.55",
+  "sha256": "8fe2ab4119f67a2dae255a21c2c7ad06fcd648eb25636537502e2d53ef1be91d",
+  "notes": "New mood bar on the machine: it shows an Emote Slots Deluxe scene, and players can use one of 40 animated themes from the viewer shop that react to their spins. The machine is a little taller, with its light strips on the sides. New animated Mega Diamond jackpot symbol, and the big jackpot badge now shows properly on a win. No more wait between spins when nobody else is in line.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }
