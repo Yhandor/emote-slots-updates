@@ -640,6 +640,7 @@ body.no-flash #wbox .env.rumble{animation:none}
 @keyframes xpNow{to{filter:brightness(1.25)}}
 #xpbox .xc.charge{border-color:#fff;color:#fff;animation:xpCharge .09s steps(1) infinite}
 @keyframes xpCharge{0%{background:#ff3ad8}50%{background:#3a0a5a}}
+#xpbox .xc.ifhit{border-color:#5dff8a!important;border-style:dashed;background:#0c3a1c!important;color:#5dff8a!important;box-shadow:0 0 16px rgba(93,255,138,.7)}#xpbox .xc.ifbad{border-color:#ff3a5a!important;border-style:dashed;background:#3a0612!important;color:#ff6a7a!important;box-shadow:0 0 16px rgba(255,58,90,.7)}
 #xpbox .xc.top:not(.lit):not(.now):not(.charge){color:#a8862a;border-color:#4a3a10}
 #xpbox .xa{display:flex;gap:10px;width:100%;flex:none}
 #xpbox .xa b{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:999px;font:900 20px/1 "Arial Black",Impact,sans-serif;letter-spacing:1px;white-space:nowrap}
@@ -854,6 +855,7 @@ body.no-flash #sbbox .flash.go,body.no-flash #sbbox .sbt.on,body.no-flash #sbbox
 .reel .hofcase{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;pointer-events:none;transition:opacity .45s}
 .reel.hofchase{animation:hofchase .34s linear infinite}
 @keyframes hofchase{0%{box-shadow:0 0 0 3px #5dff8a,0 0 22px #5dff8a}50%{box-shadow:0 0 0 3px #ff3a5a,0 0 22px #ff3a5a}100%{box-shadow:0 0 0 3px #5dff8a,0 0 22px #5dff8a}}
+#scpdark{position:absolute;inset:0;z-index:58;border-radius:inherit;overflow:hidden;pointer-events:none}#scpdark canvas{display:block;width:100%;height:100%;image-rendering:pixelated}#machine.scpgold{border-color:#ffd23a!important;box-shadow:0 0 60px rgba(255,200,40,.9)!important}
 #spbox{position:absolute;inset:0;z-index:60;border-radius:inherit;overflow:hidden;pointer-events:none;background:#05010f;opacity:0;transition:opacity .4s}#spbox.on{opacity:1}#spbox.off{opacity:0}#spbox canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #cpbox{position:absolute;left:0;right:0;top:0;z-index:9;border-radius:inherit;overflow:hidden;pointer-events:none;background:#07020f;opacity:0;transition:opacity .35s}#cpbox.on{opacity:1}#cpbox.off{opacity:0}#cpbox canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .cpdark{background:#05061a;box-shadow:inset 0 0 0 2px #ffd23a,0 0 14px rgba(255,210,58,.55),0 0 30px rgba(255,58,216,.3)}.cpchase{animation:cpchase .35s steps(2) infinite}@keyframes cpchase{0%{box-shadow:inset 0 0 0 2px #ffd23a,0 0 18px #ffd23a}100%{box-shadow:inset 0 0 0 2px #ff3ad8,0 0 18px #ff3ad8}}.cprain{position:absolute;inset:0;width:100%;height:100%;z-index:5;image-rendering:pixelated;pointer-events:none}
@@ -2061,7 +2063,7 @@ const TIERS = {
   vaultgame: {w:3,  x:0,   label:'The Golden Vault'},   // DLC: The Vault and The Rift
   riftgame: {w:3,   x:0,   label:'The Rift'},
   bossgame: {w:3,   x:0,   label:'Boss Raid'},   // DLC: BOSS RAID   // DLC: three land straight from a spin (SAYS_ODDS)
-  plinkogame: {w:3, x:0,   label:'Plinko'}, splkgame: {w:3, x:0, label:'Super Plinko'}, hofgame: {w:3, x:0, label:'Hold or Fold'},   // DLC: three land straight from a spin (PLINKO_ODDS)   // DLC: three land straight from a spin (SPAM_ODDS)  // DLC: three land straight from a spin (WORD_ODDS)   // only ever lands after the GLITCH event (GLITCH_MIN / GLITCH_MAX)   // comes every 50-150 spins (RUSH_MIN / RUSH_MAX)
+  plinkogame: {w:3, x:0,   label:'Plinko'}, splkgame: {w:3, x:0, label:'Super Plinko'}, scpgame: {w:3, x:0, label:'Super Coin Pusher'}, hofgame: {w:3, x:0, label:'Hold or Fold'},   // DLC: three land straight from a spin (PLINKO_ODDS)   // DLC: three land straight from a spin (SPAM_ODDS)  // DLC: three land straight from a spin (WORD_ODDS)   // only ever lands after the GLITCH event (GLITCH_MIN / GLITCH_MAX)   // comes every 50-150 spins (RUSH_MIN / RUSH_MAX)
   mythic:   {w:1.55, x:250, label:'Mythic'},      // about 1 in 170,000 spins for three in a row
   legendary:{w:2.4,  x:100, label:'Legendary'},   // about 1 in 45,000 spins
   rare:     {w:4,  x:25,  label:'Rare'},
@@ -3123,7 +3125,7 @@ function makeDisplay(lineEls, box){
       if (sg.lv){ const gl = lvGlyph(sg.lv); out.push({g:gl.g, w:gl.w, c:lvColor(sg.lv), k:'#000000', icon:true, lvt:sg.lv >= 99 ? 4 : sg.lv >= 90 ? 3 : sg.lv >= 80 ? 2 : sg.lv >= 70 ? 1 : 0}); return; }   // ANIMATED LEVEL TAGS: 70s Celestial, 80s Cosmic, 90s Radiant, 99 MAX
       if (sg.spark){ out.push({spark:true, w:9}); return; }   // {spark:true}: the Sparks symbol, only where it's asked for
       if (sg.gap){ out.push({g:'0'.repeat(7 * sg.gap), w:sg.gap, c:'#000'}); return; }
-      if (sg.img){ const im = sg.img.ready || sg.img; if (mini && sg.up === 2) return; out.push({img:im, w:im !== sg.img ? badgeW(im) : sg.w || 9, up:sg.up}); return; }   // ready: the finished badge, if it was still loading when this message was made
+      if (sg.img){ const im = sg.img.ready || sg.img; if (mini && sg.up === 2) return; out.push({img:im, w:im !== sg.img ? badgeW(im) : sg.w || 9, up:sg.up, eo:sg.eo, lk:sg.lk}); return; }   // ready: the finished badge, if it was still loading when this message was made
       if (sg.icon && PXICON[sg.icon]){ out.push({g:PXICON[sg.icon].g, w:7, c:PXICON[sg.icon].c, k:PXICON[sg.icon].k, icon:true}); }   // badges sit close together; who() adds a small gap before the name
       if (!sg.t) return; const col = sg.c || defCol[li] || '#ffffff';
       const up = String(sg.t).toUpperCase(), chs = [...up], old = sg.roll ? [...String(sg.roll.from).toUpperCase()] : null;
@@ -3142,6 +3144,7 @@ function makeDisplay(lineEls, box){
     });
     return out; };
   const width = cs => cs.reduce((a, c) => a + c.w + (c.j ? 0 : 1), 0) - (cs.length ? 1 : 0);
+  const SOCK = ['.xxxxx.', 'x.....x', 'x.....x', 'x.....x', 'x.....x', 'x.....x', 'x.....x', '.xxxxx.'], LOCK = ['.......', '..xxx..', '..x.x..', '.xxxxx.', '.xx.xx.', '.xx.xx.', '.xxxxx.', '.......'];   // on the badge row, kept dim: a frame = a slot they have but left empty, a lock = an extra slot they don't own yet
   function drawLine(cs, s, y, W, xAt){
     const w = width(cs) * s, sh = Math.max(1, Math.round(s / 2));
     let x0 = xAt === undefined ? Math.round((W - w) / 2) : Math.round(xAt);
@@ -3168,6 +3171,7 @@ function makeDisplay(lineEls, box){
           x += (gw + (c.j ? 0 : 1)) * s; continue;
         }
         if (c.air){ x += Math.max(1, Math.round(s / 6)); continue; }
+        if (c.sock){ if (pass) (c.sock === 2 ? LOCK : SOCK).forEach((r, j) => { for (let k = 0; k < 7; k++) if (r[k] !== '.'){ ctx.fillStyle = c.sock === 2 ? '#37325e' : '#2c2850'; ctx.fillRect(x + k * s, y - Math.round(s / 2) + j * s, s, s); } }); x += (gw + 1) * s; continue; }   // an empty badge slot
         if (c.spark){ if (pass && SPARK_SHEET.complete && SPARK_SHEET.naturalWidth){ usedSpark = true; const k = Math.floor(performance.now() / SPARK_MS) % SPARK_FR, h = Math.round(11 * s), w = Math.round(h * SPARK_W / SPARK_H);
             ctx.imageSmoothingEnabled = s < 4; ctx.drawImage(SPARK_SHEET, k * SPARK_W, 0, SPARK_W, SPARK_H, x + Math.round((gw * s - w) / 2), y + Math.round(3.5 * s - h / 2), w, h); ctx.imageSmoothingEnabled = false; }
           x += (gw + (c.j ? 0 : 1)) * s; continue; }
@@ -3270,12 +3274,27 @@ function makeDisplay(lineEls, box){
       y += 7 * sMax + gB; if (sb) drawLine(cb, sb, y, W);
       return;
     }
+    /* ONE LINE UNDER THE NAME: during a spin the result and the XP share a line, so the player's name gets the room. Too long to share (a big win)?
+       The result shows first and the +XP takes turns with it. Only a long message in two halves still uses two lines */
+    usedFlip = false;
+    if (!mini && lines[2]){
+      const full = l => (l || []).some(sg => (sg.t && sg.t.trim()) || sg.img || sg.icon || sg.lv), isXp = l => /^\+[\d,.]+ XP( \d+X)?$/.test(plain(l).trim()), col = (l, i) => l.map(sg => sg.t && !sg.c ? {...sg, c:defCol[i] || '#ffffff'} : sg);
+      let A = lines[1], B = lines[2]; if (isXp(A) && full(B)) [A, B] = [B, A];
+      const one = x => { lines = Object.assign([lines[0], x], {fx:lines.fx, fe:lines.fe}); };
+      if (!full(B)) one(A); else if (!full(A)) one(B);
+      else { const J = [...col(A, 1), {t:'   '}, ...col(B, 1)];
+        if (Math.floor(avail / Math.max(1, width(cells(J, 1)))) >= Math.round(Hh * .145 / 7)) one(J);
+        else if (isXp(B)){ usedFlip = true; one((performance.now() - t0) % 3800 < 2400 ? A : B); } }
+    }
     const raw1 = cells(lines[0], 0), c1 = raw1.some(c => c.up) ? raw1 : air(raw1, Math.round(Hh * (lines[2] ? .23 : .33) / 7)), c2 = mini ? [] : cells(lines[1], 1), c3 = mini || !lines[2] ? [] : cells(lines[2], 2);
     const up = mini ? [] : air(c1.filter(c => c.up), Math.round(Hh * .26 / 8));
     if (up.length && (c2.length || up.length > 9)){   /* THE BADGE ROW: earned badges get a row of their own on top, so the name never shrinks to make room. Platform, staff, DEV, ranked and level stay with the name */
-      const nm = air(c1.filter(c => !c.up), Math.round(Hh * (c3.length ? .2 : .23) / 7)), fit = c => Math.floor(avail / Math.max(1, width(c))), three = c3.length > 0, one = !c2.length, sz = (part, rows, c) => Math.max(1, Math.min(Math.round(Hh * part / rows), fit(c)));
-      let sb = sz(.26, 8, up); const s1 = sz(three ? .2 : one ? .36 : .23, 7, nm), s2 = one ? 0 : sz(three ? .13 : .18, 7, c2), s3 = three ? sz(.13, 7, c3) : 0, g = Math.round(Hh * (three ? .036 : .055)), x = Math.round(Hh * .014);
+      const nm = air(c1.filter(c => !c.up), Math.round(Hh * (c3.length ? .2 : .3) / 7)), fit = c => Math.floor(avail / Math.max(1, width(c))), three = c3.length > 0, one = !c2.length, sz = (part, rows, c) => Math.max(1, Math.min(Math.round(Hh * part / rows), fit(c)));
+      let sb = sz(.26, 8, up); const s1 = sz(three ? .2 : one ? .36 : .3, 7, nm), s2 = one ? 0 : sz(three ? .13 : .145, 7, c2), s3 = three ? sz(.13, 7, c3) : 0, g = Math.round(Hh * (three ? .036 : .055)), x = Math.round(Hh * .014);
       while (sb > 1 && 8 * sb + 7 * (s1 + s2 + s3) + g * (three ? 3 : 2) + x > Hh * .845) sb--;   // rounding never pushes a row into the border
+      /* then the slots without a badge: as many as fit without shrinking the badges */
+      const E = up.find(c => c.eo !== undefined) || {eo:0, lk:0};
+      for (let k = 0; k < E.eo + E.lk && (width(up) + 8.4) * sb <= avail; k++) up.push({air:1, w:-.8}, {sock:k < E.eo ? 1 : 2, w:7});
       let y = Math.round((Hh - (8 * sb + 7 * (s1 + s2 + s3) + g * (three ? 3 : 2) + x)) / 2) - 1;
       drawLine(up, sb, y + Math.round(sb / 2), W); y += 8 * sb + g; drawLine(nm, s1, y, W); y += 7 * s1 + g + x; if (!one) drawLine(c2, s2, y, W); y += 7 * s2 + g; if (three) drawLine(c3, s3, y, W); return;
     }
@@ -3303,7 +3322,7 @@ function makeDisplay(lineEls, box){
   /* screen readers get the text on the hidden lines */
   const plain = segs => (Array.isArray(segs) ? segs : []).map(sg => sg.icon ? '' : (sg.t || '')).join('');
   /* PERFORMANCE: size is measured only when it changes, frames are checked at most 30 times a second, and a hidden display does nothing */
-  let sizeKey = '', lastT = 0, lastMeasure = 0, usedSpark = false, usedDev = false;
+  let sizeKey = '', lastT = 0, lastMeasure = 0, usedSpark = false, usedDev = false, usedFlip = false;
   const measure = () => { sizeKey = box.clientWidth + 'x' + box.clientHeight + '|' + Math.round(cv.getBoundingClientRect().width); lastMeasure = performance.now(); };
   try { new ResizeObserver(measure).observe(box); } catch(e){}
   const section = box.closest('section');
@@ -3317,6 +3336,7 @@ function makeDisplay(lineEls, box){
     let key = JSON.stringify(lines) + '|' + sizeKey + '|b' + (window.__badgeReady || 0);   // a badge picture that just finished loading redraws the screen
     if (/"lv":(7|8|9)\d/.test(key)) key += '|' + Math.floor(now / 50);   // an animated level tag (70+) is showing: keep it moving
     if (key.indexOf('"img"') >= 0 && (ANIM_BADGES.length || Object.keys(TW_ANIM).length)) key += '|a' + Math.floor(now / 100);   // animated badges (Legendary, Mythic, Tower) keep moving even on a still screen
+    if (usedFlip) key += '|f' + Math.floor((now - t0) / 200);   // the result and the +XP are taking turns
     if (usedDev) key += '|d' + Math.floor(now / DEV_MS);   // the DEV badge keeps moving
     if (usedSpark) key += '|s' + Math.floor(now / SPARK_MS);
     if (key.indexOf('"nfx"') >= 0 || key.indexOf('"nf":"a-') >= 0) key += '|n' + Math.floor(now / 33);   // a name effect is showing: keep it moving   // a Sparks symbol is showing: keep it animating
@@ -4309,10 +4329,12 @@ const userRBadge = (name, plat) => slotImg(name, plat, 'rbadge');
 const userB3 = (name, plat) => slotImg(name, plat, 'b3');
 const anySlots = u => u ? [u.badge, u.rbadge, u.b3, ...(Array.isArray(u.xs) ? u.xs : [])].filter(Boolean) : [];   // the slots any badge fits in: 3, plus the EXTRA ones they bought on yhandor.com (u.xs, up to 10)
 const topIds = u => u ? [...new Set([...anySlots(u), tourOf(u), tour2Of(u)])].filter(id => id && BADGES[id]) : [];   // the badge row, left to right
+const slotsLeft = u => { const x = Math.min(10, Math.max(+u.xn || 0, (u.xs || []).length)); return {eo:Math.max(0, 3 + x - new Set(anySlots(u)).size), lk:10 - x}; };   // eo: slots they have but left empty, lk: extra slots they don't own (u.xn = how many they own, from yhandor.com)
 const xsOk = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x).slice(0, 10) : null;
 const tourOf = u => { const on = anySlots(u), own = (u && u.badges || []).filter(id => BADGES[id] && isTourBadge(id) && !on.includes(id)); return u && u.tb && own.includes(u.tb) ? u.tb : own.find(id => id.startsWith('tf_')) || own[0] || null; };   // the one they picked, or their best
 /* the SECOND tournament badge slot: u.t2 = the one they picked on yhandor.com, 'none' = left empty on purpose, nothing = their next best */
 const tour2Of = u => { const a = tourOf(u); if (!a || u.t2 === 'none') return null; const on = anySlots(u), own = u.badges.filter(id => id !== a && !on.includes(id) && BADGES[id] && isTourBadge(id)); return u.t2 && own.includes(u.t2) ? u.t2 : own.find(id => id.startsWith('tf_')) || own[0] || null; };
+const TOWER_NAMES = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Ruby', 'Emerald', 'Obsidian', 'Celestial', 'Inferno', 'Mythic'];   // the same names as yhandor.com/ranked
 const towerTier = f => f >= 100 ? 11 : f > 0 ? Math.min(10, Math.ceil(f / 10)) : 0;   // 11 tiers: every 10 floors, then floors 91-99 are Inferno and floor 100 alone is Mythic
 const TW_ID = [null, 'tw1', 'tw2', 'tw3', 'tw4', 'tw5', 'tw6', 'tw7', 'tw8', 'tw9', 'tw11', 'tw10'];
 const towerBadge = t => { const id = TW_ID[t]; return id ? (TOWER_B[id].frames ? towerAnim(id) : badgeImg(id)) : null; };
@@ -4361,7 +4383,7 @@ const isStaff = (name, plat) => {
   return STAFF_IDS.includes(raw) || STAFF_IDS.includes(resolveLink(raw)) || Object.keys(ID.links).some(k => resolveLink(k) === resolveLink(raw) && STAFF_IDS.includes(k));
 };
 const STAFF_IMG = new Image(); STAFF_IMG.src = 'data:image/svg+xml;utf8,' + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"46\" height=\"45.5\" viewBox=\"1 1.500 46 45.500\" preserveAspectRatio=\"xMidYMid meet\" shape-rendering=\"crispEdges\"><g transform=\"translate(3.600 0) scale(.85)\"><path d=\"M7 24V8l8 7 9-12 9 12 8-7v16z\" fill=\"#f0b400\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M9 24V12l6 5v7z\" fill=\"#ffe27a\" opacity=\"1\"/><path d=\"M24 5l9 12 7-5v12H24z\" fill=\"#b57e00\" opacity=\"1\"/><rect x=\"8\" y=\"22\" width=\"32\" height=\"4\" fill=\"#ffd24a\"/><rect x=\"8\" y=\"24\" width=\"32\" height=\"2\" fill=\"#a06c00\"/><circle cx=\"24\" cy=\"9\" r=\"2\" fill=\"#ff4a4a\"/><circle cx=\"8\" cy=\"11\" r=\"1.5\" fill=\"#4ad8ff\"/><circle cx=\"40\" cy=\"11\" r=\"1.5\" fill=\"#5dff4a\"/><circle cx=\"24\" cy=\"18\" r=\"2.5\" fill=\"#e04040\"/></g><rect x=\"1\" y=\"26\" width=\"46\" height=\"21\" fill=\"#000\"/><rect x=\"2\" y=\"27\" width=\"44\" height=\"19\" fill=\"#2a1800\"/><rect x=\"2\" y=\"27\" width=\"44\" height=\"2\" fill=\"#c8901a\"/><rect x=\"2\" y=\"44\" width=\"44\" height=\"2\" fill=\"#3a2400\"/><rect x=\"3\" y=\"29\" width=\"2\" height=\"2\" fill=\"#c8901a\"/><rect x=\"43\" y=\"29\" width=\"2\" height=\"2\" fill=\"#c8901a\"/><rect x=\"3\" y=\"42\" width=\"2\" height=\"2\" fill=\"#3a2400\"/><rect x=\"43\" y=\"42\" width=\"2\" height=\"2\" fill=\"#3a2400\"/><rect x=\"6\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"8\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"10\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"6\" y=\"34\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"6\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"8\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"10\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"10\" y=\"40\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"6\" y=\"43\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"8\" y=\"43\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"10\" y=\"43\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"14\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"16\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"18\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"16\" y=\"34\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"16\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"16\" y=\"40\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"16\" y=\"43\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"24\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"22\" y=\"34\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"26\" y=\"34\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"22\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"24\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"26\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"22\" y=\"40\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"26\" y=\"40\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"22\" y=\"43\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"26\" y=\"43\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"30\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"32\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"34\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"30\" y=\"34\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"30\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"32\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"30\" y=\"40\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"30\" y=\"43\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"38\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"40\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"42\" y=\"31\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"38\" y=\"34\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"38\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"40\" y=\"37\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"38\" y=\"40\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"38\" y=\"43\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"7\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"9\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"11\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"7\" y=\"35\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"7\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"9\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"11\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"11\" y=\"41\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"7\" y=\"44\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"9\" y=\"44\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"11\" y=\"44\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"15\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"17\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"19\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"17\" y=\"35\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"17\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"17\" y=\"41\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"17\" y=\"44\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"25\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"23\" y=\"35\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"27\" y=\"35\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"23\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"25\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"27\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"23\" y=\"41\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"27\" y=\"41\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"23\" y=\"44\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"27\" y=\"44\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"31\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"33\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"35\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"31\" y=\"35\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"31\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"33\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"31\" y=\"41\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"31\" y=\"44\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"39\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"41\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"43\" y=\"32\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"39\" y=\"35\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"39\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"41\" y=\"38\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"39\" y=\"41\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"39\" y=\"44\" width=\"2\" height=\"3\" fill=\"#000\"/><rect x=\"5\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"7\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"9\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"5\" y=\"33\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"5\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"7\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"9\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"9\" y=\"39\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"5\" y=\"42\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"7\" y=\"42\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"9\" y=\"42\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"13\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"15\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"17\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"15\" y=\"33\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"15\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"15\" y=\"39\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"15\" y=\"42\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"23\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"21\" y=\"33\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"25\" y=\"33\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"21\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"23\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"25\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"21\" y=\"39\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"25\" y=\"39\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"21\" y=\"42\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"25\" y=\"42\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"29\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"31\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"33\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"29\" y=\"33\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"29\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"31\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"29\" y=\"39\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"29\" y=\"42\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"37\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"39\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"41\" y=\"30\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"37\" y=\"33\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"37\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"39\" y=\"36\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"37\" y=\"39\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/><rect x=\"37\" y=\"42\" width=\"2\" height=\"3\" fill=\"#fff2a8\"/></svg>");
-const who = (name, plat, c) => ((plat === 'twitch' || plat === 'kick') ? [{icon:plat}, ...(isStaff(name, plat) ? [{img:STAFF_IMG, w:9}] : []), ...(isDev(name, plat) ? [{img:DEV_IMG, w:8}] : []), ...topIds(findUser(name, plat)).map((id, i) => { const im = badgeImg(id); return {img:im, w:badgeW(im), up:i < 5 ? 1 : 2}; }), ...(userTower(name, plat) ? [{img:userTower(name, plat), w:badgeW(userTower(name, plat))}] : []), ...(userLv(name, plat) ? [{lv:userLv(name, plat)}] : []), ...(isVerified(name, plat) ? [{icon:plat + 'v'}] : []), {gap:2}, {t:name, c, ...(userFx(name, plat) ? {nfx:userFx(name, plat)} : {}), ...(userFont(name, plat) ? {nf:userFont(name, plat)} : {})}] : [...(isDev(name) ? [{img:DEV_IMG, w:8}, {gap:2}] : []), {t:name, c}]).map(sg => ({...sg, who:String(name).toLowerCase()}));   // every piece is tagged with whose name it is (the display's top line uses that)
+const who = (name, plat, c) => ((plat === 'twitch' || plat === 'kick') ? [{icon:plat}, ...(isStaff(name, plat) ? [{img:STAFF_IMG, w:9}] : []), ...(isDev(name, plat) ? [{img:DEV_IMG, w:8}] : []), ...topIds(findUser(name, plat)).map((id, i) => { const im = badgeImg(id); return {img:im, w:badgeW(im), up:i < 5 ? 1 : 2, ...(i ? {} : slotsLeft(findUser(name, plat)))}; }), ...(userTower(name, plat) ? [{img:userTower(name, plat), w:badgeW(userTower(name, plat))}] : []), ...(userLv(name, plat) ? [{lv:userLv(name, plat)}] : []), ...(isVerified(name, plat) ? [{icon:plat + 'v'}] : []), {gap:2}, {t:name, c, ...(userFx(name, plat) ? {nfx:userFx(name, plat)} : {}), ...(userFont(name, plat) ? {nf:userFont(name, plat)} : {})}] : [...(isDev(name) ? [{img:DEV_IMG, w:8}, {gap:2}] : []), {t:name, c}]).map(sg => ({...sg, who:String(name).toLowerCase()}));   // every piece is tagged with whose name it is (the display's top line uses that)
 const PICON = {
   twitch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2 2.5 6v14h5v3h3l3-3h4l4.5-4.5V2z" fill="#9146ff"/><path d="M6 4h14v10l-3 3h-4.5l-3 3v-3H6z" fill="#fff"/><path d="M11 7.5h2v5h-2zm5 0h2v5h-2z" fill="#9146ff"/></svg>',
   kick:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="4" fill="#53fc18"/><path d="M6 5h4v4h2V7h2V5h4v5h-2v2h-2v0h2v2h2v5h-4v-2h-2v-2h-2v4H6z" fill="#0b0b0b"/></svg>'
@@ -4450,7 +4472,7 @@ let attractAnims = [];
 const aWait = (tok, ms) => new Promise(r => attractTimers.push(setTimeout(() => r(tok === attractTok), ms)));
 const aAnim = (el, kf, opt) => { const a = el.animate(kf, opt); attractAnims.push(a); return a.finished.catch(() => {}); };
 const setSym = (i, sym) => { const st = strips[i]; st.style.transition = 'none'; st.style.transform = 'translateY(0)'; st.innerHTML = ''; st.appendChild(symEl(sym)); };
-const SPECIAL = t => t === 'jackpot' || t === 'bonus' || t === 'badge' || t === 'minigame' || t === 'rush' || t === 'pushergame' || t === 'xpgame' || t === 'wordgame' || t === 'spamgame' || t === 'plinkogame' || t === 'splkgame' || t === 'hofgame' || t === 'saysgame' || t === 'clawgame' || t === 'vaultgame' || t === 'riftgame' || t === 'bossgame';
+const SPECIAL = t => t === 'jackpot' || t === 'bonus' || t === 'badge' || t === 'minigame' || t === 'rush' || t === 'pushergame' || t === 'xpgame' || t === 'wordgame' || t === 'spamgame' || t === 'plinkogame' || t === 'splkgame' || t === 'scpgame' || t === 'hofgame' || t === 'saysgame' || t === 'clawgame' || t === 'vaultgame' || t === 'riftgame' || t === 'bossgame';
 const nonJack = () => { let s; do { s = pick(); } while (SPECIAL(s.tier)); return s; };
 /* spin one reel's strip: dir 1 = symbols move up (normal), -1 = they fall down */
 function aRoll(tok, i, fin, {dur = 1500, spins = 10, dir = 1, ease = 'cubic-bezier(.2,.7,.2,1)', delay = 0} = {}){
@@ -4772,24 +4794,21 @@ function spinResult(job){
   if (job && job.plat && S.socks[job.plat] && dlcHas(MG_VAULTS)){ const r = Math.random();
     if (r < 1 / RIFT_ODDS){ mgLastT = Date.now(); return [RIFT_SYM, RIFT_SYM, RIFT_SYM]; }
     if (r < 1 / RIFT_ODDS + 1 / VAULT_ODDS){ mgLastT = Date.now(); return [VAULT_SYM, VAULT_SYM, VAULT_SYM]; } }
-  /* MINIGAMES run on a counter: one lands every MG_MIN to MG_MAX spins, picked from the minigames this machine has (never the same twice in a row).
-     (Adding more DLC never makes minigames happen more often, it just adds more variety.) */
-  { const live = !!(job && job.plat && S.socks[job.plat]), pool = [];
-    if (mg) pool.push(mg);
-    if (live && dlcHas(MG_WORD)) pool.push(WORD_SYM);
-    if (live && dlcHas(MG_SPAM) && rushPoolFor(job.plat).length) pool.push(SPAM_SYM);   // EMOTE SPAM! needs the channel's emotes
-    if (live && dlcHas(MG_PLINKO)) pool.push(PLINKO_SYM);
-    if (live && dlcHas(MG_SPLK) && dlcHas(MG_PLINKO) && Math.random() >= SPLK_SKIP) pool.push(SPLK_SYM);
-    if (live && dlcHas(MG_HOF)) pool.push(HOF_SYM);
-    if (live && dlcHas(MG_SAYS)) pool.push(SAYS_SYM);
-    if (live && dlcHas(MG_CLAW)) pool.push(CLAW_SYM);
-    if (live && dlcHas(MG_BOSS)) pool.push(BOSS_SYM);
+  /* SUPER MINIGAMES (DLC): each has its own odds on every spin, 1 in SUPER_ODDS, the same on every machine whatever other DLC it has. They never use up a normal minigame's turn */
+  if (job && job.plat && S.socks[job.plat]){
+    const sup = []; if (dlcHas(MG_SPLK) && dlcHas(MG_PLINKO)) sup.push(SPLK_SYM); if (dlcHas(MG_SCP)) sup.push(SCP_SYM);
+    for (const s of sup) if (Math.random() < 1 / SUPER_ODDS){ mgLastT = Date.now(); if (mgLeft < 25){ mgLeft = 25; mgSave(); } if (rushLeft < 25){ rushLeft = 25; rushSave(); } return [s, s, s]; } }   // and nothing else big lands right after it
+  /* MINIGAMES run on a counter: every MG_MIN to MG_MAX spins one of the 8 comes up (never the same twice in a row). All 8 are ALWAYS in the draw, owned or not, so each one
+     has the same odds on every machine: if a DLC they don't own comes up, it is just a normal spin. */
+  { const live = !!(job && job.plat && S.socks[job.plat]), pool = [[mg, !!mg], [WORD_SYM, dlcHas(MG_WORD)], [SPAM_SYM, live && dlcHas(MG_SPAM) && rushPoolFor(job.plat).length > 0],   // EMOTE SPAM! needs the channel's emotes
+      [PLINKO_SYM, dlcHas(MG_PLINKO)], [HOF_SYM, dlcHas(MG_HOF)], [SAYS_SYM, dlcHas(MG_SAYS)], [CLAW_SYM, dlcHas(MG_CLAW)], [BOSS_SYM, dlcHas(MG_BOSS)]];
     mgLeft = Math.max(0, mgLeft - 1);
-    if (mgLeft <= 0 && pool.length && live){   // due: pick one, never the same one twice in a row, and push the next EMOTE RUSH back so they don't land back to back
-      const choice = pool.length > 1 ? pool.filter(x => x !== mgLastPick) : pool, s = choice[Math.floor(Math.random() * choice.length)];
-      mgLastPick = s; mgLastT = Date.now(); mgLeft = mgNewCount(); mgSave(); if (rushLeft < 25){ rushLeft = 25; rushSave(); }
+    if (mgLeft <= 0 && live){
+      const choice = pool.filter((x, k) => k !== mgLastPick), pk = choice[Math.floor(Math.random() * choice.length)], s = pk[0];
+      mgLastPick = pool.indexOf(pk); mgLeft = mgNewCount(); mgSave();
+      if (pk[1]){ mgLastT = Date.now(); if (rushLeft < 25){ rushLeft = 25; rushSave(); }   // push the next EMOTE RUSH back so they don't land back to back
       if (s === mg && Math.random() < .75){ const p = {...s, plain:true}; return [p, p, p]; }   // the MINIGAME (rare badges inside): 3 times in 4 a normal spin lands it, otherwise a wild spin
-      return [s, s, s]; }
+      return [s, s, s]; } }
     if (live && mg && Math.random() < 1 / 600){ mgSave(); const p = {...mg, plain:true}; return [p, p, p]; }   // the MINIGAME (rare badges inside) can also land by pure luck on a normal spin: about 1 in 600 spins, on top of its turns
     mgSave(); }
   { glitchLeft = Math.max(0, glitchLeft - 1);
@@ -4858,7 +4877,7 @@ function evaluate(res){
   if (res.every(s => s.tier === 'devspin')) return {mult:0, kind:'devspin', label:'DEV SPIN TIME!'};
   if (res.every(s => s.tier === 'blank')) return {mult:0, kind:'troll', label:'NOTHING'};   // the glitch fake-out: a loss
   const [a, b, c] = res.map(s => s.name);
-  if (a === b && b === c){ const t = res[0].tier; if (t === 'bonus') return {mult:0, kind:'wheel', label:'BONUS WHEEL!'}; if (t === 'badge') return {mult:0, kind:'badge', label:'BADGE BONUS!'}; if (t === 'xpgame') return {mult:0, kind:'xpgame', label:'XP OVERLOAD!'}; if (t === 'wordgame') return {mult:0, kind:'wordgame', label:'SECRET WORD!'}; if (t === 'spamgame') return {mult:0, kind:'spamgame', label:'EMOTE SPAM!'}; if (t === 'plinkogame') return {mult:0, kind:'plinkogame', label:'PLINKO!'}; if (t === 'splkgame') return {mult:0, kind:'splkgame', label:'SUPER PLINKO!'}; if (t === 'hofgame') return {mult:0, kind:'hofgame', label:'HOLD OR FOLD!'}; if (t === 'saysgame') return {mult:0, kind:'saysgame', label:'YHANDOR SAYS!'}; if (t === 'clawgame') return {mult:0, kind:'clawgame', label:'CLAW MACHINE!'}; if (t === 'vaultgame') return {mult:0, kind:'vaultgame', label:'THE GOLDEN VAULT!'}; if (t === 'riftgame') return {mult:0, kind:'riftgame', label:'THE RIFT!'}; if (t === 'bossgame') return {mult:0, kind:'bossgame', label:'BOSS RAID!'}; if (t === 'minigame') return {mult:0, kind:'minigame', label:'MINIGAME!'}; if (t === 'rush') return {mult:0, kind:'rush', label:'EMOTE RUSH!'}; if (t === 'pushergame') return {mult:0, kind:'pushergame', label:'COIN PUSHER!'}; return {mult:TIERS[t].x, kind: t === 'jackpot' ? 'jack' : 'win', label: t === 'jackpot' ? 'JACKPOT!' : t === 'mythic' ? '3 MYTHIC!!!' : t === 'legendary' ? '3 LEGENDARY!!' : '3 IN A ROW!', top: TOPT(t) ? t : ''}; }
+  if (a === b && b === c){ const t = res[0].tier; if (t === 'bonus') return {mult:0, kind:'wheel', label:'BONUS WHEEL!'}; if (t === 'badge') return {mult:0, kind:'badge', label:'BADGE BONUS!'}; if (t === 'xpgame') return {mult:0, kind:'xpgame', label:'XP OVERLOAD!'}; if (t === 'wordgame') return {mult:0, kind:'wordgame', label:'SECRET WORD!'}; if (t === 'spamgame') return {mult:0, kind:'spamgame', label:'EMOTE SPAM!'}; if (t === 'plinkogame') return {mult:0, kind:'plinkogame', label:'PLINKO!'}; if (t === 'splkgame') return {mult:0, kind:'splkgame', label:'SUPER PLINKO!'}; if (t === 'scpgame') return {mult:0, kind:'scpgame', label:'SUPER COIN PUSHER!'}; if (t === 'hofgame') return {mult:0, kind:'hofgame', label:'HOLD OR FOLD!'}; if (t === 'saysgame') return {mult:0, kind:'saysgame', label:'YHANDOR SAYS!'}; if (t === 'clawgame') return {mult:0, kind:'clawgame', label:'CLAW MACHINE!'}; if (t === 'vaultgame') return {mult:0, kind:'vaultgame', label:'THE GOLDEN VAULT!'}; if (t === 'riftgame') return {mult:0, kind:'riftgame', label:'THE RIFT!'}; if (t === 'bossgame') return {mult:0, kind:'bossgame', label:'BOSS RAID!'}; if (t === 'minigame') return {mult:0, kind:'minigame', label:'MINIGAME!'}; if (t === 'rush') return {mult:0, kind:'rush', label:'EMOTE RUSH!'}; if (t === 'pushergame') return {mult:0, kind:'pushergame', label:'COIN PUSHER!'}; return {mult:TIERS[t].x, kind: t === 'jackpot' ? 'jack' : 'win', label: t === 'jackpot' ? 'JACKPOT!' : t === 'mythic' ? '3 MYTHIC!!!' : t === 'legendary' ? '3 LEGENDARY!!' : '3 IN A ROW!', top: TOPT(t) ? t : ''}; }
   if (a === b || b === c || a === c){ const ps = a === b || a === c ? res[0] : res[1]; return {mult:PAIR_T[ps.tier] || PAIR_X, kind:'win', label:'PAIR!'}; }
   return {mult:0, kind:'lose', label:'NO LUCK'};
 }
@@ -5029,7 +5048,7 @@ function animate(result, mult, bet){
     const pat = SPIN_PATTERNS[pi], ord = pat.order, lastReel = ord[2];
     /* anticipation is about the first two reels to stop, whichever they are */
     const sbw = result.every(r => r.tier === 'superbonus'), mgw = sbw || result.every(r => r.tier === 'minigame' && !r.plain) || result.every(r => r.tier === 'rush') || result.every(r => r.tier === 'pushergame');   // SUPER BONUS: wild too, and all three stop together   // the wild MINIGAME / EMOTE RUSH spin: long and crazy, no normal build-up
-    const isPush = result.every(r => r.tier === 'pushergame'), isWordOnly = result.every(r => r.tier === 'wordgame'), isSpam = result.every(r => r.tier === 'spamgame'), isPlk = result.every(r => r.tier === 'plinkogame'), isSplk = result.every(r => r.tier === 'splkgame'), isHof = result.every(r => r.tier === 'hofgame'), isSays = result.every(r => r.tier === 'saysgame'), isClaw = result.every(r => r.tier === 'clawgame'), isVault = result.every(r => r.tier === 'vaultgame'), isRift = result.every(r => r.tier === 'riftgame'), isBoss = result.every(r => r.tier === 'bossgame'), isWord = isWordOnly || isSpam || isPlk || isSays || isClaw || isVault || isRift || isBoss;   // SECRET WORD / EMOTE SPAM!: their own slow landing, nothing else's
+    const isPush = result.every(r => r.tier === 'pushergame'), isWordOnly = result.every(r => r.tier === 'wordgame'), isSpam = result.every(r => r.tier === 'spamgame'), isPlk = result.every(r => r.tier === 'plinkogame'), isSplk = result.every(r => r.tier === 'splkgame'), isScp = result.every(r => r.tier === 'scpgame'), isHof = result.every(r => r.tier === 'hofgame'), isSays = result.every(r => r.tier === 'saysgame'), isClaw = result.every(r => r.tier === 'clawgame'), isVault = result.every(r => r.tier === 'vaultgame'), isRift = result.every(r => r.tier === 'riftgame'), isBoss = result.every(r => r.tier === 'bossgame'), isWord = isWordOnly || isScp || isSpam || isPlk || isSays || isClaw || isVault || isRift || isBoss;   // SECRET WORD / EMOTE SPAM!: their own slow landing, nothing else's
     const tease = !mgw && !isWord && result[ord[0]].name === result[ord[1]].name, jpTease = tease && result[ord[0]].tier === 'jackpot';
     /* a special symbol (SPIN TO WIN or JACKPOT) on the first reel to stop starts the build-up; the same one on the second reel cranks it up */
     const sp = result[ord[0]].tier, b1 = !mgw && (sp === 'bonus' || sp === 'jackpot' || sp === 'badge'), b2 = b1 && result[ord[1]].tier === sp, isJP = sp === 'jackpot';
@@ -5045,6 +5064,7 @@ function animate(result, mult, bet){
     if (SPAM_FIRES.length) spamFiresOff(false);
     if (PLK_BOARDS.length) plinkoOff(false);
     if (SPLK_REELS.length) splkReelsOff(false);
+    if (SCP_REELS.length) scpReelsOff(false);
     if (HOF_REELS.length) hofReelsOff(false);
     if (CP_REELS.length) cpReelsOff(false);
     if (SAYS_REELS.length) saysOff(false);
@@ -5083,6 +5103,7 @@ function animate(result, mult, bet){
         if (isSays) saysAntic(n, i, ord, durs);   // YHANDOR SAYS: each landed reel becomes a little four-pad machine
         if (isPush) cpAntic(n, i, ord, durs);   // COIN PUSHER: each landed reel becomes a little pusher cabinet
         if (isSplk) splkAntic(n, i, ord, durs);
+        if (isScp) scpAntic(n, i, ord, durs);   // SUPER COIN PUSHER: each landed reel becomes a glass tank filling up with coins
         if (isHof) hofAntic(n, i, ord, durs);   // HOLD OR FOLD: each landed reel becomes a locked briefcase while the banker's phone rings   // SUPER PLINKO: each landed reel becomes a drop shaft falling forever
         if (isPlk) plinkoAntic(n, i, ord, durs);   // PLINKO: each landed reel becomes a glowing peg board   // EMOTE SPAM!: each landed reel goes pitch dark and catches fire
         if (n === 2) jpAlert(jpTease ? 2 : 0);
@@ -5254,7 +5275,7 @@ function saveIds(){ try { localStorage.setItem(idKey(), JSON.stringify(ID)); } c
    The site sends every link with the badge picks each minute, and with each player's balance. Until this, someone linked on the site counted as TWO players in every
    minigame when they typed in Twitch and Kick chat at once. Two records are only joined between spins: a running minigame may still be holding them. */
 let linkAsk = 0, LINKQ = [];   // [account, main account] waiting for a quiet moment
-const linkIdle = () => !(S.spinning || RUSH || SPAM_ACTIVE || PLINKO_ACTIVE || HOF_ACTIVE || SAYS_ACTIVE || CLAW_ACTIVE || BOSS_ACTIVE || MG_ACTIVE || WORD_ACTIVE);
+const linkIdle = () => !(S.spinning || RUSH || SPAM_ACTIVE || PLINKO_ACTIVE || HOF_ACTIVE || SCP_ACTIVE || SAYS_ACTIVE || CLAW_ACTIVE || BOSS_ACTIVE || MG_ACTIVE || WORD_ACTIVE);
 function linkNote(k, main){ if (!/^(tw|kk):\d+$/.test(k) || !/^(tw|kk):\d+$/.test(main) || resolveLink(k) === resolveLink(main)) return; if (!LINKQ.some(x => x[0] === k && x[1] === main)) LINKQ.push([k, main]); }
 function linkRun(){
   if (!LINKQ.length || !linkIdle()) return;
@@ -5375,6 +5396,8 @@ function devCommand(cmd, arg, name, plat){
     devForce = () => [HOF_SYM, HOF_SYM, HOF_SYM]; ok('the next spin lands HOLD OR FOLD');
   } else if (cmd === 'superplinko' || cmd === 'splinko'){
     devForce = () => [SPLK_SYM, SPLK_SYM, SPLK_SYM]; ok('the next spin lands SUPER PLINKO');
+  } else if (cmd === 'superpusher' || cmd === 'scp'){
+    devForce = () => [SCP_SYM, SCP_SYM, SCP_SYM]; ok('the next spin lands SUPER COIN PUSHER');
   } else if (cmd === 'pusher' || cmd === 'coinpusher'){
     devForce = () => [PUSH_SYM, PUSH_SYM, PUSH_SYM]; ok('the next spin goes wild and starts COIN PUSHER');
   } else if (cmd === 'word'){
@@ -5489,6 +5512,7 @@ function statsReply(name, plat){
   const l = lvOf(u.xp), xp = u.xp || 0, pct = l < 99 ? Math.floor((xp - LV_XP[l]) / (LV_XP[l + 1] - LV_XP[l]) * 100) : 100;
   const since = new Date(u.first || now).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
   say(plat, 'always', '@' + name + ' STATS: ' + f(u.points) + ' ' + CUR() + ' | Level ' + l + (l < 99 ? ' (' + pct + '% to ' + (l + 1) + ', ' + f(xp) + ' / ' + f(LV_XP[l + 1]) + ' XP)' : ' MAX (' + f(xp) + ' XP)') +
+    ' | Ranked ' + (u.tf > 0 ? 'Floor ' + u.tf + '/100 (' + TOWER_NAMES[towerTier(u.tf) - 1] + ')' : 'not climbed yet') +   // their TOWER floor on yhandor.com/ranked
     ' | Badges ' + (u.badges || []).filter(id => BADGES[id] && !isTourBadge(id)).length + '/' + Object.keys(BADGES).filter(id => !isTourBadge(id)).length + ((u.badges || []).some(isTourBadge) ? ' (+' + (u.badges || []).filter(isTourBadge).length + ' exclusive)' : '') +   // badges collected out of every badge you can win
     ' | ' + f(u.spins) + ' spins | Won ' + f(u.won) + ' ' + CUR() + ' / Lost ' + f(u.lost) + ' ' + CUR() +
     (u.bigX ? ' | Biggest win ' + f(u.bigW || 0) + ' (' + f(u.bigX) + 'x bet)' : '') + ' | First played ' + since);
@@ -5576,9 +5600,18 @@ function botStats(u){
   const s = Math.max(Math.round(Math.min(100, base + long)), quiet);
   return {s, ask:Math.round(base), clock, hit:Math.round(hit * 100), cv:Math.round(cv * 100) / 100, run:Math.round(b.longest / 60000), n:b.t.length, pass:b.pass, fail:b.fail, block:b.block};
 }
+/* REMINDERS: every 20 seconds while they keep typing !spin (every minute once they have ignored 3 numbers), and twice by themselves if they go quiet.
+   The wording changes each time: Twitch throws away a message that is the same as one from the last 30 seconds */
+const BOT_NAG = 20000, BOT_NAG_SLOW = 60000;
+const BOT_NAGS = [
+  (n, c) => '@' + n + ' your spins are paused. Type !here ' + c + ' to keep spinning.',
+  (n, c) => '@' + n + ' still there? Type !here ' + c + ' and you can spin again.',
+  (n, c) => '@' + n + ' type !here ' + c + ' in chat to keep spinning.'];
+function botNag(b, name, plat, now){ const a = b.ask; a.said = now; a.nags = (a.nags || 0) + 1; say(plat, 'always', BOT_NAGS[(a.nags - 1) % BOT_NAGS.length](name, a.code)); }
 function botAsk(u, name, plat, now){
   const b = botOf(u), code = String(1000 + Math.floor(Math.random() * 9000));
-  b.ask = {code, at:now, said:now}; b.askedAt = now;
+  const a = b.ask = {code, at:now, said:now}; b.askedAt = now;
+  [45000, 90000].forEach(ms => setTimeout(() => { const t = Date.now(); if (b.ask === a && t - a.said >= BOT_NAG && botHeld(u, recKey(name, plat))) botNag(b, name, plat, t); }, ms));   // they went quiet without answering
   say(plat, 'always', '@' + name + ' are you there? Type !here ' + code + ' to keep spinning.');
   notice([...who(name, plat, DMD.BRIGHT)], [{t:'TYPE !HERE ' + code, c:DMD.GN}]);
 }
@@ -5603,8 +5636,7 @@ function botGate(u, name, plat, now, uid){
   if (b.ask){
     b.block++; b.ask.last = now;   // still trying to spin without answering
     if (now - b.ask.at > (b.fail > 2 ? 600000 : BOT_WAIT)){ b.fail++; const sf = b.ask.staff; botAsk(u, name, plat, now); b.ask.staff = sf; b.ask.last = now; }   // no answer in time: a fresh number
-    else if (b.fail <= 2 && now - b.ask.said > 30000){   // ignored 3 times: only every 10 minutes from then on, so chat isn't flooded
-      b.ask.said = now; say(plat, 'always', '@' + name + ' type !here ' + b.ask.code + ' to keep spinning.'); }
+    else if (now - b.ask.said >= (b.fail > 2 ? BOT_NAG_SLOW : BOT_NAG)) botNag(b, name, plat, now);
     return true;
   }
   if (now < b.okUntil) return false;
@@ -5615,7 +5647,7 @@ function botGate(u, name, plat, now, uid){
 /* !here 1234: the answer */
 function botHere(u, name, plat, code, uid){
   const b = BOTW.get(u); if (!b || !b.ask) return;
-  if (String(code) !== b.ask.code) return;
+  if (String(code) !== b.ask.code){ if (Date.now() - b.ask.said > 8000) botNag(b, name, plat, Date.now()); return; }   // an old or wrong number: tell them the right one
   const H = hereOf(plat, uid); if (H){ u.hereAt = H.at; HERE_DONE.push(H.m + ':' + H.at); saveUsers(); setTimeout(glbPicks, 300); }   // tell yhandor.com they answered
   b.ask = null; b.pass++; b.okUntil = Date.now() + (b.clk ? BOT_CLK : BOT_OK); b.t = []; b.h = []; b.r = [];   // typing like a clock: asked again after 30 minutes if it still does
   say(plat, 'always', '@' + name + ' thanks! Spin away.'); notice([...who(name, plat, DMD.BRIGHT)], [{t:'THANKS! SPIN AWAY', c:DMD.GN}]);
@@ -5640,6 +5672,7 @@ function handleChat(name, msg, plat, uid, emo){
   if (inGames && BOSS_ACTIVE && BOSS_ACTIVE.chat(name, msg, plat)) return;   // BOSS RAID: HIT attacks the boss
   if (inGames && SAYS_ACTIVE && SAYS_ACTIVE.chat(name, msg, plat)) return;   // YHANDOR SAYS: an answer like RBYG
   if (inGames && PLINKO_ACTIVE && PLINKO_ACTIVE.chat(name, msg, plat)) return;
+  if (inGames && SCP_ACTIVE && SCP_ACTIVE.chat(name, msg, plat)) return;   // SUPER COIN PUSHER: !join
   if (inGames && HOF_ACTIVE && HOF_ACTIVE.chat(name, msg, plat)) return;   // HOLD OR FOLD: a case number, HOLD / FOLD or KEEP / SWAP   // PLINKO: a vote 1-9   // EMOTE SPAM!: every real use of the emote burns the fuse   // SECRET WORD: a letter or the answer from an active player
   if (MG_ACTIVE && name.toLowerCase() === MG_ACTIVE.name && plat === MG_ACTIVE.plat){   // their minigame pick: "B", "2" or "!pick B"
     const k = msg.trim().toUpperCase().replace(/^!(PICK|CHOOSE)\s+/, '');
@@ -6834,14 +6867,14 @@ async function plinkoCelebrate(){   /* all three: chips burst out of the reels i
 
 /* ---------- 2. THE BOARD ---------- */
 /* ===================== SUPER PLINKO (DLC) =====================
-   Its own minigame symbol (a gold peg board with a flashing SUPER plate). It takes its turn in the minigame rotation
-   but only about half as often as the others, so it is harder to land than regular Plinko.
+   Its own minigame symbol (a gold peg board with a flashing SUPER plate) and its own odds (SUPER_ODDS), far rarer than regular Plinko.
    It takes over the WHOLE machine: a LONG 16-bit board that the camera scrolls down. 5 balls drop at once (one is GOLDEN and pays double).
    On the way down: SPLITTER gems split a ball in two, SPINNING WHEELS bat balls around, and BASKETS catch balls for 1K-5K.
    Bottom slots pay 10K-50K: YELLOW = Sparks, BLUE = XP. The middle BOSS GATE only opens for a split second: SUPER JACKPOT (50K Sparks AND 50K XP).
    Every active player and the spinner win everything the balls land, times the multiplier. */
 const MG_SPLK = 'mg-super-plinko';
-const SPLK_SKIP = .5, SPLK_BALLS = 5, SPLK_JACK = 50000, SPLK_MAXB = 12;
+const SUPER_ODDS = 3600;   // SUPER PLINKO and SUPER COIN PUSHER: about 1 in 3,600 spins each
+const SPLK_BALLS = 5, SPLK_JACK = 50000, SPLK_MAXB = 12;
 const SPLK_SLOTS = [50000, 25000, 15000, 10000, 0, 10000, 15000, 25000, 50000];   // 0 = the BOSS GATE in the middle
 const SPLK_KIND = ['s', 'x', 's', 'x', 'j', 'x', 's', 'x', 's'];                  // s = Sparks (yellow), x = XP (blue), j = jackpot (both)
 let splkForce = false, splkTestAuto = false, SPLK_REELS = [];
@@ -7157,6 +7190,416 @@ function superPlinkoRun(job, plat, MX, plats){
     const waitDone = () => { if (over) return; if (phase === 'drop' && balls.every(b => b.done)) return later(finish, 1500); later(waitDone, 300); };
     later(waitDone, 4000);
     later(finish, 75000);   // never more than 75 s
+  });
+}
+
+/* ===================== SUPER COIN PUSHER (DLC) =====================
+   An add-on for COIN PUSHER (which every machine has). Its own symbol (a gold cabinet under a flashing SUPER plate), with its own odds
+   (SUPER_ODDS, about 1 in 3,600 spins on every machine). It takes over the WHOLE machine:
+     1) JOIN: SCP_JOIN seconds to type !join on Twitch or Kick. The spinner is in by themselves. Everyone in gets a coin with their own letter on it.
+     2) the coins drop onto a giant bed full of prizes: chips, gems, gold bars, a treasure chest and the crowned SUPER JACKPOT coin.
+        A STORM gem brings a coin storm, a TILT sign tips the whole machine, and it ends on the FINAL SHOVE.
+   Everyone who is in wins EVERYTHING that falls over the edge (times the multiplier), plus a bonus when their own coin falls. */
+const MG_SCP = 'mg-super-coin-pusher';
+const SCP_JOIN = 20, SCP_OWN = 2500, SCP_NAMED = 48, SCP_LOW = 30000, SCP_MORE = 5;   // SCP_LOW: under this much (Sparks + XP) at the end, up to SCP_MORE extra pushes
+const SCP_PAY = {s:[100, 0], x:[0, 100], chipS:[1500, 0], chipX:[0, 1500], bar:[7500, 0], gem:[0, 7500], chest:[10000, 10000], jack:[50000, 50000]};   // [Sparks, XP]
+let SCP_ACTIVE = null, scpTestAuto = false, SCP_REELS = [];
+const SCP_SYM = {name:'SUPER COIN PUSHER', url:'data:image/png;base64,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', tier:'scpgame', pixel:true};
+/* the coin bed and its physics (no drawing), so the odds can be checked on their own. Ground units: the bed is 276 wide and 190 deep on every screen,
+   so a small OBS window has exactly the same odds as a big one. z = 0 at the back wall, SCP_D at the edge */
+const SCP_W = {jack:.185, chest:.15, bar:.12, gem:.135, storm:.19, tilt:.19, chipS:.2, chipX:.2, me:.25};   // how easily a push moves it: the heavy prizes slide slowly while coins flow around them
+const SCP_HX = 138, SCP_D = 190, SCP_R = 9;
+function scpBed(){
+  const field = [], table = [], R = (a, b) => a + Math.random() * (b - a);
+  const B = {field, table, pz:27, t:0, mega:0, tilt:0, live:false, on:0};
+  const clampX = c => { const m = SCP_HX - c.r; c.x = Math.max(-m, Math.min(m, c.x)); };
+  const relax = n => { for (let it = 0; it < n; it++){
+    field.sort((a, b) => a.z - b.z);
+    for (let i = 0; i < field.length; i++){ const a = field[i]; if (a.z < B.pz + a.r * .8) a.z = B.pz + a.r * .8;
+      for (let j = i + 1; j < field.length; j++){ const b = field[j], dz = b.z - a.z; if (dz > a.r + 17) break;
+        const dx = b.x - a.x, m = (a.r + b.r) * .92; if (dx > m || dx < -m) continue; const d = Math.hypot(dx, dz); if (d >= m) continue;
+        const o = m - d, nx = d > .01 ? dx / d : (i % 2 ? 1 : -1), nz = d > .01 ? dz / d : .2;
+        const g = SCP_W[b.k] || 1; b.z += nz * o * g; const s = nx * o, w = b.big ? .35 * g : a.big ? .95 : .7; b.x += s * w; a.x -= (g < 1 && Math.abs(nx) < .5 ? (nx < 0 ? -1 : 1) * o * (1 - g) * .8 : s * (1 - w) * .8); clampX(b); clampX(a); } } } };
+  const put = o => { field.push({r:SCP_R, ...o}); return o; };
+  /* the prizes: k = what it is, z = how far back it starts (further back = harder) */
+  const prizes = [['jack', 14, 72, 84], ['chest', 14, 96, 116], ['bar', 12, 112, 128], ['bar', 12, 132, 152], ['gem', 10, 110, 126], ['gem', 10, 134, 154], ['storm', 10, 128, 150], ['tilt', 10, 116, 140],
+    ['chipS', 9, 100, 130], ['chipX', 9, 100, 130], ['chipS', 9, 140, 170], ['chipX', 9, 140, 170]];
+  const used = []; prizes.forEach(([k, r, z0, z1]) => { let x, z, n = 0; do { x = R(-SCP_HX + r + 6, SCP_HX - r - 6); z = R(z0, z1); } while (++n < 40 && used.some(u => Math.hypot(u.x - x, u.z - z) < u.r + r + 6)); const o = {k, r, x, z, big:1}; used.push(o); put(o); });
+  for (let i = 0, n = 0; i < 118 && n < 4000; n++){ const x = R(-129, 129), z = R(52, SCP_D - 5); if (field.some(c => Math.hypot(c.x - x, c.z - z) < (c.r + SCP_R) * .8)) continue; put({k:Math.random() < .5 ? 's' : 'x', x, z}); i++; }
+  for (let i = 0; i < 24; i++) table.push({k:Math.random() < .5 ? 's' : 'x', r:SCP_R, x:R(-125, 125), z:R(6, 34)});
+  for (let q = 0; q < 12; q++){ relax(1); field.forEach(c => { if (c.z > SCP_D - 3) c.z = SCP_D - 3; }); }
+  /* one 60th of a second. Returns the coins that went over the edge */
+  B.step = () => { B.t += 1 / 60;
+    B.on = Math.min(1, B.on + (B.live ? 1 / 60 : 0));   // while chat is joining it only idles at the back, so nothing is pushed before the game starts
+    const pz = Math.max(18, 27 + 13 * B.on + Math.sin(B.t * 2.9) * (7 + 13 * B.on) + B.mega), dz = pz - B.pz; B.pz = pz;
+    for (let i = table.length - 1; i >= 0; i--){ const c = table[i]; if (dz > 0) c.z += dz; if (c.z > pz - 1){ table.splice(i, 1); c.z = pz + c.r * .8; c.hop = 1; field.push(c); } }
+    if (B.tilt > 0){ B.tilt = Math.max(0, B.tilt - 1 / 60); field.forEach(c => { c.z += .12 * Math.max(0, (c.z - 60) / 130); c.x += Math.sin(B.t * 14) * .5; clampX(c); }); }
+    relax(2);
+    const out = []; for (let i = field.length - 1; i >= 0; i--) if (field[i].z > SCP_D){ out.push(field[i]); field.splice(i, 1); }
+    return out; };
+  B.onTable = o => table.push({r:SCP_R, ...o, z:Math.min(o.z, B.pz - 2)});
+  B.onField = o => { o = {r:SCP_R, hop:1, ...o}; o.z = Math.max(B.pz + o.r, o.z); field.push(o); };
+  return B;
+}
+/* the show's clock, shared by the game and the odds check: calls back when something has to happen. t = seconds since the coins started */
+const SCP_T = {names:3, storms:[9, 18, 27], last:33, end:41};
+const SCP_MEGA = t => { const m = t - SCP_T.last; if (m < 0) return 0; const hit = (a, up, hold, h) => { const q = m - a; return q < 0 || q > up + hold + .8 ? 0 : q < up ? h * (q / up) : q < up + hold ? h : h * (1 - (q - up - hold) / .8); }; return Math.max(hit(0, .7, .25, 12), hit(1.9, .7, .25, 20), hit(3.9, 1, .5, 30)); };   // the FINAL SHOVE: three pushes, each deeper
+const SCP_GAP = n => 32 / Math.max(10, 58 - n);   // seconds between coins: everyone's own coins count too, so a big crowd doesn't change the odds
+/* ---------- THE COIN BLACKOUT: how SUPER COIN PUSHER starts. Nothing breaks: the machine runs OUT OF CREDIT, like an old arcade cabinet ----------
+   The breakers slam off one by one. Pitch black. INSERT COIN blinks. One gold coin drops in with a spotlight following it: CREDIT 1. Then another, then a flood:
+   coins pile up inside the dark machine until they reach the top, and it bursts back to life in gold. About 13 seconds. The darkness is a sheet over the
+   machine with holes of light cut in it, so the light really shows the machine underneath */
+function scpBlackout(job){
+  return new Promise(done => {
+    const mach = $('#machine'), dm = $('#dmd'), MW = mach.offsetWidth || 900, MH = mach.offsetHeight || 700, W = 320, H = Math.max(200, Math.min(640, Math.round(W * MH / MW)));
+    const box = document.createElement('div'); box.id = 'scpdark'; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; box.appendChild(cv); mach.appendChild(box);
+    const c = cv.getContext('2d'), pile = document.createElement('canvas'); pile.width = W; pile.height = H; const pc = pile.getContext('2d');
+    const mr = mach.getBoundingClientRect(), dr = dm.getBoundingClientRect(), DX = {x:Math.floor((dr.left - mr.left) / mr.width * W), y:Math.floor((dr.top - mr.top) / mr.height * H), w:Math.ceil(dr.width / mr.width * W), h:Math.ceil(dr.height / mr.height * H)};
+    const T = [], at = (ms, f) => T.push(setTimeout(() => { try { f(); } catch(e){ console.error('COIN BLACKOUT', e); } }, ms)), R = (a, b) => a + Math.random() * (b - a), AMB = '#ffb020';
+    const px = (g, x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); };
+    const word = (s, cx, y, sc, col, sh) => { let x = Math.round(cx - (s.length * 6 - 1) * sc / 2); for (const ch of s){ const gl = CPF[ch]; if (gl) for (const p of [0, 1]) for (let r = 0; r < 7; r++) for (let b = 0; b < 5; b++) if (gl[r] >> (4 - b) & 1) px(c, x + b * sc + (p ? 0 : sc / 2), y + r * sc + (p ? 0 : sc / 2), sc, sc, p ? col : sh); x += 6 * sc; } };
+    /* a coin, spinning: 6 steps from face on to edge on, painted once */
+    const COL = [['#3a1e00', '#c07a10', '#ffc83a', '#fff4b8'], ['#061a3a', '#1e78d8', '#3ad8ff', '#d8faff']], SP = [];
+    const face = (w, h, P) => { const s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d'); for (let j = 0; j < h; j++){ const q = (j + .5 - h / 2) / (h / 2), half = w / 2 * Math.sqrt(Math.max(0, 1 - q * q)), a = Math.round(w / 2 - half), n = Math.max(1, Math.round(half * 2)); px(x, a, j, n, 1, P[0]); if (n > 2 && j && j < h - 1){ px(x, a + 1, j, n - 2, 1, P[2]); if (n > 6){ px(x, a + 1, j, n >> 2, 1, j < h * .55 ? P[3] : P[2]); px(x, a + n - 3, j, 2, 1, P[1]); } } } return s; };
+    COL.forEach(P => SP.push([face(19, 19, P), face(14, 19, P), face(8, 19, P), face(3, 19, P), face(8, 19, P), face(14, 19, P)]));
+    const flat = COL.map(P => { const s = document.createElement('canvas'); s.width = 21; s.height = 15; const x = s.getContext('2d'); for (const o of [3, 0]) for (let j = 0; j < 12; j++){ const q = (j - 5.5) / 6, half = 10.5 * Math.sqrt(Math.max(0, 1 - q * q)), a = Math.round(10.5 - half), n = Math.round(half * 2); px(x, a, j + o, n, 1, P[0]); if (n > 3 && (o || (j && j < 11))) px(x, a + 1, j + o, n - 2, 1, o ? P[1] : j < 3 ? P[3] : P[2]); } px(x, 6, 4, 9, 1, P[1]); px(x, 6, 7, 9, 1, P[1]); px(x, 5, 5, 1, 2, P[1]); px(x, 15, 5, 1, 2, P[1]); return s; });
+    /* state */
+    let alive = true, t0 = performance.now(), last = t0, off = 0, credit = 0, disp = false, msg = '', flood = 0, glow = 0, shake = 0, white = 0, burstOn = false, dust = 0, clinkT = 0, beam = 0;
+    const coins = [], rings = [], bits = [], COLS = 32, top = new Array(COLS).fill(0); let level = 0;
+    const clink = v => { const n = performance.now(); if (n - clinkT < 42) return; clinkT = n; tone(2100 + Math.random() * 1500, 0, .045, 'square', v || .02); tone(3300 + Math.random() * 800, .02, .09, 'sine', .018); };
+    const chunk = i => { off = i; tone(95 - i * 10, 0, .28, 'sine', .5, 30); noise(0, .09, .28, 900, 200); noise(.03, .12, .08, 4000, 1500); shake = 3; };
+    const ding = () => { [[2637, .09], [3951, .05], [5274, .025]].forEach(([f, v]) => tone(f, 0, 1.5, 'sine', v)); tone(1318, 0, .12, 'square', .04); };
+    const add = () => { credit++; };
+    const drop = (x, b, solo) => coins.push({early:!flood, x, y:solo ? -14 : R(-30, -10), vy:solo ? .3 : R(1.5, 3), vx:solo ? 0 : R(-.35, .35), b, solo, n:0, ph:Math.random() * 6});
+    /* what the little display says */
+    const show = f => { dm.classList.remove('crtoff'); disp = true; DMD.show(f, false); };
+    DMD.owner(null);
+    /* 1. the breakers: CHUNK, CHUNK, CHUNK, CHUNK. Each one kills a quarter of the machine, from the bottom up */
+    [0, 420, 800, 1140].forEach((ms, i) => at(500 + ms, () => chunk(i + 1)));
+    at(1640, () => { dm.classList.add('crtoff'); tone(300, 0, 1.1, 'triangle', .05, 24); });
+    /* 2. black and silent, then INSERT COIN */
+    at(2600, () => { msg = 'INSERT COIN'; show(el => ({hero:{top:[{t:'OUT OF CREDIT', c:'#ff3a5a'}], segs:[{t:'CREDIT 0', c:el % 900 < 560 ? AMB : '#7a4a08'}]}})); });
+    [2600, 3500, 4400].forEach(ms => at(ms, () => { tone(440, 0, .07, 'square', .03); tone(330, .08, .1, 'square', .025); }));
+    /* 3. one coin, with a light on it */
+    at(4500, () => { drop(W * .46, 0, 1); beam = 1; tone(2300, 0, 1.05, 'sine', .035, 620); });
+    /* 4. it counts: another, two more, then the flood */
+    at(7300, () => { drop(W * .24, 1); }); at(7750, () => { drop(W * .76, 0); }); at(8050, () => { drop(W * .36, 0); drop(W * .64, 1); });
+    at(8500, () => { flood = 1; msg = ''; const f0 = performance.now(); show(el => { const n = Math.min(9999, Math.round(5 + Math.pow((performance.now() - f0) / 230, 3.2))); return {hero:{top:[{t:n >= 9999 ? 'TOO MANY COINS!!!' : 'CREDIT', c:n >= 9999 && el % 160 < 80 ? '#ff3a5a' : AMB}], segs:[{t:n.toLocaleString('en-US'), c:el % 120 < 60 ? '#ffd23a' : '#ffffff'}]}}; });
+      tone(60, 0, 3.6, 'sawtooth', .05, 520); tone(61, 0, 3.6, 'square', .02, 530); noise(0, 3.6, .09, 1500, 7000); });
+    const FLOOR = DX.y > H * .4 ? DX.y : H - 6, floorAt = q => q.early && q.x > DX.x && q.x < DX.x + DX.w ? FLOOR - 5 : H - 12 - top[Math.max(0, Math.min(COLS - 1, Math.floor(q.x / W * COLS)))];
+    const land = q => {
+      if (q.solo && q.n < 3){ q.n++; q.vy = -[4.2, 2.3, 1.1][q.n - 1]; q.vx = .55; if (q.n === 1){ ding(); credit = 1; msg = ''; rings.push({x:q.x, y:FLOOR - 6, r:4, v:3.4, a:1}); show(el => ({hero:{segs:[{t:'CREDIT 1', c:el < 500 && el % 160 < 80 ? '#ffffff' : '#ffd23a'}], sub:[{t:el > 1500 ? 'IS THAT ALL?' : ' ', c:AMB}]}})); } else clink(.03); return false; }
+      const k = Math.max(0, Math.min(COLS - 1, Math.floor(q.x / W * COLS))), y = floorAt(q); pc.drawImage(flat[q.b], Math.round(q.x - 10), Math.round(y - 8)); add();
+      if (!q.early) for (let j = Math.max(0, k - 1); j <= Math.min(COLS - 1, k + 1); j++) top[j] += j === k ? 5.2 : 2.6;
+      if (rings.length < 7 && (flood < 1 || Math.random() < .12)) rings.push({x:q.x, y, r:3, v:flood ? 2.4 : 3, a:flood ? .55 : 1});
+      if (flood) clink(.018); else if (!q.solo){ ding(); show(() => ({hero:{segs:[{t:'CREDIT ' + credit, c:'#ffd23a'}]}})); }
+      return true; };
+    /* 5. full: everything stops for a beat, then it BURSTS */
+    const boom = () => {
+      if (burstOn) return; burstOn = true; white = 1; shake = 12; msg = ''; coins.length = 0; rings.length = 0;
+      for (let y = 6; y < H; y += 15) for (let x = 8; x < W; x += 17){ const a = Math.atan2(y - H * .55, x - W / 2), v = R(3.5, 8.5); bits.push({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 2.2, b:Math.random() < .35 ? 1 : 0, ph:Math.random() * 6}); }
+      tone(42, 0, 1.6, 'sine', .6, 24); noise(0, 1.2, .3, 9000, 900); [0, 7, 12, 16, 19, 24].forEach(v => { tone(hz(v), 0, 1.4, 'sawtooth', .035); tone(hz(v + 12), .02, 1.2, 'square', .016); }); for (let k = 0; k < 20; k++) tone(2000 + Math.random() * 1900, k * .05, .05, 'square', .024);
+      dm.classList.remove('ghost', 'crtoff'); mach.classList.add('scpgold');
+      if (VS.flash) mach.animate([{scale:'1'}, {scale:'1.035'}, {scale:'.995'}, {scale:'1'}], {duration:520, easing:'ease-out'});
+      try { burst(120, ['#ffd23a', '#fff1a0', '#ff9a1a', '#3ad8ff', '#ffffff']); } catch(e){}
+      DMD.show(el => ({hero:{top:[{t:'THE MACHINE IS', c:'#3ad8ff'}], segs:[{t:'LOADED!!!', c:Math.floor(el / 90) % 2 ? '#ffd23a' : '#ffffff'}], scale:Math.min(1, .35 + el / 220)}}), false);
+      at(1900, () => { alive = false; box.remove(); mach.classList.remove('scpgold'); DMD.owner(job); DMD.show(el => [[...who(job.name, job.plat, DMD.BRIGHT)], [{t:'LOADED THE MACHINE!', c:(el % 300) < 150 ? '#ffd23a' : DMD.WH}]]); T.forEach(clearTimeout); done(); }); };
+    let full = false; const filled = () => { if (full) return; full = true; shake = 5; tone(70, 0, .5, 'sawtooth', .1, 30); at(520, boom); };
+    at(12000, filled);   // never stuck, however slow the PC
+    /* light: a hole in the dark, in three hard steps like an old game */
+    const hole = (x, y, r, a) => { for (const [k, q] of [[1, .34], [.78, .5], [.55, 1]]){ c.fillStyle = 'rgba(0,0,0,' + (q * a).toFixed(3) + ')'; c.beginPath(); c.arc(Math.round(x), Math.round(y), Math.max(1, r * k), 0, 6.2832); c.fill(); } };
+    const step = () => {
+      if (beam){ beam = Math.min(1, beam + .02); }
+      if (flood && !full){ flood = Math.min(46, flood + .19); const n = Math.min(7, flood * .17); let k = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); const low = top.map((v, i) => [v + Math.random() * 26, i]).sort((a, b) => a[0] - b[0]); while (k-- > 0 && coins.length < 80) drop((low[k % 12][1] + Math.random()) * W / COLS, Math.random() < .35 ? 1 : 0);
+        shake = Math.max(shake, Math.min(3, flood / 11)); }
+      for (let i = coins.length - 1; i >= 0; i--){ const q = coins[i]; q.vy += q.solo ? .13 : .24; q.y += q.vy; q.x = Math.max(9, Math.min(W - 9, q.x + q.vx)); q.ph += q.solo ? .22 : .4; if (q.vy > 0 && q.y > floorAt(q) - 4 && land(q)) coins.splice(i, 1); }
+      for (let i = rings.length - 1; i >= 0; i--){ const r = rings[i]; r.r += r.v; r.a -= .017; if (r.a <= 0) rings.splice(i, 1); }
+      for (let i = bits.length - 1; i >= 0; i--){ const b = bits[i]; b.vy += .2; b.x += b.vx; b.y += b.vy; b.ph += .5; if (b.y > H + 20 || b.x < -20 || b.x > W + 20) bits.splice(i, 1); }
+      level = top.reduce((a, b) => a + b, 0) / COLS; glow += (Math.min(1, level / H * 1.6) - glow) * .06; shake = Math.max(0, shake - .12); white = Math.max(0, white - .03); if (level > H * 1.02) filled(); };
+    const draw = now => {
+      const el = now - t0; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); if (shake > .2 && VS.flash) c.translate(Math.round((Math.random() - .5) * shake), Math.round((Math.random() - .5) * shake));
+      if (!burstOn){
+        if (off){ const y = Math.round(H * (1 - off / 4)); px(c, -8, y, W + 16, H - y + 8, '#000000'); if (off < 4) px(c, 0, y, W, 1, '#3a2a08'); }
+        c.globalCompositeOperation = 'destination-out';
+        const solo = coins.find(q => q.solo); if (solo){ hole(solo.x, solo.y, 40, .95); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.moveTo(solo.x - 5, -4); c.lineTo(solo.x + 5, -4); c.lineTo(solo.x + 26, solo.y); c.lineTo(solo.x - 26, solo.y); c.fill(); }
+        for (const q of coins) if (!q.solo && (!flood || coins.length < 14)) hole(q.x, q.y, 26, .7);
+        for (const r of rings){ c.strokeStyle = 'rgba(0,0,0,' + Math.max(0, r.a * .8).toFixed(3) + ')'; c.lineWidth = 16; c.beginPath(); c.arc(r.x, r.y, r.r, 0, 6.2832); c.stroke(); }
+        if (level > 1){ const y0 = H - level; for (let k = 0; k < 7; k++){ c.fillStyle = 'rgba(0,0,0,' + (.11 + glow * .1).toFixed(3) + ')'; const h = 14 + k * 13 * (.5 + glow); c.fillRect(-8, y0 - h, W + 16, h); } }   // the pile lights up the machine from below
+        c.globalCompositeOperation = 'source-over';
+        if (level > 1){ px(c, 0, H - level * .8, W, H, 'rgba(255,170,30,' + (.1 + glow * .12).toFixed(3) + ')'); }
+        /* the words in the dark */
+        if (msg && (msg !== 'INSERT COIN' || (el - 2600) % 900 < 560)){ const sc = msg === 'INSERT COIN' ? 4 : 3, y = DX.y > H * .5 ? H * .34 : (DX.y + DX.h + H) / 2 - 24; word(msg, W / 2, Math.round(y), sc, msg === 'INSERT COIN' ? AMB : '#ffd23a', '#4a2400'); }
+        c.drawImage(pile, 0, 0);
+        for (let k = 0; k < Math.min(9, level / 6); k++){ const sx = (k * 71 + Math.floor(now / 260) * 37) % W, sy = H - 8 - ((k * 53 + Math.floor(now / 260) * 29) % Math.max(8, level * .9)); px(c, sx, sy - 2, 1, 5, '#ffffff'); px(c, sx - 2, sy, 5, 1, '#ffffff'); }
+        for (const q of coins){ const s = SP[q.b][Math.floor(q.ph) % 6]; c.drawImage(s, Math.round(q.x - s.width / 2), Math.round(q.y - 10)); }
+        /* the display stays readable until the coins reach it */
+        if (off >= 4 && disp && H - level * 1.05 > DX.y + DX.h * .6) c.clearRect(DX.x, DX.y + 1, DX.w, DX.h); else if (off < 4 && H * (1 - off / 4) > DX.y) c.clearRect(DX.x, DX.y, DX.w, Math.max(0, Math.min(DX.h, H * (1 - off / 4) - DX.y)));
+      } else for (const b of bits){ const s = SP[b.b][Math.floor(b.ph) % 6]; c.drawImage(s, Math.round(b.x - s.width / 2), Math.round(b.y - 9)); }
+      if (white > .01 && VS.flash) px(c, -9, -9, W + 18, H + 18, 'rgba(255,236,170,' + (white * .85).toFixed(3) + ')'); };
+    let acc = 0; const loop = now => { if (!alive) return; requestAnimationFrame(loop); acc += Math.max(0, Math.min(150, now - last)); last = now; let n = 0; while (acc >= 1000 / 60 && n++ < 10){ acc -= 1000 / 60; step(); } if (n >= 10) acc = 0; draw(now); };
+    requestAnimationFrame(loop);
+  });
+}
+/* ---------- the build-up: each landed reel becomes a glass tank that fills up with coins ---------- */
+function scpTank(reel){
+  const W = 24, H = 34, cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'spshaft'; reel.insertBefore(cv, reel.firstChild);
+  const g = cv.getContext('2d'); let alive = true, last = 0, rate = 1, lvl = 2, want = 9, fall = [];
+  const coin = (x, y, b, flip) => { g.fillStyle = b ? '#0a2a6a' : '#5a3200'; g.fillRect(x, y, 5, 3); g.fillStyle = b ? '#3ad8ff' : '#ffc83a'; if (flip) g.fillRect(x + 2, y - 1, 1, 5); else { g.fillRect(x + 1, y, 3, 2); g.fillStyle = b ? '#c8f8ff' : '#fff1a0'; g.fillRect(x + 1, y, 1, 1); } };
+  const step = t => {
+    if (!alive) return; requestAnimationFrame(step); if (t - last < 40) return; last = t;
+    lvl += (want - lvl) * .05 * rate; g.fillStyle = '#0a0318'; g.fillRect(0, 0, W, H); g.fillStyle = '#14104a'; g.fillRect(2, 8, W - 4, H - 8);
+    if (Math.random() < .22 * rate) fall.push({x:3 + Math.floor(Math.random() * 15), y:6, v:.6, b:Math.random() < .5});
+    const topY = H - lvl; fall = fall.filter(f => { f.v += .12; f.y += f.v * Math.max(1, rate * .7); coin(f.x, Math.round(f.y), f.b, Math.floor(f.y / 3) % 2); return f.y < topY; });
+    for (let y = H - 2, r = 0; y > topY; y -= 2, r++) for (let k = 0; k < 5; k++) coin(1 + k * 4 + (r % 2 ? 2 : 0) + (rate > 2 && Math.random() < .1 ? 1 : 0), y, (k * 7 + r * 5) % 3 === 0);
+    g.fillStyle = '#ffd23a'; g.fillRect(0, 0, 1, H); g.fillRect(W - 1, 0, 1, H); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(3, 10, 1, 9); g.fillRect(4, 9, 1, 4);
+    const f2 = Math.floor(t / 200) % 2; g.fillStyle = '#000000'; g.fillRect(0, 0, W, 8); g.fillStyle = f2 ? '#ff9a1a' : '#ff3fd1'; g.fillRect(1, 0, W - 2, 7); g.fillStyle = '#2a0a3a'; g.fillRect(2, 1, W - 4, 5);
+    g.fillStyle = f2 ? '#ffffff' : '#ffd23a'; [[7, 4, 7, 1, 7], [5, 5, 5, 5, 7], [7, 5, 7, 4, 4], [7, 4, 6, 4, 7], [6, 5, 6, 5, 5]].forEach((L, k) => L.forEach((row, yy) => { for (let b = 0; b < 3; b++) if (row >> (2 - b) & 1) g.fillRect(3 + k * 4 + b, 1 + yy, 1, 1); }));
+  };
+  requestAnimationFrame(step);
+  return {reel, cv, set(r, w){ rate = r; want = w; }, stop(){ alive = false; cv.remove(); }};
+}
+function scpReelsOff(fade){
+  (scpAntic.T || []).forEach(clearTimeout); if (scpAntic.T) scpAntic.T.length = 0;
+  const bs = SCP_REELS; SCP_REELS = [];
+  bs.forEach(b => { if (fade){ b.cv.style.opacity = '0'; setTimeout(() => { b.stop(); b.reel.classList.remove('spdark', 'spchase'); }, 450); } else { b.stop(); b.reel.classList.remove('spdark', 'spchase'); } });
+  if (!fade) reelEls.forEach(r => r.classList.remove('spdark', 'spchase'));
+}
+function scpAntic(n, i, ord, durs){
+  const T = scpAntic.T || (scpAntic.T = []);
+  const tank = (r, rate, w) => { let b = SCP_REELS.find(x => x.reel === reelEls[r]); if (!b){ reelEls[r].classList.add('spdark'); b = scpTank(reelEls[r]); SCP_REELS.push(b); } b.set(rate, w); };
+  const slam = r => { if (VS.flash) reelEls[r].animate([{translate:'0 -16px'}, {translate:'0 6px'}, {translate:'0 -2px'}, {translate:'0 0'}], {duration:420, easing:'ease-in'}); };
+  const clinks = (gap, min) => { const tick = () => { try { tone(2200 + Math.random() * 1500, 0, .04, 'square', .022); tone(3300 + Math.random() * 900, .02, .07, 'sine', .02); } catch(e){} gap = Math.max(min, gap * .94); T.push(setTimeout(tick, gap)); }; tick(); };
+  T.forEach(clearTimeout); T.length = 0;
+  if (n === 1){
+    tank(i, 1, 10); slam(i); try { tone(60, 0, .5, 'sine', .35, 35); noise(0, .25, .2, 6000, 1500); } catch(e){} clinks(300, 130);
+    DMD.show(el => ({hero:{top:[{t:'THE TANKS ARE FILLING...', c:'#ffd23a'}], segs:[{t:'SUPER PUSHER?!', c:Math.floor(el / 120) % 2 ? '#ffd23a' : '#ff3fd1'}], sub:[{t:'TWO MORE...', c:'#ffffff'}], scale:Math.min(1, .45 + el / 300)}}), false);
+  } else if (n === 2){
+    tank(ord[0], 2, 18); tank(i, 2, 18); slam(i); try { tone(55, 0, .5, 'sine', .38, 32); noise(0, .3, .22, 6000, 1500); } catch(e){} clinks(170, 55);
+    reelEls[ord[2]].classList.add('spchase');
+    const len = Math.max(.8, (durs[ord[2]] - durs[ord[1]]) / 1000); try { tone(90, 0, len, 'sawtooth', .05, 420); } catch(e){}
+    T.push(setTimeout(() => DMD.show(el => ({hero:{top:[{t:'THEY ARE NEARLY FULL...', c:(el % 200) < 100 ? '#ffd23a' : '#ff3fd1'}], segs:[{t:'ONE MORE TANK!', c:(el % 160) < 80 ? '#ffffff' : '#ffd23a'}], sub:[{t:'SUPER COIN PUSHER?!', c:'#3ab8ff'}], scale:1}}), false), 30));
+  } else { ord.forEach(r => tank(r, 3, 24)); slam(i); reelEls.forEach(r => r.classList.remove('spchase')); }
+}
+async function scpCelebrate(){   /* all three: the tanks overflow */
+  const mach = $('#machine'), sl = ms => new Promise(r => setTimeout(r, ms));
+  SCP_REELS.forEach(b => b.set(5, 40));
+  try { noise(0, .8, .3, 7000, 1500); tone(45, 0, .8, 'sine', .45, 28); [0, 4, 7, 12, 16, 19, 24].forEach((n, k) => tone(hz(n + 12), .25 + k * .07, .35, 'square', .05)); for (let k = 0; k < 14; k++) tone(2200 + Math.random() * 1600, .3 + k * .07, .05, 'square', .025); } catch(e){}
+  if (VS.flash){ mach.animate([{filter:'brightness(2.2) saturate(1.5)', translate:'0 8px'}, {filter:'brightness(1.4)', translate:'0 -4px'}, {filter:'brightness(1)', translate:'0 0'}], {duration:700, easing:'ease-out'}); reelEls.forEach((r, j) => r.animate([{scale:'1'}, {scale:'1.15'}, {scale:'1'}], {duration:500, delay:j * 100})); }
+  try { burst(160, ['#ffd23a', '#fff1a0', '#ff3fd1', '#3ab8ff', '#ffffff']); } catch(e){}
+  DMD.show(el => ({hero:{top:[{t:'EVERYBODY CAN PLAY', c:'#3ab8ff'}], segs:[{t:'SUPER PUSHER!', c:Math.floor(el / 100) % 2 ? '#ffd23a' : '#ffffff'}], sub:[{t:'GET READY TO TYPE !JOIN', c:'#ff3fd1'}], scale:Math.min(1, .5 + el / 260)}}), false);
+  await sl(1900); scpReelsOff(true); await sl(400);
+}
+async function superCoinPusher(job, mult){
+  const plat = job.plat === 'kick' || job.plat === 'twitch' ? job.plat : (S.platform === 'kick' ? 'kick' : 'twitch');
+  return superCoinPusherRun(job, plat, mult && mult.x > 1 ? mult.x : 1, [...new Set([plat].concat(['twitch', 'kick'].filter(p => S.socks[p])))]);
+}
+function superCoinPusherRun(job, plat, MX, plats){
+  const sayAll = m => plats.forEach(pl => sayResult(pl, 'always', m));
+  return new Promise(done => {
+    const mach = $('#machine'), MW = mach.offsetWidth || 900, MH = mach.offsetHeight || 700;
+    const W = 320, H = Math.max(230, Math.min(560, Math.round(W * MH / MW))), HUD = 40;
+    const wrap = document.createElement('div'); wrap.id = 'spbox';
+    const DPR = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = Math.round(MW * DPR); cv.height = Math.round(MH * DPR);
+    wrap.appendChild(cv); mach.appendChild(wrap); void wrap.offsetWidth; wrap.classList.add('on');
+    const g = cv.getContext('2d'); const lo = document.createElement('canvas'); lo.width = W; lo.height = H; const c = lo.getContext('2d');
+    const T = [], later = (fn, ms) => T.push(setTimeout(() => { try { fn(); } catch(e){ console.error('SUPER COIN PUSHER', e); } }, ms));
+    const fmt = n => Math.round(n).toLocaleString('en-US'), kf = n => n >= 10000 ? Math.round(n / 100) / 10 + 'K' : fmt(n), R = (a, b) => a + Math.random() * (b - a), CURN = CURU();
+    /* ---------- pixels and letters ---------- */
+    const px = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+    const paint = (ctx, s, x, y, sc, col, sh) => { let ox = Math.round(x); y = Math.round(y); const dot = (a, b, cc) => { ctx.fillStyle = cc; ctx.fillRect(a, b, sc, sc); }, o = Math.max(1, sc / 2);
+      for (const ch of s){ const gl = CPF[ch] || CPF['?']; if (ch !== ' ' && gl) for (const pass of sh ? [0, 1] : [1]) for (let r = 0; r < 7; r++) for (let b = 0; b < 5; b++) if (gl[r] >> (4 - b) & 1) dot(ox + b * sc + (pass ? 0 : o), y + r * sc + (pass ? 0 : o), pass ? (typeof col === 'function' ? col(r) : col) : sh); ox += 6 * sc; } };
+    const tw = (s, sc) => String(s).length * 6 * sc - sc;
+    const TX = new Map();   // each word is painted once and then stamped: hundreds of letters a frame cost next to nothing
+    const text = (s, x, y, sc, col, sh) => { s = String(s).toUpperCase(); if (!s) return; const key = s + '|' + sc + '|' + (typeof col === 'function' ? col(0) + col(5) : col) + '|' + (sh || ''); let t = TX.get(key);
+      if (!t){ if (TX.size > 260) TX.clear(); t = document.createElement('canvas'); t.width = tw(s, sc) + sc + 1; t.height = 8 * sc; paint(t.getContext('2d'), s, 0, 0, sc, col, sh); TX.set(key, t); } c.drawImage(t, Math.round(x), Math.round(y)); };
+    const ctext = (s, cx, y, sc, col, sh) => text(s, cx - tw(s, sc) / 2, y, sc, col, sh);
+    const fit = (s, max, sc) => { while (sc > 1 && tw(s, sc) > max) sc--; return sc; };
+    const GOLD = r => r < 2 ? '#fff1a0' : r < 4 ? '#ffd23a' : '#ff9a1a', HOT = r => r < 2 ? '#ffffff' : r < 4 ? '#ff7ae0' : '#ff3ad8', CYAN = r => r < 2 ? '#e8ffff' : r < 4 ? '#3af0ff' : '#1e8bff', LIME = r => r < 2 ? '#f0ffe0' : r < 4 ? '#8aff5a' : '#2ad83a';
+    /* ---------- who is in ---------- */
+    const COLS = [['#ff3fd1', '#ffb0ec', '#7a0a5a'], ['#5dff8a', '#d0ffdc', '#0a6a2a'], ['#b05aff', '#e4c8ff', '#44088a'], ['#ff5a3a', '#ffc8b0', '#7a1a0a'], ['#ffffff', '#ffffff', '#6a6a9a'], ['#ff9a1a', '#ffe0a8', '#7a3a00'], ['#3affe0', '#d0fff6', '#0a6a5a'], ['#ff7a9a', '#ffd8e0', '#7a1a3a']];
+    const players = [], IN = new Map(); let scene = 'join', joinEnd = 0, hot = null;
+    const join = (name, p, me) => {
+      const k = recKey(name, p), u = user(name, p); if (!u || IN.has(k) || notPlaying(u, k)) return false;
+      if (p && !u.plat) u.plat = p;
+      const P = {u, k, name:String(name), plat:p, me:!!me, col:COLS[players.length % COLS.length], ch:(String(name).toUpperCase().match(/[A-Z0-9]/) || ['?'])[0], bonus:0, t:performance.now()};
+      IN.set(k, P); players.push(P); hot = P;
+      if (!me){ try { const b = players.length % 8; tone(hz(12 + [0, 2, 4, 7, 9, 12, 14, 16][b]), 0, .09, 'square', .045); tone(hz(24 + [0, 2, 4, 7, 9, 12, 14, 16][b]), .06, .12, 'sine', .04); } catch(e){} spray(W / 2, H - 30, 10, [P.col[0], '#ffffff']); }
+      return true; };
+    SCP_ACTIVE = {chat(name, msg, p){ if (scene !== 'join' || !/^!\s?join\b/i.test(String(msg).trim())) return false; join(name, p); return true; }};
+    /* ---------- the bed on the screen, in perspective ---------- */
+    const B = scpBed(), VH = H - HUD, BY = HUD + Math.round(VH * .2), FY = H - Math.max(26, Math.round(VH * .13)), MID = W / 2, FHW = W / 2 - 15, BHW = FHW * .7, TOPH = 7;
+    const PJ = (x, z) => { const t = z / SCP_D, hw = BHW + (FHW - BHW) * t; return [MID + x / SCP_HX * hw, BY + (FY - BY) * t, hw / SCP_HX]; };
+    const RY = Math.max(.42, Math.min(.8, (FY - BY) / SCP_D * .92));
+    /* ---------- sprites, painted once per size ---------- */
+    const SPR = new Map(), PAL = {s:['#3a1e00', '#c07a10', '#ffc83a', '#fff0a0', '#8a5200'], x:['#061a3a', '#1e78d8', '#3ad8ff', '#d0f8ff', '#0e4a9a']};
+    const spr = (key, w, h, fn) => { let s = SPR.get(key); if (!s){ s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d'); fn((a, b, ww, hh, col) => { x.fillStyle = col; x.fillRect(a, b, ww, hh); }, x); SPR.set(key, s); } return s; };
+    const disc = (put, rx, ry, th, P, oy) => { for (let j = -ry; j <= ry + th; j++) for (let i = -rx; i <= rx; i++){ const e = (i / (rx + .4)) ** 2 + (j / (ry + .4)) ** 2; let col = null;
+        if (e <= 1){ const n = ((Math.abs(i) + 1) / (rx + .4)) ** 2 + ((Math.abs(j) + 1) / (ry + .4)) ** 2, ring = e > .5 && e < .72; const d = i / rx + j / ry; col = n > 1.12 ? P[0] : ring ? P[1] : d < -.75 ? P[3] : d > .75 ? P[1] : P[2]; }
+        else if (j > 0){ const e2 = (i / (rx + .4)) ** 2 + ((j - th) / (ry + .4)) ** 2; if (e2 <= 1) col = (i + 40) % 3 ? P[4] : P[1]; }
+        if (col) put(i + rx, j + ry + (oy || 0), 1, 1, col); } };
+    const coin = (k, rx) => { const ry = Math.max(3, Math.round(rx * RY)), th = 2; return spr(k + rx, rx * 2 + 1, ry * 2 + 1 + th, put => { disc(put, rx, ry, th, PAL[k]); if (k === 's'){ const y = ry - 2; put(rx + 1, y - 1, 1, 1, '#8a5200'); put(rx, y, 1, 1, '#8a5200'); put(rx - 1, y + 1, 3, 1, '#8a5200'); put(rx, y + 2, 1, 1, '#8a5200'); put(rx - 1, y + 3, 1, 1, '#8a5200'); } else { put(rx - 2, ry - 1, 1, 1, '#0a3a8a'); put(rx - 1, ry, 1, 1, '#0a3a8a'); put(rx - 2, ry + 1, 1, 1, '#0a3a8a'); put(rx - 1, ry, 1, 1, '#0a3a8a'); put(rx, ry - 1, 1, 1, '#0a3a8a'); put(rx, ry + 1, 1, 1, '#0a3a8a'); put(rx + 2, ry - 1, 1, 3, '#0a3a8a'); put(rx + 3, ry - 1, 1, 1, '#0a3a8a'); } }); };
+    const mine = (P, rx) => { const ry = Math.max(6, Math.round(rx * RY)), cw = P.me ? 7 : 0; return spr('p' + P.ch + P.col[0] + rx + cw, rx * 2 + 3, ry * 2 + 5 + cw, (put, x) => { x.save(); x.translate(1, cw + 1); disc((a, b, w, h, col) => put(a, b, w, h, col), rx, ry, 2, ['#ffffff', P.col[2], P.col[0], P.col[1], P.col[2]]); x.restore();
+        const gl = CPF[P.ch] || CPF['?']; for (let r = 0; r < 7; r++) for (let b = 0; b < 5; b++) if (gl[r] >> (4 - b) & 1) put(rx - 1 + b, cw + ry - 2 + r, 1, 1, P.col[0] === '#ffffff' ? '#1a0a3a' : '#12021e');
+        if (P.me){ put(rx - 4, 0, 2, 5, '#ffd23a'); put(rx, 0, 3, 5, '#ffd23a'); put(rx + 5, 0, 2, 5, '#ffd23a'); put(rx - 4, 4, 11, 3, '#ffd23a'); put(rx - 4, 6, 11, 1, '#a86a00'); put(rx + 1, 5, 1, 1, '#ff3a3a'); } }); };
+    const prize = k => k === 'bar' ? spr('bar', 31, 17, put => { put(4, 0, 23, 1, '#3a1e00'); put(3, 1, 25, 5, '#ffe88a'); put(3, 1, 25, 1, '#ffffff'); put(1, 6, 29, 9, '#ffc83a'); put(1, 6, 29, 1, '#fff1a0'); put(1, 13, 29, 2, '#a86a00'); put(0, 6, 1, 9, '#3a1e00'); put(30, 6, 1, 9, '#3a1e00'); put(2, 1, 1, 5, '#3a1e00'); put(28, 1, 1, 5, '#3a1e00'); put(1, 15, 29, 1, '#3a1e00'); [[6, 21, 17, 17, 21], [14, 17, 31, 17, 17], [30, 17, 30, 18, 17]].forEach((L, q) => L.forEach((r, y) => { if (q === 0) r = [30, 17, 30, 17, 30][y]; for (let b = 0; b < 5; b++) if (r >> (4 - b) & 1) put(7 + q * 6 + b, 8 + y, 1, 1, '#7a4a00'); })); })
+      : k === 'gem' ? spr('gem', 21, 19, put => { const row = [[6, 9], [4, 13], [2, 17], [1, 19], [0, 21], [1, 19], [2, 17], [3, 15], [4, 13], [5, 11], [6, 9], [7, 7], [8, 5], [9, 3], [10, 1]]; row.forEach(([x, w], y) => { put(x, y + 1, w, 1, '#0a2a7a'); if (w > 2) put(x + 1, y + 1, w - 2, 1, y < 5 ? '#8af4ff' : '#2ab0ff'); if (w > 8){ put(x + 2, y + 1, Math.floor(w / 4), 1, y < 5 ? '#ffffff' : '#8af4ff'); put(x + w - 4, y + 1, 3, 1, '#1a6ae0'); } }); put(1, 5, 19, 1, '#d8ffff'); })
+      : k === 'chest' ? spr('chest', 35, 29, put => { put(2, 0, 31, 12, '#2a1200'); put(3, 1, 29, 10, '#a8521a'); put(3, 1, 29, 2, '#d87a2a'); put(0, 12, 35, 16, '#2a1200'); put(1, 13, 33, 14, '#8a3e10'); put(1, 13, 33, 1, '#c86a22'); [5, 27].forEach(x => { put(x, 0, 4, 28, '#ffc83a'); put(x, 0, 1, 28, '#fff1a0'); put(x + 3, 0, 1, 28, '#a86a00'); }); put(1, 11, 33, 2, '#ffd23a'); put(14, 9, 7, 9, '#ffe88a'); put(14, 9, 7, 1, '#ffffff'); put(17, 12, 1, 4, '#2a1200'); put(16, 12, 3, 2, '#2a1200'); put(1, 26, 33, 1, '#ffc83a'); for (let i = 0; i < 6; i++) put(10 + i * 3, 10, 2, 1, ['#fff1a0', '#3ad8ff'][i % 2]); })
+      : k === 'jack' ? spr('jack', 41, 41, put => { for (const [x, y] of [[6, 2], [13, 0], [20, 0], [27, 0], [33, 2]]) { put(x, y, 3, 9, '#ffd23a'); put(x, y, 1, 9, '#fff1a0'); put(x, y, 3, 2, '#ff3ad8'); } put(6, 9, 30, 6, '#ffc83a'); put(6, 9, 30, 1, '#fff1a0'); put(6, 14, 30, 1, '#a86a00'); [10, 20, 30].forEach((x, q) => put(x, 11, 2, 2, ['#3af0ff', '#ff3a3a', '#3af0ff'][q])); disc((a, b, w, h, col) => put(a + 2, b + 13, w, h, col), 18, 12, 2, ['#3a1e00', '#e08a10', '#ffc83a', '#fff6c0', '#8a5200']); [[31, 16, 31, 1, 31], [17, 17, 17, 17, 31], [31, 17, 31, 16, 16], [31, 16, 30, 16, 31], [30, 17, 30, 18, 17]].forEach((L, q) => L.forEach((r, y) => { for (let b = 0; b < 5; b++) if (r >> (4 - b) & 1) put(6 + q * 6 + b, 23 + y, 1, 1, '#7a2a00'); })); })
+      : k === 'storm' ? spr('storm', 23, 19, put => { put(4, 3, 15, 9, '#2a1a6a'); put(7, 0, 8, 4, '#2a1a6a'); put(1, 6, 21, 6, '#2a1a6a'); put(5, 4, 13, 7, '#8a7af0'); put(8, 1, 6, 4, '#b8b0ff'); put(2, 7, 19, 4, '#8a7af0'); put(5, 4, 6, 1, '#ffffff'); put(12, 8, 4, 3, '#ffe86a'); put(10, 11, 5, 2, '#ffe86a'); put(11, 13, 3, 2, '#ffe86a'); put(10, 15, 3, 2, '#ffd23a'); put(9, 17, 2, 2, '#ff9a1a'); })
+      : k === 'tilt' ? spr('tilt', 29, 17, put => { put(0, 0, 29, 17, '#2a0010'); put(1, 1, 27, 15, '#ff2a4a'); put(1, 1, 27, 1, '#ff9aa8'); put(2, 3, 25, 11, '#3a0418'); [[31, 4, 4, 4, 4, 4, 4], [31, 4, 4, 4, 4, 4, 31], [16, 16, 16, 16, 16, 16, 31], [31, 4, 4, 4, 4, 4, 4]].forEach((L, q) => L.forEach((r, y) => { for (let b = 0; b < 5; b++) if (r >> (4 - b) & 1) put(3 + q * 6 + b, 5 + y, 1, 1, '#ffffff'); })); })
+      : spr(k, 25, 17, put => { const P = k === 'chipS' ? ['#3a1e00', '#ffffff', '#ff9a1a', '#ffe0a0', '#8a4a00'] : ['#061a3a', '#ffffff', '#1e6bff', '#a8d0ff', '#0a2a8a']; disc(put, 12, 6, 3, P); [[4, 14, 4, 4, 14], [31, 16, 30, 1, 30], [17, 10, 4, 10, 17]].forEach(() => {}); [[2, 6, 2, 2, 7], [0, 1, 0, 1, 0], [7, 4, 6, 1, 6], [5, 5, 6, 5, 5]].forEach((L, q) => L.forEach((r, y) => { if (q === 1){ if (y === 4) put(10, 4 + y, 1, 1, '#ffffff'); return; } for (let b = 0; b < 3; b++) if (r >> (2 - b) & 1) put([6, 0, 12, 16][q] + b, 4 + y, 1, 1, '#ffffff'); })); });
+    const flip = (x, y, ph, o) => {   // tumbling through the air, side on
+      if (o.big){ const s = prize(o.k); c.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2)); return; }
+      const P = o.P ? ['#ffffff', o.P.col[2], o.P.col[0], o.P.col[1]] : PAL[o.k], hh = 13, w = [13, 9, 5, 1, 5, 9][ph % 6]; x = Math.round(x - w / 2); y = Math.round(y - hh / 2);
+      const im = spr('f' + P[2] + w, w + 1, hh, (put) => { for (let j = 0; j < hh; j++){ const q = (j - 6) / 6.6, half = Math.max(.5, w / 2 * Math.sqrt(Math.max(0, 1 - q * q))), a = Math.round(w / 2 - half), n = Math.max(1, Math.round(half * 2)); put(a, j, n, 1, P[0]); if (n > 2 && j && j < hh - 1){ put(a + 1, j, n - 2, 1, P[2]); if (n > 5){ put(a + 1, j, Math.max(1, n >> 2), 1, j < 7 ? P[3] : P[2]); put(a + n - 3, j, 2, 1, P[1]); } } } }); c.drawImage(im, x, y); };
+    /* ---------- state ---------- */
+    const drops = [], falling = [], pops = [], sparks = [], calls = []; const tot = {s:0, x:0}, show = {s:0, x:0};
+    let clock = 0, acc = 0, t0 = performance.now(), flash = 0, flashC = '255,240,180', shake = 0, tiltA = 0, tiltV = 0, tiltOn = 0, banner = null, big = null, over = false, alive = true, jack = 0, count = 3, led = 0, fell = 0, named = 0, nextDrop = 1, stormI = 0, shoveN = 0, rain = 0, wipe = 0, lastClink = 0, more = 0, moreT = 0, endT = SCP_T.end;
+    const spray = (x, y, n, cols, f) => { for (let s = 0; s < n && sparks.length < 260; s++) sparks.push({x, y, vx:(Math.random() - .5) * 3 * (f || 1), vy:-Math.random() * 3.2 * (f || 1) - .4, l:28 + Math.random() * 26, c:cols[s % cols.length]}); };
+    const pop = (s, x, y, col, sc) => { if (pops.length > 26) pops.shift(); pops.push({s, x, y, col, sc:sc || 1, t:performance.now()}); };
+    const call = (s, col, ms) => { big = {s, col, t:performance.now(), ms:ms || 1500}; };
+    const clink = v => { const n = performance.now(); if (n - lastClink < 38) return; lastClink = n; try { tone(2100 + Math.random() * 1300, 0, .045, 'square', v || .02); tone(3300 + Math.random() * 700, .02, .08, 'sine', .018); } catch(e){} };
+    /* ---------- the coins come down ---------- */
+    const throwIn = (o, x, z, table) => { const [tx, ty] = PJ(x, z); drops.push({o, x:MID + (tx - MID) * .35 + R(-6, 6), y:HUD + 6 + R(0, 6), tx, ty:ty - (table ? TOPH : 0), wx:x, wz:z, table, vy:.4, ph:Math.floor(R(0, 6))}); };
+    const kd = () => Math.random() < .5 ? 's' : 'x';
+    const LEDX = Array.from({length:30}, (_, i) => i / 29);
+    /* over the edge and off the bottom of the screen: it pays */
+    const landed = f => {
+      const o = f.o, tx = f.x; fell++;
+      if (o.k === 'me'){ const ps = o.PS, v = SCP_OWN * MX; ps.forEach(p => { p.bonus += v; p.fell = 1; }); pop((ps.length > 1 ? ps.length + ' COINS' : o.P.name.slice(0, 14)) + ' +' + fmt(v), tx, FY - 2, GOLD, 1); spray(tx, FY + 4, 14, [o.P.col[0], '#ffffff', '#ffd23a']); try { [0, 7, 12].forEach((n, k) => tone(hz(n + 24), k * .04, .1, 'square', .035)); } catch(e){} calls.push({s:o.P.name.slice(0, 14), t:performance.now(), col:o.P.col[0]}); if (calls.length > 5) calls.shift(); return; }
+      if (o.k === 'storm'){ call('COIN STORM!', CYAN); rain += 14; flash = .5; flashC = '140,200,255'; spray(tx, FY, 30, ['#8a7af0', '#ffffff', '#ffe86a'], 1.3); try { noise(0, 1.1, .25, 2500, 200); [0, 3, 7, 12].forEach((n, k) => tone(hz(n + 12), k * .06, .25, 'sawtooth', .04)); } catch(e){} return; }
+      if (o.k === 'tilt'){ call('TILT!!!', HOT); B.tilt = 2; tiltOn = 2; shake = 6; flash = .5; flashC = '255,80,110'; try { [0, 1, 2, 3].forEach(k => { tone(880, k * .16, .08, 'square', .05); tone(622, k * .16 + .08, .08, 'square', .05); }); tone(50, 0, 1.4, 'sine', .3, 30); } catch(e){} return; }
+      const p = SCP_PAY[o.k], s = p[0] * MX, x = p[1] * MX; tot.s += s; tot.x += x;
+      if (o.k === 's' || o.k === 'x'){ clink(.024); if (fell % 3 === 0) pop('+' + fmt(s || x), tx, FY + 2, s ? GOLD : CYAN, 1); spray(tx, FY + 6, 3, s ? ['#ffd23a', '#fff1a0'] : ['#3ad8ff', '#d0f8ff']); return; }
+      if (o.k === 'jack'){ jack = 1; call('SUPER JACKPOT!!!', GOLD, 3200); pop('+' + fmt(s) + ' AND +' + fmt(x) + ' XP', tx, FY - 14, GOLD, 1); flash = 1; flashC = '255,225,120'; shake = 9; spray(tx, FY, 120, ['#ffd23a', '#ff3ad8', '#3af0ff', '#ffffff'], 1.9);
+        try { sndJackpotWin(); } catch(e){} try { burst(180, ['#ffd23a', '#ff3ad8', '#3af0ff', '#ffffff']); } catch(e){}
+        DMD.show(el => [[{t:'SUPER JACKPOT!!!', c:(el % 200) < 100 ? '#ffd23a' : '#ff3ad8'}], [{t:'THE CROWN COIN FELL!', c:DMD.GN}]], true); return; }
+      const chip = o.k[1] === 'h' && o.k !== 'chest'; if (!chip) call(o.k === 'chest' ? 'TREASURE CHEST!' : o.k === 'bar' ? 'GOLD BAR!' : 'XP GEM!', s ? GOLD : CYAN);
+      pop(s && x ? '+' + fmt(s) + ' +' + fmt(x) + ' XP' : '+' + fmt(s || x) + (s ? '' : ' XP'), tx, FY - 6, s ? GOLD : CYAN, chip || (s && x) ? 1 : 2);
+      spray(tx, FY, chip ? 18 : 46, s ? ['#ffd23a', '#fff1a0', '#ffffff'] : ['#3ad8ff', '#d0f8ff', '#ffffff'], chip ? 1 : 1.5); flash = Math.max(flash, chip ? .15 : .45); shake = Math.max(shake, chip ? 1.5 : 4);
+      try { (chip ? [0, 7] : [0, 4, 7, 12, 16]).forEach((n, k) => tone(hz(n + 19), k * .05, .2, 'square', .045)); } catch(e){} };
+    /* ---------- the picture that never changes, painted once ---------- */
+    const bg = (() => { const b = document.createElement('canvas'); b.width = W; b.height = H; const x = b.getContext('2d'), put = (i, j, w, h, col) => { x.fillStyle = col; x.fillRect(Math.round(i), Math.round(j), w, h); }; const B4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+      put(0, 0, W, H, '#0a0220');
+      for (let j = HUD; j < H; j++) for (let i = 0; i < W; i++) if (B4[j % 4][i % 4] < 5) put(i, j, 1, 1, '#14063a');
+      const bl = PJ(-SCP_HX, 0)[0], br = PJ(SCP_HX, 0)[0];
+      for (let j = HUD; j < BY; j++){ const q = (j - HUD) / (BY - HUD); put(bl - 8, j, br - bl + 16, 1, q < .5 ? '#160a4e' : '#1c0e62'); }   // the back wall: rays behind the sign
+      for (let a = 0; a < 18; a++){ const an = Math.PI * (a + .5) / 18; for (let d = 0; d < BHW * 1.05; d += .7){ const i = MID + Math.cos(an) * d, j = BY - Math.sin(an) * d; if (j > HUD && i > bl - 7 && i < br + 7 && a % 2) put(i, j, 1, 1, '#2a1684'); } }
+      for (let j = BY; j <= FY; j++){ const z = (j - BY) / (FY - BY), hw = BHW + (FHW - BHW) * z; for (let i = Math.round(MID - hw); i <= MID + hw; i++){ const u = (i - MID) / hw, tz = Math.floor(z * z * 8 + z * 4), txx = Math.floor((u + 1) * 7); put(i, j, 1, 1, (txx + tz) % 2 ? (B4[j % 4][i % 4] < 9 * z ? '#30228a' : '#261a6c') : (B4[j % 4][i % 4] < 9 * z ? '#221a72' : '#1a1356')); } }
+      for (let j = HUD; j <= FY; j++){ const z = Math.max(0, (j - BY) / (FY - BY)), hw = BHW + (FHW - BHW) * z, a = Math.round(MID - hw), b2 = Math.round(MID + hw); if (j >= BY){ put(a - 4, j, 4, 1, '#8a5200'); put(a - 3, j, 2, 1, '#ffd23a'); put(a - 3, j, 1, 1, '#fff1a0'); put(b2 + 1, j, 4, 1, '#8a5200'); put(b2 + 2, j, 2, 1, '#ffd23a'); put(b2 + 2, j, 1, 1, '#fff1a0'); } for (let i = 0; i < a - 4; i++) if (B4[j % 4][i % 4] < 3) put(i, j, 1, 1, '#2a5a9a'); for (let i = b2 + 6; i < W; i++) if (B4[j % 4][i % 4] < 3) put(i, j, 1, 1, '#2a5a9a'); }
+      for (let j = FY + 8; j < H; j++) put(0, j, W, 1, ['#12062e', '#0c0422', '#070216', '#03010a'][Math.min(3, Math.floor((j - FY - 8) / Math.max(1, (H - FY - 8) / 4)))]);   // the drop: open and dark, the coins fall right through it
+      return b; })();
+    const bulbs = (x0, x1, y, el, sp) => { for (let x = x0, i = 0; x <= x1; x += 5, i++){ const on = (i + Math.floor(el / (sp || 100))) % 3; px(x, y, 2, 2, on === 0 ? '#fff6c0' : on === 1 ? '#ff9a1a' : '#6a2a00'); } };
+    const drawBed = (now, el) => {
+      const [tl, ty] = PJ(-SCP_HX, B.pz), tr = PJ(SCP_HX, B.pz)[0], [bl, by0] = PJ(-SCP_HX, 0), br = PJ(SCP_HX, 0)[0];
+      for (let j = Math.round(by0 - TOPH), n = Math.round(ty - TOPH); j <= n; j++){ const z = (j + TOPH - BY) / (FY - BY), hw = BHW + (FHW - BHW) * z; px(MID - hw, j, Math.round(hw * 2) + 1, 1, j % 3 ? '#6a74b8' : '#7e88cc'); }
+      const list = B.table.slice().sort((a, b) => a.z - b.z); for (const o of list){ const [sx, sy, s] = PJ(o.x, o.z), im = coin(o.k, Math.round(SCP_R * s)); c.drawImage(im, Math.round(sx - im.width / 2), Math.round(sy - TOPH - im.height / 2)); }
+      const wd = Math.round(tr - tl) + 1; px(tl, ty - TOPH, wd, 1, '#ffffff'); px(tl, ty - TOPH + 1, wd, TOPH - 1, '#c0c8f8'); px(tl, ty - 1, wd, 1, '#4a5088');
+      const hz2 = scene === 'last'; for (let i = Math.round(tl); i <= tr; i++) px(i, ty - TOPH + 2, 1, 3, Math.floor((i + 400) / 5) % 2 ? (hz2 && Math.floor(el / 90) % 2 ? '#ff2a4a' : '#ffd23a') : '#1a1a34');
+      px(tl, ty, wd, 2, 'rgba(0,0,0,.5)');
+      for (const o of B.field){ const [sx, sy, s] = PJ(o.x, o.z), hop = o.hop ? o.hop * 6 : 0;
+        if (o.big){ const im = prize(o.k), X = Math.round(sx - im.width / 2), Y = Math.round(sy - im.height * .68); px(X + 2, sy + 2, im.width - 4, 3, 'rgba(0,0,0,.45)'); c.drawImage(im, X, Y); if (Math.floor(now / 170 + o.x) % 7 === 0){ const qx = X + im.width - 5, qy = Y + 3; px(qx, qy - 2, 1, 5, '#ffffff'); px(qx - 2, qy, 5, 1, '#ffffff'); } continue; }
+        const rx = Math.round(SCP_R * s), im = o.P ? mine(o.P, rx + 1) : coin(o.k, rx); c.drawImage(im, Math.round(sx - im.width / 2), Math.round(sy - im.height / 2 - hop - (o.P && o.P.me ? 4 : 0)));
+        if (o.hop) o.hop = o.hop > .05 ? o.hop - .06 : 0; }
+      if (players.length <= 6) for (const o of B.field) if (o.P){ const [sx, sy] = PJ(o.x, o.z), n = o.P.name.slice(0, 10), w = tw(n, 1), X = Math.max(4, Math.min(W - w - 4, sx - w / 2)); px(X - 2, sy - 21 - (o.P.me ? 5 : 0), w + 4, 9, 'rgba(6,0,20,.78)'); text(n, X, sy - 20 - (o.P.me ? 5 : 0), 1, o.P.col[0]); }
+      const fl = PJ(-SCP_HX, SCP_D)[0], fr = PJ(SCP_HX, SCP_D)[0]; px(fl - 4, FY + 1, Math.round(fr - fl) + 9, 3, '#fff1a0'); px(fl - 4, FY + 3, Math.round(fr - fl) + 9, 4, '#8a5200'); px(fl - 4, FY + 7, Math.round(fr - fl) + 9, 1, '#2a1200');
+      LEDX.forEach((q, i) => px(fl + q * (fr - fl) - 1, FY + 4, 3, 2, led > .3 ? '#ffffff' : (i + Math.floor(el / (scene === 'last' ? 45 : 95))) % 4 === 0 ? '#ff3ad8' : '#5a0a4a')); };
+    const wall = (now, el) => {   // the sign on the back wall
+      const y = HUD + 4, h = BY - HUD - 6, sc = fit('$$ SUPER $$', BHW * 2 - 8, 2); if (h < 10) return; const bw = BHW * 2 - 4;
+      bulbs(MID - bw / 2, MID + bw / 2, HUD + 1, el, scene === 'last' ? 50 : 110);
+      px(MID - 26, HUD, 52, 3, '#c0c8f8'); px(MID - 24, HUD + 1, 48, 3, '#05000f');   // the chute
+      const t = [['JACKPOT ' + kf(SCP_PAY.jack[0] * MX) + ' + ' + kf(SCP_PAY.jack[1] * MX) + ' XP', GOLD], ['EVERY COIN THAT FALLS PAYS', CYAN], ['YOUR COIN FALLS: +' + fmt(SCP_OWN * MX), HOT]][Math.floor(Math.max(0, el) / 2600) % 3];
+      if (h > 14) ctext(t[0], MID, y + Math.max(2, h / 2 - 5), fit(t[0], bw, 2), t[1], '#0a0220'); };
+    const hud = (now, el) => {
+      px(0, 0, W, HUD, '#0c0420'); px(0, HUD - 2, W, 2, '#ffd23a'); px(0, HUD - 1, W, 1, '#8a5200'); bulbs(3, W - 4, 1, el);
+      ctext('SUPER COIN PUSHER', W / 2, 5, 2, Math.floor(el / 300) % 2 ? GOLD : HOT, '#3a0a5a');
+      if (scene === 'join' || scene === 'count') return void ctext('EVERYONE IN WINS EVERYTHING THAT FALLS' + (MX > 1 ? ' X' + MX : ''), W / 2, 25, 1, '#c8b8ff');
+      const a = fmt(show.s), b = fmt(show.x), sa = fit(a, 104, 2), sb = fit(b, 86, 2); c.drawImage(coin('s', 7), 4, 23); text(a, 22, sa > 1 ? 22 : 25, sa, GOLD, '#2a1200');
+      c.drawImage(coin('x', 7), W / 2 + 4, 23); text(b, W / 2 + 22, sb > 1 ? 22 : 25, sb, CYAN, '#04143a'); text('XP', W / 2 + 26 + tw(b, sb), 27, 1, '#8ad8ff');
+      const n = players.length + ' IN'; text(n, W - tw(n, 1) - 5, 22, 1, '#ffffff'); const left = Math.max(0, 1 - clock / endT); px(W - 33, 32, 28, 3, '#2a1a5a'); px(W - 33, 32, Math.round(28 * left), 3, scene === 'last' ? '#ff2a4a' : '#ff3ad8'); };
+    /* the JOIN screen: a big call, the clock, and everyone's coins */
+    const joinScreen = (now, el) => {
+      const left = Math.max(0, Math.ceil((joinEnd - now) / 1000)), P = 6, y0 = HUD + 4, hh = H - y0 - 4; c.globalAlpha = .84; px(P, y0, W - P * 2, hh, '#0a0224'); c.globalAlpha = 1; px(P, y0, W - P * 2, 2, '#ff3ad8'); px(P, y0 + hh - 2, W - P * 2, 2, '#3af0ff'); px(P, y0, 2, hh, '#ff3ad8'); px(W - P - 2, y0, 2, hh, '#3af0ff');
+      const pulse = Math.floor(now / 260) % 2; ctext('TYPE !JOIN', W / 2 - 1, y0 + 10 - pulse, 4, pulse ? GOLD : r => r < 3 ? '#ffffff' : '#fff1a0', '#7a0a5a');
+      ctext('IN CHAT TO PLAY', W / 2, y0 + 45, 2, '#ffffff', '#3a0a5a');
+      const bx = 18, bw = W - 36, by = y0 + 66; px(bx, by, bw, 9, '#000'); px(bx + 1, by + 1, bw - 2, 7, '#2a1a5a'); px(bx + 1, by + 1, Math.round((bw - 2) * Math.max(0, Math.min(1, (joinEnd - now) / (SCP_JOIN * 1000)))), 7, left <= 5 ? (Math.floor(now / 120) % 2 ? '#ffffff' : '#ff2a4a') : left <= 10 ? '#ff9a1a' : '#36ff7a');
+      const cnt = players.length + (players.length === 1 ? ' PLAYER IN' : ' PLAYERS IN'); text(cnt, bx, by + 14, 2, LIME, '#062a10'); const ls = left + 'S'; text(ls, W - bx - tw(ls, 2), by + 14, 2, left <= 5 ? HOT : '#ffffff', '#3a0a5a');
+      /* the coins of everyone who is in, newest first */
+      const gy = by + 36, cw = 95, rh = 17, cols = 3, rows = Math.max(1, Math.floor((y0 + hh - gy - 4) / rh)), max = cols * rows, L = players.slice().reverse(), more = L.length > max ? L.length - (max - 1) : 0;
+      (more ? L.slice(0, max - 1) : L).forEach((p, i) => { const X = 18 + (i % cols) * cw, Y = gy + Math.floor(i / cols) * rh, a = Math.min(1, (now - p.t) / 260), im = mine(p, 7); if (now - p.t < 700) px(X - 2, Y - 1, cw - 3, rh - 1, 'rgba(255,255,255,' + (.35 * (1 - (now - p.t) / 700)).toFixed(2) + ')'); c.drawImage(im, X, Math.round(Y + 14 - im.height - (1 - a) * 16)); const nm = p.name.length > 12 ? p.name.slice(0, 11) + '.' : p.name; text(nm, X + 19, Y + 4, 1, p.col[0]); });
+      if (more) text('+' + more + ' MORE', 18 + ((max - 1) % cols) * cw + 6, gy + (rows - 1) * rh + 4, 1, '#ffffff'); };
+    const draw = now => {
+      const el = now - t0; c.clearRect(0, 0, W, H); c.drawImage(bg, 0, 0); wall(now, el); drawBed(now, el);
+      for (const d of drops) flip(d.x, d.y, d.ph, d.o);
+      for (const f of falling) flip(f.x, f.y, f.ph, f.o);
+      for (const s of sparks) px(s.x, s.y, 2, 2, s.c);
+      if (scene === 'join') joinScreen(now, el);
+      for (let i = pops.length - 1; i >= 0; i--){ const p = pops[i], a = (now - p.t) / 1500; if (a > 1){ pops.splice(i, 1); continue; } const w = tw(p.s, p.sc), x = Math.max(3, Math.min(W - w - 3, p.x - w / 2)); px(x - 3, p.y - 10 - a * 26, w + 6, 7 * p.sc + 4, 'rgba(8,0,24,.8)'); text(p.s, x, p.y - 8 - a * 26, p.sc, p.col, '#0a0014'); }
+      if (scene === 'count'){ const s = count > 0 ? String(count) : 'GO!'; px(0, HUD + VH / 2 - 34, W, 62, 'rgba(10,0,30,.8)'); px(0, HUD + VH / 2 - 34, W, 2, '#ffd23a'); px(0, HUD + VH / 2 + 26, W, 2, '#ff3ad8'); ctext(s, W / 2, HUD + VH / 2 - 24, 6, count > 0 ? '#ffffff' : GOLD, '#7a0a5a'); }
+      if (big){ const a = (now - big.t) / big.ms; if (a > 1) big = null; else { const sc = fit(big.s, W - 14, 4), y = HUD + VH * .3 - (a < .12 ? (1 - a / .12) * 30 : 0); px(0, y - 6, W, 7 * sc + 12, 'rgba(10,0,30,.74)'); px(0, y - 6, W, 2, '#ffd23a'); px(0, y + 7 * sc + 4, W, 2, '#ff3ad8'); ctext(big.s, W / 2, y, sc, Math.floor(now / 90) % 3 ? big.col : '#ffffff', '#3a0a5a'); } }
+      hud(now, el);
+      if (banner){ const a = Math.min(1, (now - banner.t) / 240), h = Math.round(banner.h * a), y = Math.round(HUD + (VH - h) / 2); px(0, y, W, h, 'rgba(10,2,32,.95)'); px(0, y, W, 2, '#ffd23a'); px(0, y + h - 2, W, 2, '#ff3ad8'); if (a >= 1) banner.lines.forEach(l => ctext(l.s, W / 2, y + l.y, fit(l.s, W - 10, l.sc), l.col, '#3a0a5a')); }
+      if (wipe > 0){ const n = Math.ceil(H / 9) + 2; for (let r = 0; r < n; r++){ const y = r * 9 - 8 + (1 - wipe) * (H + 40) * (1 + (r % 3) * .08); if (y > H) continue; for (let k = 0; k < 20; k++) c.drawImage(coin((k + r) % 3 ? 's' : 'x', 9), k * 17 - (r % 2 ? 9 : 0), Math.round(y + ((k * 7) % 5) * (1 - wipe) * 14)); } }   // the overflowing tanks: a wall of coins that drops away
+      g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#05010f'; g.fillRect(0, 0, cv.width, cv.height); const k = shake > .1 && VS.flash ? shake * DPR : 0;
+      if (Math.abs(tiltA) > .001){ g.translate(cv.width / 2, cv.height / 2); g.rotate(tiltA); g.scale(1 + Math.abs(tiltA) * 1.3, 1 + Math.abs(tiltA) * 1.3); g.translate(-cv.width / 2, -cv.height / 2); }
+      g.drawImage(lo, 0, 0, W, H, (Math.random() - .5) * k, (Math.random() - .5) * k, cv.width, cv.height); g.setTransform(1, 0, 0, 1, 0, 0);
+      if (flash > .01 && VS.flash){ g.fillStyle = 'rgba(' + flashC + ',' + (flash * .45).toFixed(3) + ')'; g.fillRect(0, 0, cv.width, cv.height); } };
+    /* ---------- one 60th of a second of the machine: the same on every PC, however fast it draws ---------- */
+    const groups = []; const tick = () => {
+      const run = scene === 'play' || scene === 'last'; if (run) clock += 1 / 60;
+      if (run){
+        const t = clock;
+        if (named < groups.length && t * groups.length / 2.5 >= named){ const PS = groups[named++]; throwIn({k:'me', P:PS[0], PS}, R(-120, 120), R(80, 135)); clink(.03); }
+        if (scene === 'play' && t > nextDrop){ nextDrop = t + SCP_GAP(groups.length); throwIn({k:kd()}, R(-120, 120), R(8, 30), 1); }
+        if (stormI < SCP_T.storms.length && t >= SCP_T.storms[stormI]){ stormI++; rain += 8; try { noise(0, .6, .1, 6000, 2500); } catch(e){} }
+        if (rain > 0 && Math.floor(t * 60) % 4 === 0){ rain--; throwIn({k:kd()}, R(-120, 120), R(60, 120)); }
+        const q = t - moreT; B.mega = more ? (q < .7 ? q / .7 : q < 1.1 ? 1 : Math.max(0, 1 - (q - 1.1) / .8)) * (36 + more * 7) : SCP_MEGA(t);
+        if (scene === 'play' && t >= SCP_T.last){ scene = 'last'; call('FINAL SHOVE!', HOT, 1500); DMD.show(e2 => [[{t:'FINAL SHOVE!', c:(e2 % 160) < 80 ? '#ff3ad8' : DMD.WH}], [{t:'COME ON... FALL!', c:DMD.BASE}]], true); }
+        if (scene === 'last') [0, 1.9, 3.9].forEach((q, i) => { if (shoveN === i && t >= SCP_T.last + q){ shoveN++; shake = 4 + i * 2; try { tone(70, 0, .9, 'sawtooth', .12, 38); noise(0, .7, .2, 900, 120); } catch(e){} } });
+        if (t >= endT && !falling.length && !drops.length){
+          if (more < SCP_MORE && (tot.s + tot.x) < SCP_LOW * MX){ more++; moreT = t; endT = t + 2.3; shake = 5; call(more === 1 ? 'ONE MORE PUSH!' : 'AND ANOTHER!', LIME, 1100); try { tone(70, 0, .9, 'sawtooth', .12, 38); noise(0, .7, .2, 900, 120); [0, 5, 12].forEach((n, k) => tone(hz(n + 16), k * .06, .15, 'square', .045)); } catch(e){} }
+          else finish(); } }
+      if (tiltOn > 0){ tiltOn -= 1 / 60; tiltA = Math.sin((2 - tiltOn) * 9) * .055 * Math.min(1, tiltOn); } else tiltA = 0;
+      for (const o of B.step()){ const [sx, sy] = PJ(o.x, SCP_D); led = 1; falling.push({o, x:sx, y:sy, vy:.5, ph:0, land:H + (o.big ? 26 : 10), quiet:!run}); }
+      for (let i = drops.length - 1; i >= 0; i--){ const d = drops[i]; d.vy += .2; d.y += d.vy; d.x += (d.tx - d.x) * .13; d.ph = Math.floor(performance.now() / 50); if (d.y >= d.ty){ drops.splice(i, 1); const o = {...d.o, x:d.wx, z:d.wz}; if (d.table) B.onTable(o); else B.onField(o); clink(.014); } }
+      for (let i = falling.length - 1; i >= 0; i--){ const f = falling[i]; f.vy += .24; f.y += f.vy; f.ph = Math.floor(performance.now() / 45); if (f.y >= f.land){ falling.splice(i, 1); if (!f.quiet) landed(f); else if (f.o.big) B.onField({...f.o, x:f.o.x, z:110}); } }
+      for (let i = sparks.length - 1; i >= 0; i--){ const s = sparks[i]; s.vy += .1; s.x += s.vx; s.y += s.vy; if (--s.l <= 0) sparks.splice(i, 1); }
+      show.s += (tot.s - show.s) * .14; show.x += (tot.x - show.x) * .14; if (Math.abs(tot.s - show.s) < 1) show.s = tot.s; if (Math.abs(tot.x - show.x) < 1) show.x = tot.x;
+      flash = Math.max(0, flash - .03); shake = Math.max(0, shake - .08); led = Math.max(0, led - .05); wipe = Math.max(0, wipe - 1 / 75); };
+    let last = performance.now(), idle = 0; wipe = 1;
+    const loop = now => { if (!alive) return; requestAnimationFrame(loop); acc += Math.max(0, Math.min(200, now - last)); last = now; const t = performance.now();
+      if (scene === 'join' || scene === 'count'){ if (!wipe && ++idle % 2) return; }   // while people join nothing much moves: half the frames
+      let n = 0; while (acc >= 1000 / 60 && n < 12){ acc -= 1000 / 60; n++; tick(); if (over && scene === 'gone') return; } if (n >= 12) acc = 0; draw(now); };
+    const cleanup = () => { alive = false; scene = 'gone'; T.forEach(clearTimeout); SCP_ACTIVE = null; scpTestAuto = false; wrap.classList.remove('on'); wrap.classList.add('off'); setTimeout(() => { wrap.remove(); SPR.clear(); TX.clear(); }, 450); };
+    /* ---------- the show ---------- */
+    join(job.name, plat, true); joinEnd = performance.now() + SCP_JOIN * 1000 + 1200;
+    requestAnimationFrame(loop);
+    sayAll('SUPER COIN PUSHER! Type !join in the next ' + SCP_JOIN + ' seconds to play! Everyone who joins wins EVERY coin and prize that falls, and gets their own coin on the machine (+' + fmt(SCP_OWN * MX) + ' ' + CUR() + ' if it falls). @' + job.name + ' is already in!' + (MX > 1 ? ' X' + MX + ' boost!' : ''));
+    DMD.show(el => { const s = Math.max(0, Math.ceil((joinEnd - performance.now()) / 1000)); return [[{t:'TYPE !JOIN', c:(el % 400) < 200 ? '#ffd23a' : DMD.WH}, {t:'  ' + s + 'S', c:s <= 5 ? '#ff3a5a' : '#3ab8ff'}], [{t:players.length + (players.length === 1 ? ' PLAYER IN' : ' PLAYERS IN'), c:DMD.GN}]]; }, true);
+    try { [0, 4, 7, 12, 16].forEach((n, k) => tone(hz(n + 17), k * .07, .25, 'square', .05)); noise(.1, 1, .12, 6000, 2500); } catch(e){}
+    later(() => sayAll('10 seconds left to !join SUPER COIN PUSHER! ' + players.length + ' in so far.'), (SCP_JOIN - 10) * 1000 + 1200);
+    for (let s = 5; s > 0; s--) later(() => { try { tone(s === 1 ? 1100 : 740, 0, .09, 'square', .05); } catch(e){} }, (SCP_JOIN - s) * 1000 + 1200);
+    if (scpTestAuto) ['Molly', 'PixelKing', 'RetroRick', 'NachoLuck', 'Zebra99', 'CoinQueen', 'BigDave', 'Turbo', 'Wolfy', 'LadyLuck', 'Gizmo', 'Quartz', 'Vex'].forEach((n, k) => later(() => join(n, k % 2 ? 'kick' : 'twitch'), 2200 + k * 1100));
+    const start = () => { if (scene !== 'join') return; scene = 'count';
+      /* one coin each: with a really big crowd several people share a coin, so nobody is left out */
+      players.forEach((p, i) => { (groups[i % SCP_NAMED] = groups[i % SCP_NAMED] || []).push(p); });
+      sayAll('SUPER COIN PUSHER: ' + players.length + ' player' + (players.length === 1 ? ' is' : 's are') + ' in. Here come the coins!');
+      [0, 800, 1600].forEach((ms, k) => later(() => { count = 3 - k; try { tone(660, 0, .12, 'square', .05); } catch(e){} }, ms));
+      later(() => { count = 0; flash = .5; try { [0, 4, 7, 12].forEach((n, k) => tone(hz(n + 16), k * .05, .2, 'square', .05)); } catch(e){} }, 2400);
+      later(() => { scene = 'play'; B.live = true; DMD.show(el => [[{t:'SUPER COIN PUSHER!', c:(el % 300) < 150 ? '#ffd23a' : DMD.WH}], [{t:'+' + fmt(tot.s) + ' ' + CURN + ' +' + fmt(tot.x) + ' XP', c:DMD.GN}]], true); }, 3000); };
+    later(start, SCP_JOIN * 1000 + 1200);
+    const finish = () => {
+      if (over) return; over = true; scene = 'end'; B.mega = 0;
+      players.forEach(p => { const s = tot.s + p.bonus; if (s > 0){ spAdd(p.u, s); spkTouch(p.u); } if (tot.x > 0) xpTo(p.u, tot.x); }); saveUsers(); renderLeaders();
+      const n = players.length, own = players.filter(p => p.fell), lines = [{s:jack ? 'SUPER JACKPOT!' : 'EVERYONE WINS!', col:jack ? HOT : GOLD, sc:3, y:9}, {s:'+' + fmt(tot.s) + ' ' + CURN, col:GOLD, sc:3, y:38}, {s:'+' + fmt(tot.x) + ' XP', col:CYAN, sc:3, y:64}, {s:'FOR ' + (n === 1 ? job.name : 'ALL ' + n + ' PLAYERS') + (MX > 1 ? ' (X' + MX + ')' : ''), col:'#ffffff', sc:2, y:92}];
+      if (own.length) lines.push({s:own.length + (own.length === 1 ? ' OWN COIN' : ' OWN COINS') + ' FELL: +' + fmt(SCP_OWN * MX) + ' EXTRA', col:LIME, sc:1, y:112});
+      banner = {t:performance.now(), lines, h:own.length ? 126 : 116}; big = null; flash = .5; flashC = '255,240,180';
+      try { [0, 4, 7, 12, 16, 19].forEach((q, k) => tone(hz(q + 14), k * .08, .3, 'square', .05)); burst(110, ['#ffd23a', '#ff3ad8', '#3af0ff', '#ffffff']); } catch(e){}
+      DMD.show(el => [[{t:'+' + fmt(tot.s) + ' ' + CURN + ' +' + fmt(tot.x) + ' XP', c:(el % 400) < 200 ? '#ffd23a' : DMD.WH}], [{t:n === 1 ? 'FOR ' + job.name : 'FOR ALL ' + n + ' PLAYERS', c:DMD.GN}]], true);
+      const names = own.slice(0, 12).map(p => '@' + p.name).join(', ');
+      sayAll('SUPER COIN PUSHER results' + (jack ? ' (SUPER JACKPOT!)' : '') + ': ' + (n === 1 ? '@' + job.name : 'all ' + n + ' players') + ' won ' + fmt(tot.s) + ' ' + CUR() + ' and ' + fmt(tot.x) + ' XP' + (n > 1 ? ' each' : '') + '!' + (own.length ? ' Own coin bonus (+' + fmt(SCP_OWN * MX) + '): ' + names + (own.length > 12 ? ' and ' + (own.length - 12) + ' more' : '') + '.' : ''));
+      later(() => { cleanup(); done({xp:0, spam:true}); }, 7000); };
+    later(() => { if (!over) finish(); }, (SCP_JOIN + 85) * 1000);   // never stuck: it always ends and always pays
   });
 }
 
@@ -9830,7 +10273,7 @@ function mgPrize(name, taken, plat){   // taken: badges already on the board, so
   if (my.length && r < MY_BOX) return {type:'badge', x:0, badge:my[Math.floor(Math.random() * my.length)]};   // mythic first
   const lg = LG_BADGE_IDS.filter(id => BADGES[id] && !own.includes(id) && !taken.includes(id));
   if (lg.length && r >= MY_BOX && r < LG_BOX + MY_BOX) return {type:'badge', x:0, badge:lg[Math.floor(Math.random() * lg.length)]};   // legendary first
-  if (ok.length && r >= LG_BOX + MY_BOX && r < .12 + LG_BOX + MY_BOX) return {type:'badge', x:0, badge:ok[Math.floor(Math.random() * ok.length)]};   // the badge is the whole prize   // rare: 6% per box (was 2.5%), so about 1 minigame in 17
+  if (ok.length && r >= LG_BOX + MY_BOX && r < .05 + LG_BOX + MY_BOX) return {type:'badge', x:0, badge:ok[Math.floor(Math.random() * ok.length)]};   // the badge is the whole prize   // rare: 5% per box (was 12%), so 1 minigame in 20, which is what the RARE BADGE screen says
   return r < .4 ? {type:'xp', x} : {type:'pts', x};
 }
 const mgLabel = p => p.type === 'xp' ? p.x + 'X<small>XP</small>' : p.type === 'badge' ? '<img class="pzb" alt="" src="data:image/svg+xml;utf8,' + encodeURIComponent(BADGES[p.badge].svg) + '">' + BADGES[p.badge].name.toUpperCase() + '<small>' + tierWord(p.badge) + ' BADGE</small>' : p.x + 'X<small><img class="spkI" alt="Sparks" src="' + SPARK_SYM + '"></small>';   // always says what the prize is
@@ -10396,7 +10839,7 @@ function xpGame(job, mult){
     const flashGo = () => { flash.className = 'flash'; void flash.offsetWidth; flash.className = 'flash go'; };
     const T = [], at = (ms, f) => T.push(setTimeout(() => { try { f(); } catch(e){} }, ms));
     const xpAt = i => job.bet * XP_STEPS[i] * PX, fmt = n => n.toLocaleString('en-US');
-    let step = 0, busy = false, raf = 0;
+    let step = 0, busy = false, raf = 0, fate = false;   // fate: whether the next push holds, decided BEFORE they choose, so what a CLAIM shows afterwards is what really would have happened
     const paint = () => { cells.forEach((c, i) => { c.classList.toggle('lit', i < step); c.classList.toggle('now', i === step); c.classList.remove('charge'); });
       val.innerHTML = '+' + fmt(xpAt(step)) + ' XP'; };
     paint(); status('GET READY...');
@@ -10407,7 +10850,17 @@ function xpGame(job, mult){
       [0, 4, 7, 12, 16, 19, 24].forEach((v, k) => tone(hz(v + 12), k * .06, .3, 'square', .05)); if (top) [0, 4, 7, 12].forEach((v, k) => tone(hz(v + 24), .5 + k * .1, .5, 'triangle', .05));
       status(top ? 'MAX POWER!' : auto ? 'TIME UP - CLAIMED!' : 'CLAIMED!', 'cs');
       DMD.show(el => ({hero:{top:[{t:top ? 'MAX POWER!!!' : auto ? 'AUTO CLAIMED' : 'CLAIMED!', c:(el % 300) < 150 ? '#fff27a' : '#ffffff'}], segs:[{t:'+' + fmt(xp) + ' XP', c:'#3ae8ff'}], sub:[...who(job.name, job.plat, DMD.WH)], scale:Math.min(1, .3 + el / 250)}}), false);
-      finish({game:'XP OVERLOAD', xp, x, step, bust:false, max:top, auto:!!auto}, top ? 4200 : 3200);
+      if (top){ finish({game:'XP OVERLOAD', xp, x, step, bust:false, max:true, auto:!!auto}, 4200); return; }
+      /* WHAT IF: their XP is safe, and now the machine pushes the next step anyway to show how it would have gone */
+      const nx = XP_STEPS[step + 1], nxp = xpAt(step + 1), hit = fate, nc = cells[step + 1];
+      at(2300, () => { nc.classList.add('charge'); status('ONE MORE WOULD HAVE BEEN...');
+        tone(200, 0, 1.5, 'sawtooth', .035, 1900); for (let k = 0; k < 10; k++) noise(k * .14, .04, .04, 3000 + k * 300, 8000);
+        DMD.show(el => [[{t:'IF YOU WENT ONE MORE' + '.'.repeat(1 + Math.floor(el / 250) % 3), c:'#ff3ad8'}], [{t:x + 'X >>> ' + nx + 'X', c:(el % 180) < 90 ? '#fff27a' : '#ffffff'}]]); });
+      at(3900, () => { nc.classList.remove('charge'); nc.classList.add(hit ? 'ifhit' : 'ifbad');
+        if (hit){ status('MISSED ' + nx + 'X: +' + fmt(nxp) + ' XP', 'ok'); [0, 7, 12].forEach((v, k) => tone(hz(v + 12), k * .08, .2, 'square', .045)); tone(392, .45, .5, 'triangle', .06, 233); }   // it would have held: a win sound that slumps
+        else { status('SHORT CIRCUIT! GOOD CALL!', 'bad'); noise(0, .35, .2, 6000, 300); tone(90, 0, .4, 'sawtooth', .07, 30); [0, 4, 7, 12].forEach((v, k) => tone(hz(v + 14), .45 + k * .07, .2, 'square', .045)); }
+        DMD.show(el => hit ? [[{t:'IT WOULD HAVE HIT ' + nx + 'X!', c:(el % 300) < 150 ? '#5dff8a' : '#ffffff'}], [{t:'MISSED OUT ON +' + fmt(nxp) + ' XP', c:'#ffb000'}]] : [[{t:'IT WOULD HAVE SHORTED OUT!', c:(el % 300) < 150 ? '#ff4a5a' : '#ffffff'}], [{t:'GOOD CALL! YOU KEEP +' + fmt(xp) + ' XP', c:'#5dff8a'}]]); });
+      finish({game:'XP OVERLOAD', xp, x, step, bust:false, max:false, auto:!!auto, nx, nxp, hit}, 7000);
     };
     const shortOut = () => {
       busy = true; const xp = job.bet * XP_BUST * PX;
@@ -10427,7 +10880,7 @@ function xpGame(job, mult){
       for (let k = 0; k < 14; k++) noise(k * .11, .04, .05 + k * .006, 3000 + k * 300, 8000);
       DMD.show(el => ({hero:{top:[...who(job.name, job.plat, DMD.WH), {t:' PUSHED IT', c:'#9ffcff'}], segs:[{t:'CHARGING' + '.'.repeat(1 + Math.floor(el / 250) % 3), c:(el % 180) < 90 ? '#ff3ad8' : '#3ae8ff'}], sub:[{t:XP_STEPS[step] + 'X >>> ' + XP_STEPS[step + 1] + 'X', c:'#fff27a'}]}}), false);
       at(1800, () => {
-        if (Math.random() >= XP_SURVIVE[step]){ shortOut(); return; }
+        if (!fate){ shortOut(); return; }
         step++; paint(); flashGo(); burst(45, ['#3ae8ff', '#ffffff']); status('POWER UP! ' + XP_STEPS[step] + 'X', 'ok');
         noise(0, .12, .2, 9000, 2000); [0, 7, 12, 19].forEach((v, k) => tone(hz(v + 12 + step * 2), k * .05, .25, 'square', .05));
         if (step === XP_STEPS.length - 1){ at(700, () => bank(false)); return; }
@@ -10436,7 +10889,7 @@ function xpGame(job, mult){
       });
     };
     const ask = again => {
-      busy = false; const t0 = performance.now(), nx = XP_STEPS[step + 1], risk = Math.round((1 - XP_SURVIVE[step]) * 100);
+      busy = false; fate = Math.random() < XP_SURVIVE[step]; const t0 = performance.now(), nx = XP_STEPS[step + 1], risk = Math.round((1 - XP_SURVIVE[step]) * 100);
       upB.innerHTML = 'RISK <em>&#9650; ' + nx + 'X</em>'; xb.classList.remove('st');
       if (again) sayResult(job.plat, 'always', '@' + job.name + ' powered up to ' + XP_STEPS[step] + 'X (' + fmt(xpAt(step)) + ' XP)! Type RISK to go for ' + nx + 'X (' + risk + '% chance it shorts out) or CLAIM to keep it.');
       DMD.show(el => { const left = Math.max(0, Math.ceil(XP_TURN - (performance.now() - t0) / 1000));
@@ -12432,8 +12885,10 @@ async function processQueue(){
   const troll = result.every(r => r.tier === 'blank'), sup = result.every(r => r.tier === 'superbonus'), glitch = troll || sup || result.every(r => r.tier === 'xpgame');
   /* MULTIPLIER CLOCK: a paid boost never runs down during a feature. It stops the moment the fake power-down starts, or the moment the
      third reel lands on a feature (bonus wheel, badge bonus, minigame, emote rush, XP overload, secret word), and runs again once the feature and its win are fully over */
-  const ev0 = evaluate(result); LAND_PAUSE = !glitch && isFeatKind(ev0.kind);
+  const coinDark = result.every(r => r.tier === 'scpgame');
+  const ev0 = evaluate(result); LAND_PAUSE = !glitch && !coinDark && isFeatKind(ev0.kind);
   if (glitch){ boostPause(); FEAT_HELD = true; await glitchShow(job, sup); }   // the fake power-down, then it surges back into the wild spin
+  if (coinDark){ boostPause(); FEAT_HELD = true; await scpBlackout(job); }   // THE COIN BLACKOUT: out of credit, then a flood of coins, then SUPER COIN PUSHER
   const devT = result.every(r => r.tier === 'devspin');
   if (devT){ boostPause(); FEAT_HELD = true; await devShow(job); }   /* DEV SPIN TIME: the machine dims out, the dev talks through the display, it wakes up */
   const wild = glitch || devT || result.every(r => r.tier === 'minigame' && !r.plain) || result.every(r => r.tier === 'rush') || result.every(r => r.tier === 'pushergame');
@@ -12520,6 +12975,12 @@ async function processQueue(){
     reelEls.forEach(r => r.classList.remove('held')); mach.classList.remove('win');
     wres = await superPlinko(job, mult);   // pays the spinner and every active player by itself
   }
+  if (ev.kind === 'scpgame'){   /* three SUPER COIN PUSHER (DLC): the tanks overflow, chat joins, then the giant coin bed takes over the machine */
+    reelEls.forEach(r => r.classList.add('held')); mach.classList.add('win'); document.documentElement.style.setProperty('--glow', '#ffd23a');
+    await scpCelebrate();
+    reelEls.forEach(r => r.classList.remove('held')); mach.classList.remove('win');
+    wres = await superCoinPusher(job, mult);   // pays the spinner and everyone who joined by itself
+  }
   if (ev.kind === 'saysgame'){   /* three YHANDOR SAYS (DLC): the button machines light up, then 4 rounds of Simon Says with chat */
     reelEls.forEach(r => r.classList.add('held')); mach.classList.add('win'); document.documentElement.style.setProperty('--glow', '#b06aff');
     await saysCelebrate();
@@ -12575,7 +13036,7 @@ async function processQueue(){
     else if (sres){}   // the SUPER BONUS posts its own result
     else if (wres){}   // SECRET WORD posts its own result
     else if (ev.kind === 'troll') sayResult(job.plat, 'always', '@' + job.name + ' the machine played dead, came back to life... and landed on NOTHING. It can\'t always be this easy! (' + u.points.toLocaleString('en-US') + ' ' + CUR() + ' left)');
-    else if (xres) sayResult(job.plat, 'always', '@' + job.name + (xres.bust ? ' pushed XP OVERLOAD too far and it SHORTED OUT at ' + XP_STEPS[xres.step] + 'X! Still got ' + xres.x + 'X = +' : xres.max ? ' hit MAX POWER in XP OVERLOAD! ' + xres.x + 'X = +' : (xres.auto ? ' ran out of time, so XP OVERLOAD claimed ' : ' claimed XP OVERLOAD at ') + xres.x + 'X' + pxTxt(mult) + ' = +') + xres.xp.toLocaleString('en-US') + ' XP!');
+    else if (xres) sayResult(job.plat, 'always', '@' + job.name + (xres.bust ? ' pushed XP OVERLOAD too far and it SHORTED OUT at ' + XP_STEPS[xres.step] + 'X! Still got ' + xres.x + 'X = +' : xres.max ? ' hit MAX POWER in XP OVERLOAD! ' + xres.x + 'X = +' : (xres.auto ? ' ran out of time, so XP OVERLOAD claimed ' : ' claimed XP OVERLOAD at ') + xres.x + 'X' + pxTxt(mult) + ' = +') + xres.xp.toLocaleString('en-US') + ' XP!' + (xres.nx ? (xres.hit ? ' One more would have HIT ' + xres.nx + 'X for +' + xres.nxp.toLocaleString('en-US') + ' XP!' : ' Good call: one more would have shorted it out!') : ''));
     else if (wheel && wheel.jp) sayResult(job.plat, 'always', '@' + job.name + ' spun the BONUS WHEEL and it landed on the JACKPOT! +' + win.toLocaleString('en-US') + ' ' + CUR() + '!');
     else if (mres && mres.custom){}   // SECRET WORD posts its own result
     else if (mres && mres.badge) sayResult(job.plat, 'always', isMyBadge(mres.badge) ? '*** MYTHIC BADGE *** @' + job.name + ' just unlocked the MYTHIC ' + BADGES[mres.badge].name + ' badge in ' + mres.game + '! The rarest badges in the game: about 1 in 400 minigames. Wear it from ' + BADGE_AT : isLgBadge(mres.badge) ? '*** LEGENDARY BADGE *** @' + job.name + ' just unlocked the LEGENDARY ' + BADGES[mres.badge].name + ' badge in ' + mres.game + '! Only about 1 in 100 minigames drop one. Wear it from ' + BADGE_AT : '*** RARE BADGE *** @' + job.name + ' just unlocked the SUPER RARE ' + BADGES[mres.badge].name + ' badge in ' + mres.game + (mres.equipped ? '! It is now showing next to your name.' : '!') + ' Only about 1 in 40 minigames drop one.' + (mres.equipped ? '' : ' Wear it from ' + BADGE_AT));
@@ -13341,7 +13802,7 @@ const countPlayers = data => { let n = 0; Object.keys(data).filter(isPlayerKey).
 /* ================= GAME UPDATES (desktop app only, like Gielinor Casino) =================
    GAME_VERSION goes up by 0.1 every time MAKE-UPDATE.bat publishes an update (1.0, 1.1, 1.2 ...). The app compares it
    with version.json at the update address and downloads the newer game file. */
-const GAME_VERSION = '1.59';
+const GAME_VERSION = '1.60';
 (function(){
   const N = window.EmoteNative, U = N && N.update, btn = $('#updBtn'), msg = $('#updMsg');
   const nice = v => 'V' + v;
@@ -13674,7 +14135,7 @@ function spkApply(r){   // fresh balances, locks and daily timers from yhandor.c
     if ('pf' in w) pfApply(S.users[resolveLink(k)] ? resolveLink(k) : k, u, w.pf);
     if (typeof w.tf === 'number') u.tf = Math.max(0, Math.min(100, Math.floor(w.tf)));   // their TOWER OF POWER floor (yhandor.com/ranked): the tier badge left of their level
     if (typeof w.snd === 'string') u.snd = w.snd && w.snd !== 'off' && SPIN_PACKS[w.snd] ? w.snd : null;   // their CUSTOM SPIN SOUND travels with their profile too
-    if (Array.isArray(w.xs)) u.xs = xsOk(w.xs);   // the badges in the EXTRA slots they bought, and their second tournament badge
+    if (w.xn >= 0) u.xn = w.xn; if (Array.isArray(w.xs)) u.xs = xsOk(w.xs);   // the badges in the EXTRA slots they bought, and their second tournament badge
     if (typeof w.t2 === 'string' && (w.t2 === 'none' || isTourBadge(w.t2))) u.t2 = w.t2;
     if (typeof w.mb === 'string') u.mb = mbOk(w.mb);   // their MOOD BAR
     if (typeof w.nf === 'string' && (u.nf || null) !== nfOk(w.nf)){ u.nf = nfOk(w.nf); u.nfR = null; }   // their NAME FONT
@@ -13804,6 +14265,7 @@ async function glbPicks(){
         if (typeof pk.nf === 'string' && (u.nf || null) !== nfOk(pk.nf)){ u.nf = nfOk(pk.nf); u.nfR = null; changed = true; }   /* the NAME FONT they picked on yhandor.com */
         if (typeof pk.fx === 'string'){ const nf = pk.fx && (NFX.has(pk.fx) || /^random:/.test(pk.fx)) ? pk.fx : null; if ((u.nfx || null) !== nf){ u.nfx = nf; changed = true; } }   /* the NAME EFFECT they picked on yhandor.com */
         if (typeof pk.tb === 'string' && pk.tb && BADGES[pk.tb] && isTourBadge(pk.tb) && (u.badges || []).includes(pk.tb) && u.tb !== pk.tb){ u.tb = pk.tb; changed = true; }   /* the exclusive badge they chose on yhandor.com */
+        if (pk.xn >= 0 && u.xn !== pk.xn){ u.xn = pk.xn; changed = true; }
         if (Array.isArray(pk.xs) && JSON.stringify(u.xs || []) !== JSON.stringify(xsOk(pk.xs))){ u.xs = xsOk(pk.xs); changed = true; }   /* the badges in the EXTRA slots they bought */
         if (typeof pk.t2 === 'string' && (pk.t2 === 'none' || (BADGES[pk.t2] && isTourBadge(pk.t2))) && u.t2 !== pk.t2){ u.t2 = pk.t2; changed = true; }   /* and the second one */
       });
@@ -13890,7 +14352,7 @@ function renderCmds(){
     ['!spin <i>50</i>', 'Bet more per spin, up to ' + f(Math.max(S.cost, MAX_BET)) + '. Bigger bets win bigger.'],
     ['!points', 'Shows your balance and level. <b>!bal</b>, <b>!balance</b>' + (cc !== '!points' ? ' and <b>' + cc + '</b>' : '') + ' work too.'],
     ['!daily', 'Free ' + f(DAILY) + ' ' + cur + ' once every 24 hours in each chat, so a player with linked Twitch and Kick accounts can claim in both. <b>!claim</b> works too.'],
-    ['!stats', 'Your points, level, XP, first spin, total spins and total won / lost.'],
+    ['!stats', 'Your points, level, XP, ranked floor, badges, first spin, total spins and total won / lost.'],
     ['!level', 'Your level and how much XP to the next one. <b>!lvl</b> and <b>!xp</b> work too.'],
     ['!leaderboard', 'The top players. <b>!lb</b> and <b>!top</b> work too.'],
     ['<i>yhandor.com/player</i>', 'Not a command: the website where players sign in to pick the badges, name effect, name font and spin sound they use.'],
@@ -14037,7 +14499,8 @@ function startFireplace(sync){
 function stopFireplace(sync){ if (FIRE) FIRE.close(null, sync); }
 /* DLC ADD-ONS: two groups, each with its own page. MACHINE LIGHTING = every animated glow pattern, sold one by one.
    EXTRA MINIGAMES = extra games for the machine (SECRET WORD so far). Each item shows OWNED or LOCKED. */
-const MG_LANDS = () => 'Lands by itself one of the minigames that can land on any spin (about every ' + MG_MIN + ' to ' + MG_MAX + ' spins, taking turns so the same one never lands twice in a row).';
+const MG_LANDS = () => 'Lands by itself on any spin: about 1 in ' + (Math.round((MG_MIN + MG_MAX) / 2 * 8 / 100) * 100).toLocaleString('en-US') + ' spins, the same odds on every machine.';
+const SUPER_LANDS = () => 'Lands by itself on any spin, with its own odds: about 1 in ' + SUPER_ODDS.toLocaleString('en-US') + ' spins on every machine.';
 const EXTRA_MG = [
   {id:MG_WORD, name:'SECRET WORD', short:'Chat picks letters and guesses a hidden word. Every active player wins.', art:() => WORD_SYM.url, what:() => 'Three W O R D tiles land, chat picks ' + WORD_PICKS + ' letters, then has ' + WORD_SOLVE_T + ' seconds to guess the hidden word. Solve it and everyone who spun in the last ' + ACTIVE_MIN + ' minutes wins 1,000-10,000 ' + CUR() + ' and XP.', where:() => 'Lands by itself one of the minigames that can land on any spin (about every ' + MG_MIN + ' to ' + MG_MAX + ' spins, taking turns so the same one never lands twice in a row).'},
   {id:MG_CLAW, name:'CLAW MACHINE', short:'Chat steers the claw with L and R, then it drops. Will the grip hold? A golden plushie pays huge.', art:() => CLAW_SYM.url, what:() => 'Three WILL IT HOLD? symbols land and the reels turn into claw machines. The box fills with plushies wearing your emotes. Chat steers the claw (type L or R), it drops and lifts: will the grip hold? A plushie pays 10,000-20,000, a rare GOLDEN plushie pays ' + CLAW_GOLD.toLocaleString('en-US') + ' ' + CUR() + ' or XP to every active player.', where:MG_LANDS},
@@ -14046,7 +14509,8 @@ const EXTRA_MG = [
   {id:MG_VAULTS, name:'THE RIFT', short:'Solo: reality cracks open and the void picks a MYTHIC badge for the spinner.', art:() => RIFT_SYM.url, what:() => 'Three RIFT EYES land and reality shatters. Mythic badges orbit a rainbow portal that swallows them one by one until one is left for the spinner. About 1 in ' + RIFT_ODDS.toLocaleString('en-US') + ' spins. Comes with THE GOLDEN VAULT.', where:() => 'Lands by itself, about 1 in ' + RIFT_ODDS.toLocaleString('en-US') + ' spins. Part of THE VAULT AND THE RIFT.'},
   {id:MG_SAYS, name:'YHANDOR SAYS', short:'Simon Says with chat: watch the colours, type them back. 4 rounds, up to 15,000.', art:() => SAYS_SYM.url, what:() => 'Three BUTTON GRIDS land and the reels turn into little beeping machines. A four-pad machine plays a colour sequence and chat types it back with the first letters (R B Y G). 4 rounds, from 3 colours up to 6. Jump in on any round: every round you get right pays, and getting all 4 adds a PERFECT BONUS. Up to ' + (SAYS_PRIZE.reduce((a, b) => a + b, 0) + SAYS_PERFECT).toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:MG_LANDS},
   {id:MG_PLINKO, name:'PLINKO', short:'Chat votes where the chip drops, and it bounces down to a prize. Every active player wins.', art:() => PLINKO_SYM.url, what:() => 'Three NEON PYRAMIDS land and the reels light up like peg boards. Chat votes where the chip drops (type 1-9), then it bounces peg by peg down to a prize slot. Every active player wins ' + (PLINKO_BASE).toLocaleString('en-US') + '-' + (PLINKO_BASE * PLINKO_MULT[0]).toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:MG_LANDS},
-  {id:MG_SPLK, name:'SUPER PLINKO', short:'A giant board takes over the machine and 5 balls drop at once down a LONG scrolling board. Rarer than Plinko.', art:() => SPLK_SYM.url, what:() => 'Three SUPER PLINKO boards land (rarer than the other minigames) and the reels turn into drop shafts. Then a giant board takes over the whole machine and 5 balls drop at once down a long scrolling board (one is GOLDEN and pays double). Split gems split balls in two, spinning wheels knock them around, baskets pay 1K-5K, and the bottom pays ' + SPLK_SLOTS[3].toLocaleString('en-US') + '-' + SPLK_SLOTS[0].toLocaleString('en-US') + ' (yellow ' + CUR() + ', blue XP). The BOSS GATE in the middle pays the SUPER JACKPOT: ' + SPLK_JACK.toLocaleString('en-US') + ' ' + CUR() + ' AND ' + SPLK_JACK.toLocaleString('en-US') + ' XP. Every active player wins it all.', where:MG_LANDS},
+  {id:MG_SPLK, name:'SUPER PLINKO', short:'A giant board takes over the machine and 5 balls drop at once down a LONG scrolling board. Rarer than Plinko.', art:() => SPLK_SYM.url, what:() => 'Three SUPER PLINKO boards land (rarer than the other minigames) and the reels turn into drop shafts. Then a giant board takes over the whole machine and 5 balls drop at once down a long scrolling board (one is GOLDEN and pays double). Split gems split balls in two, spinning wheels knock them around, baskets pay 1K-5K, and the bottom pays ' + SPLK_SLOTS[3].toLocaleString('en-US') + '-' + SPLK_SLOTS[0].toLocaleString('en-US') + ' (yellow ' + CUR() + ', blue XP). The BOSS GATE in the middle pays the SUPER JACKPOT: ' + SPLK_JACK.toLocaleString('en-US') + ' ' + CUR() + ' AND ' + SPLK_JACK.toLocaleString('en-US') + ' XP. Every active player wins it all.', where:SUPER_LANDS},
+  {id:MG_SCP, name:'SUPER COIN PUSHER', short:'Type !join and a giant coin bed takes over the machine. Everyone in wins every coin and prize that falls.', art:() => SCP_SYM.url, what:() => 'An add-on for COIN PUSHER. The machine runs OUT OF CREDIT and goes black. INSERT COIN blinks, one coin drops in, then a flood of them fills the dark machine until it bursts back to life. Three gold cabinets land and the reels turn into tanks that overflow with coins. Chat has ' + SCP_JOIN + ' seconds to type !join on Twitch or Kick, the spinner is in automatically, and everyone gets their own coin. Then a giant coin bed takes over the whole machine: chips, XP gems, gold bars, a treasure chest and the crowned SUPER JACKPOT coin (' + SCP_PAY.jack[0].toLocaleString('en-US') + ' ' + CUR() + ' AND ' + SCP_PAY.jack[1].toLocaleString('en-US') + ' XP). Coin storms, TILTS and a FINAL SHOVE push them over the edge. Everyone who joined wins everything that falls, plus ' + SCP_OWN.toLocaleString('en-US') + ' extra when their own coin drops.', where:SUPER_LANDS},
   {id:MG_HOF, name:'HOLD OR FOLD', short:'16 briefcases, one banker: chat picks cases and decides HOLD or FOLD on every offer. Up to 100,000.', art:() => HOF_SYM.url, what:() => 'Three HOLD OR FOLD cases land and the whole machine becomes a case game. 16 briefcases hide 1,000 to 100,000. Chat picks OUR case, then opens cases round by round (type the numbers). After each round THE BANKER calls with an offer: type HOLD to keep going or FOLD to take it. Hold to the end and chat picks KEEP or SWAP for the last case. A roulette at the start decides the prize: ' + CUR() + ', XP or both. Everyone who votes wins the result, and the multiplier stacks on top.', where:MG_LANDS},
   {id:MG_SPAM, name:'EMOTE SPAM!', short:'Chat spams an emote to burn the fuse and launch a firework show. Every spammer wins.', art:() => SPAM_SYM.url, what:() => 'Three DYNAMITE land and a spark races through the Fuse Maze to pick one of the channel\'s emotes. Then chat spams that emote to burn a long fuse in ' + SPAM_TIME + ' seconds. Light the firework and everyone who spammed wins ' + SPAM_PRIZE_MIN.toLocaleString('en-US') + '-' + SPAM_PRIZE_MAX.toLocaleString('en-US') + ' ' + CUR() + ' or XP.', where:() => 'Lands by itself one of the minigames that can land on any spin (about every ' + MG_MIN + ' to ' + MG_MAX + ' spins, taking turns so the same one never lands twice in a row).'}
 ];
