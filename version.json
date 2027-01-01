@@ -1,7 +1,7 @@
 {
-  "version": "1.60",
-  "sha256": "14f18b6cfc0217c994aead240ef25da1343e6935e8215c6b1ad4bbfbf10c9602",
-  "notes": "New add-on: SUPER COIN PUSHER, with its own blackout and prizes for everyone who types !join. Player names are bigger, XP Overload shows what one more push would have done, !stats shows your Ranked Floor, and minigame odds are now the same on every machine.",
+  "version": "1.61",
+  "sha256": "4422aa0c5da8f9d6ad01f458ff5bb52b4b9faa220f85d312383791edab99fdf5",
+  "notes": "One jackpot per channel on all your PCs, your save follows you after a Twitch name change, cleaner machine without the side lights, and fixes.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }
