@@ -1,7 +1,7 @@
 {
-  "version": "1.61",
-  "sha256": "4422aa0c5da8f9d6ad01f458ff5bb52b4b9faa220f85d312383791edab99fdf5",
-  "notes": "One jackpot per channel on all your PCs, your save follows you after a Twitch name change, cleaner machine without the side lights, and fixes.",
+  "version": "1.62",
+  "sha256": "6a4c80d9e476f39c743ee77b737ab7cba401982fc2e35cd22ddc221c1211e26b",
+  "notes": "NEW: Super XP Overload (DLC), a solo minigame that takes over the whole machine. Open hatches on the Power Grid, dodge the short circuits and claim up to 200X the XP. New badge reel symbol. Players can now rotate spin sounds from their Player Area. FIX: High Voltage and Hot Machine now start on time even when chat never stops spinning.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }
