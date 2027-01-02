@@ -1,7 +1,7 @@
 {
-  "version": "1.62",
-  "sha256": "6a4c80d9e476f39c743ee77b737ab7cba401982fc2e35cd22ddc221c1211e26b",
-  "notes": "NEW: Super XP Overload (DLC), a solo minigame that takes over the whole machine. Open hatches on the Power Grid, dodge the short circuits and claim up to 200X the XP. New badge reel symbol. Players can now rotate spin sounds from their Player Area. FIX: High Voltage and Hot Machine now start on time even when chat never stops spinning.",
+  "version": "1.63",
+  "sha256": "48bb346d7d4ec82ed6c158a39018b822d14a3539d02fd8076503e91cc31fea03",
+  "notes": "NEW: Wolf Moon mood bar for the viewer shop. NEW: some streamers now have their own emotes that place a spin, in any chat with the machine.",
   "minApp": "1.0.7",
   "appUrl": "https://yhandor.com/emote-slots"
 }
